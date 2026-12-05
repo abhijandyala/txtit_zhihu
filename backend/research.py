@@ -23,6 +23,7 @@ from core import db
 logger = logging.getLogger("bridge.research")
 
 CACHE_DAYS = 3
+WEB_SEARCH_TIMEOUT_S = 150  # web search often takes 20-60 s; the default 60 s timeout plus retries cost minutes
 PAGE_TIMEOUT_S = 15
 PAGE_MAX_BYTES = 2_000_000
 PAGE_MAX_TEXT = 20_000
@@ -57,19 +58,19 @@ def domain(url: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
-# ---------- cache ----------
+# ---------- cache (also used by discovery for its search plans) ----------
 
 def _key(kind: str, request: str) -> str:
     return f"{kind}:{hashlib.sha256(request.encode()).hexdigest()[:32]}"
 
 
-async def _cached(kind: str, request: str):
+async def cache_get(kind: str, request: str):
     return await db().fetchval(
         f"SELECT response FROM research_cache WHERE key = $1 AND created_at > now() - interval '{CACHE_DAYS} days'",
         _key(kind, request))
 
 
-async def _store(kind: str, request: str, response) -> None:
+async def cache_put(kind: str, request: str, response) -> None:
     await db().execute(
         """INSERT INTO research_cache (key, kind, request, response) VALUES ($1, $2, $3, $4)
            ON CONFLICT (key) DO UPDATE SET response = EXCLUDED.response, created_at = now()""",
@@ -81,11 +82,12 @@ async def _store(kind: str, request: str, response) -> None:
 async def web_search(question: str, model: str = ai.BRAIN_MODEL) -> dict:
     """{answer, sources: [{title, url}]} from OpenAI web search, cached."""
     request = json.dumps({"q": question.strip(), "m": model}, ensure_ascii=False)
-    hit = await _cached("web_search", request)
+    hit = await cache_get("web_search", request)
     if hit is not None:
         return hit
     started = time.monotonic()
-    resp = await ai.client().responses.create(model=model, tools=[{"type": "web_search"}], input=question)
+    resp = await ai.client().with_options(timeout=WEB_SEARCH_TIMEOUT_S, max_retries=1).responses.create(
+        model=model, tools=[{"type": "web_search"}], input=question)
     sources, seen = [], set()
     for item in resp.output:
         for part in getattr(item, "content", None) or []:
@@ -99,7 +101,7 @@ async def web_search(question: str, model: str = ai.BRAIN_MODEL) -> dict:
     logger.info(f"web_search {len(sources)} sources, tokens={getattr(usage, 'total_tokens', None)}, "
                 f"{int((time.monotonic() - started) * 1000)}ms: {question[:80]}")
     result = {"answer": answer, "sources": sources}
-    await _store("web_search", request, result)
+    await cache_put("web_search", request, result)
     return result
 
 
@@ -166,7 +168,7 @@ def _readable(html: str, base: str) -> dict:
 async def fetch_page(url: str, use_cache: bool = True) -> dict:
     """{url, final_url, status, title, text, links} or {url, error}. Cached, including failures."""
     url = clean_url(url)
-    if use_cache and (hit := await _cached("page", url)) is not None:
+    if use_cache and (hit := await cache_get("page", url)) is not None:
         return hit
     started = time.monotonic()
     try:
@@ -191,7 +193,7 @@ async def fetch_page(url: str, use_cache: bool = True) -> dict:
         result = {"url": url, "error": f"{type(e).__name__}: {str(e)[:120]}" if str(e) else type(e).__name__}
     logger.info(f"fetch_page {url} -> {result.get('error') or str(len(result['text'])) + ' chars'} "
                 f"{int((time.monotonic() - started) * 1000)}ms")
-    await _store("page", url, result)
+    await cache_put("page", url, result)
     return result
 
 
