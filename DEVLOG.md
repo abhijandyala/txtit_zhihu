@@ -4,3 +4,4 @@ One line per finished card. Times are local (Eastern), with Beijing time in brac
 
 - 2026-12-05 15:20 EST (12-06 04:20 Beijing): Card 0.1 done. Baseline commit is the untouched Booked copy (185 files); added README with the prior-work disclosure, PLAN.md, docs/phase-0.md and this log.
 - 2026-12-05 15:20 EST (12-06 04:20 Beijing): Card 0.2 done. Deleted Emergent leftovers (.emergent/, Emergent auto-tests and reports, unused mobile/ template, auth_testing.md, Emergent bot .gitconfig); moved Booked's product docs to docs/prior-work/booked/.
+- 2026-12-05 15:21 EST (12-06 04:21 Beijing): Card 0.3 done. Deleted Emergent-backed and Booked-only backend files (storage, Jev, Stripe, email proxy, home-service onboarding, Booked tests, Emergent pytest config); core.py now uses Postgres (asyncpg) with users + sessions tables and the pgvector extension; server.py mounts only health + auth; Emergent sign-in exchange removed. requirements.txt is replaced in Card 0.5.
