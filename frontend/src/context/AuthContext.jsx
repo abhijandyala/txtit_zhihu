@@ -3,13 +3,8 @@ import { api } from "../lib/api";
 
 const AuthContext = createContext(null);
 
-// REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
-export const startLogin = () => {
-  const redirectUrl = window.location.origin + "/onboarding";
-  window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
-};
-
 export const AuthProvider = ({ children }) => {
+  // undefined = still checking, null = signed out, object = signed in
   const [user, setUser] = useState(undefined);
 
   const checkAuth = useCallback(async () => {
@@ -22,9 +17,26 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (window.location.hash?.includes("session_id=")) return;
     checkAuth();
   }, [checkAuth]);
+
+  const tryDemo = async () => {
+    const { data } = await api.post("/auth/demo");
+    setUser(data);
+    return data;
+  };
+
+  const login = async (email, password) => {
+    const { data } = await api.post("/auth/login", { email, password });
+    setUser(data);
+    return data;
+  };
+
+  const register = async (email, password, name) => {
+    const { data } = await api.post("/auth/register", { email, password, name });
+    setUser(data);
+    return data;
+  };
 
   const logout = async () => {
     try {
@@ -34,7 +46,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  return <AuthContext.Provider value={{ user, setUser, logout }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, tryDemo, login, register, logout }}>{children}</AuthContext.Provider>
+  );
 };
 
 export const useAuth = () => useContext(AuthContext);

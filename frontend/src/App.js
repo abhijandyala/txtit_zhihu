@@ -1,17 +1,17 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { Toaster } from "./components/ui/sonner";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Landing from "./pages/Landing";
-import AuthCallback from "./pages/AuthCallback";
-import Onboarding from "./pages/Onboarding";
+import AppShell from "./components/AppShell";
+import Placeholder from "./pages/Placeholder";
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
   if (user === undefined)
     return (
-      <div data-testid="auth-loading" className="min-h-screen bg-page flex items-center justify-center">
+      <div data-testid="auth-loading" className="flex min-h-screen items-center justify-center bg-page">
         <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
       </div>
     );
@@ -20,12 +20,20 @@ const ProtectedRoute = ({ children }) => {
 };
 
 function AppRouter() {
-  const location = useLocation();
-  if (location.hash?.includes("session_id=")) return <AuthCallback />;
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppShell />
+          </ProtectedRoute>
+        }
+      >
+        {["playbook", "discover", "contacts", "calls", "settings"].map((p) => (
+          <Route key={p} path={`/${p}`} element={<Placeholder page={p} />} />
+        ))}
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

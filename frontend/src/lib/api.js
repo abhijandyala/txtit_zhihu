@@ -1,17 +1,16 @@
 import axios from "axios";
 
-export const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// Empty in production: the backend is served from the same domain under /api.
+const BASE = process.env.REACT_APP_BACKEND_URL || "";
+
+export const API = `${BASE}/api`;
 export const api = axios.create({ baseURL: API, withCredentials: true });
 
-export const errMsg = (e, fallback = "Something went wrong. Please try again.") => {
+export const errMsg = (e, fallback = "Something went wrong. Try again.") => {
   const d = e?.response?.data?.detail;
   if (typeof d === "string") return d;
+  if (Array.isArray(d) && d[0]?.msg) return d[0].msg.replace(/^Value error, /, "");
   if (d && typeof d === "object" && d.message) return d.message;
+  if (!e?.response) return "Can't reach the server. Is the backend running?";
   return fallback;
-};
-
-export const formatBytes = (n) => {
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
-  return `${(n / 1024 / 1024).toFixed(1)} MB`;
 };
