@@ -1,0 +1,24 @@
+# Local development database: Postgres 16 + pgvector, the same as Railway hosts.
+# Start: docker compose up -d db      Stop: docker compose stop db
+# Port 5433 on this machine (5432 is often taken by another Postgres).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: bridge-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bridge
+      POSTGRES_PASSWORD: bridge_local_only
+      POSTGRES_DB: bridge
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - bridge-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bridge -d bridge"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  bridge-db-data:
