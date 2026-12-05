@@ -8,6 +8,8 @@ import AppShell from "./components/AppShell";
 import Placeholder from "./pages/Placeholder";
 import Playbook from "./pages/Playbook";
 import Settings from "./pages/Settings";
+import Discover from "./pages/Discover";
+import Contacts from "./pages/Contacts";
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -34,7 +36,9 @@ function AppRouter() {
       >
         <Route path="/playbook" element={<Playbook />} />
         <Route path="/settings" element={<Settings />} />
-        {["discover", "contacts", "calls"].map((p) => (
+        <Route path="/discover" element={<Discover />} />
+        <Route path="/contacts" element={<Contacts />} />
+        {["calls"].map((p) => (
           <Route key={p} path={`/${p}`} element={<Placeholder page={p} />} />
         ))}
       </Route>
