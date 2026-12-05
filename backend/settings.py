@@ -64,6 +64,27 @@ class Settings:
     def email_from(self) -> str:
         return _get("EMAIL_FROM")
 
+    # Outreach (Phase 3). Test mode is ON unless explicitly turned off: every email then goes to
+    # OUTREACH_TEST_TO (the owner's own inbox), never to the real contact.
+    @property
+    def outreach_test_mode(self) -> bool:
+        return _get("OUTREACH_TEST_MODE", "true").lower() != "false"
+
+    @property
+    def outreach_test_to(self) -> str:
+        return _get("OUTREACH_TEST_TO")
+
+    @property
+    def resend_inbound_domain(self) -> str:
+        return _get("RESEND_INBOUND_DOMAIN").lstrip("@")
+
+    @property
+    def outreach_daily_limit(self) -> int:
+        try:
+            return max(1, int(_get("OUTREACH_DAILY_LIMIT", "20")))
+        except ValueError:
+            return 20
+
     def require(self, *names: str) -> None:
         missing = [n for n in names if not _get(n)]
         if missing:

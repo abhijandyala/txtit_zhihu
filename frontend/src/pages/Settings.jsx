@@ -7,6 +7,11 @@ import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
 import { api, errMsg } from "../lib/api";
 
+const ZONES = [
+  "Asia/Shanghai", "Asia/Hong_Kong", "Asia/Singapore", "Asia/Tokyo", "Europe/Madrid", "Europe/London",
+  "Europe/Berlin", "Asia/Dubai", "America/New_York", "America/Los_Angeles", "America/Sao_Paulo", "UTC",
+];
+
 // Lists are edited as one item per line (products, strengths) or comma-separated (countries, languages).
 const toForm = (p) => ({
   ...p,
@@ -91,6 +96,31 @@ export default function Settings() {
           </Field>
           <Field id="p-langs" label="Languages your team speaks" hint="Separate with commas.">
             <Input id="p-langs" value={form.languages} onChange={set("languages")} placeholder="Chinese, English" />
+          </Field>
+        </div>
+        <div className="border-t border-slate-100 pt-5">
+          <h2 className="font-display text-lg font-semibold text-slate-900">Calls and emails · 通话与邮件</h2>
+          <p className="text-sm text-slate-500">Bridge only suggests call times inside your hours, and signs emails with your name.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="p-sender" label="Sign emails as" hint="Your name and company, e.g. Li Wei, Shenzhen Brightway Lighting.">
+            <Input id="p-sender" value={form.sender_name} onChange={set("sender_name")} placeholder="Li Wei, Shenzhen Brightway Lighting" />
+          </Field>
+          <Field id="p-tz" label="Your time zone">
+            <Input id="p-tz" list="tz-list" required value={form.timezone} onChange={set("timezone")} placeholder="Asia/Shanghai" />
+            <datalist id="tz-list">
+              {ZONES.map((z) => (
+                <option key={z} value={z} />
+              ))}
+            </datalist>
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="p-start" label="Available for calls from">
+            <Input id="p-start" type="time" required value={form.work_start} onChange={set("work_start")} />
+          </Field>
+          <Field id="p-end" label="Until" hint="Export teams often take evening calls with Europe and the Americas.">
+            <Input id="p-end" type="time" required value={form.work_end} onChange={set("work_end")} />
           </Field>
         </div>
         <div className="flex justify-end">

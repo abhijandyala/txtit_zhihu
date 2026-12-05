@@ -1,5 +1,7 @@
 """The owner's own company: what they sell and who they want to reach. Discovery scores matches against it."""
+import re
 from typing import Optional
+from zoneinfo import ZoneInfo, available_timezones
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -18,7 +20,14 @@ CREATE TABLE IF NOT EXISTS profiles (
     languages        JSONB NOT NULL DEFAULT '[]'::jsonb,
     updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Phase 3: when the owner can take calls, and how emails are signed
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS timezone    TEXT NOT NULL DEFAULT 'Asia/Shanghai';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS work_start  TEXT NOT NULL DEFAULT '09:00';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS work_end    TEXT NOT NULL DEFAULT '21:00';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS sender_name TEXT NOT NULL DEFAULT '';
 """
+TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+_ZONES = available_timezones()
 
 LIST_FIELDS = ("products", "strengths", "target_countries", "languages")
 
@@ -44,13 +53,44 @@ class Profile(BaseModel):
     ideal_buyers: str = Field("", max_length=1_000)
     target_countries: list[str] = []
     languages: list[str] = []
+    timezone: str = "Asia/Shanghai"
+    work_start: str = "09:00"  # export teams in China often take evening calls with Europe and the Americas
+    work_end: str = "21:00"
+    sender_name: str = Field("", max_length=120)
+
+    @field_validator("timezone")
+    @classmethod
+    def _zone(cls, v):
+        v = (v or "").strip() or "Asia/Shanghai"
+        if v not in _ZONES:
+            raise ValueError(f"Unknown time zone: {v} (use a name like Asia/Shanghai)")
+        return v
+
+    @field_validator("work_start", "work_end")
+    @classmethod
+    def _time(cls, v):
+        v = (v or "").strip()
+        if not TIME.match(v):
+            raise ValueError("Use 24-hour time like 09:00")
+        return v
+
+    @field_validator("work_end")
+    @classmethod
+    def _after_start(cls, v, info):
+        start = info.data.get("work_start")
+        if start and v <= start:
+            raise ValueError("Work hours must end after they start")
+        return v
+
+    def zone(self) -> ZoneInfo:
+        return ZoneInfo(self.timezone)
 
     @field_validator(*LIST_FIELDS, mode="before")
     @classmethod
     def _clean_list(cls, v):
         return _items(v)
 
-    @field_validator("company_name", "company_name_zh", "city", "ideal_buyers", mode="before")
+    @field_validator("company_name", "company_name_zh", "city", "ideal_buyers", "sender_name", mode="before")
     @classmethod
     def _strip(cls, v):
         return (v or "").strip()
@@ -82,6 +122,10 @@ DEMO_PROFILE = Profile(
                  "shops and offices; electrical contractors for commercial projects.",
     target_countries=["Japan", "Spain", "United Arab Emirates", "Brazil"],
     languages=["Chinese", "English"],
+    timezone="Asia/Shanghai",
+    work_start="09:00",
+    work_end="21:00",
+    sender_name="Li Wei, Shenzhen Brightway Lighting",
 )
 
 
@@ -93,22 +137,21 @@ async def get_profile(owner_id: str) -> Optional[Profile]:
 
 
 async def save_profile(owner_id: str, p: Profile) -> Profile:
+    cols = list(Profile.model_fields)
+    placeholders = ", ".join(f"${i + 2}" for i in range(len(cols)))
+    updates = ", ".join(f"{c} = EXCLUDED.{c}" for c in cols)
     await db().execute(
-        """INSERT INTO profiles (owner_id, company_name, company_name_zh, city, products, strengths,
-                                 ideal_buyers, target_countries, languages, updated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now())
-           ON CONFLICT (owner_id) DO UPDATE SET
-             company_name = EXCLUDED.company_name, company_name_zh = EXCLUDED.company_name_zh,
-             city = EXCLUDED.city, products = EXCLUDED.products, strengths = EXCLUDED.strengths,
-             ideal_buyers = EXCLUDED.ideal_buyers, target_countries = EXCLUDED.target_countries,
-             languages = EXCLUDED.languages, updated_at = now()""",
-        owner_id, p.company_name, p.company_name_zh, p.city, p.products, p.strengths,
-        p.ideal_buyers, p.target_countries, p.languages,
+        f"""INSERT INTO profiles (owner_id, {", ".join(cols)}, updated_at) VALUES ($1, {placeholders}, now())
+            ON CONFLICT (owner_id) DO UPDATE SET {updates}, updated_at = now()""",
+        owner_id, *[getattr(p, c) for c in cols],
     )
     return p
 
 
 async def ensure_demo_profile(owner_id: str) -> None:
     """The demo account always starts with a profile, so discovery works in one click."""
-    if await get_profile(owner_id) is None:
+    current = await get_profile(owner_id)
+    if current is None:
         await save_profile(owner_id, DEMO_PROFILE)
+    elif not current.sender_name:  # demo profiles made before Phase 3
+        await save_profile(owner_id, current.model_copy(update={"sender_name": DEMO_PROFILE.sender_name}))

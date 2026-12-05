@@ -66,10 +66,12 @@ async def init_db() -> None:
         from company_profile import SCHEMA as PROFILE_SCHEMA
         from research import SCHEMA as RESEARCH_SCHEMA
         from discover.jobs import SCHEMA as DISCOVER_SCHEMA, mark_interrupted
+        from outreach.schema import SCHEMA as OUTREACH_SCHEMA
         await conn.execute(ZHIHU_SCHEMA)
         await conn.execute(PROFILE_SCHEMA)
         await conn.execute(RESEARCH_SCHEMA)
         await conn.execute(DISCOVER_SCHEMA)
+        await conn.execute(OUTREACH_SCHEMA)
         await conn.execute("DELETE FROM sessions WHERE expires_at < now()")
     await mark_interrupted()
     logger.info("Database ready")
