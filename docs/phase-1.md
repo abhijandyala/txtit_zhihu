@@ -58,8 +58,9 @@ the matching lessons go into the briefing. You can see everything as an Obsidian
 ## Card 1.4: Merge, strengthen, contradict (45 min)
 - [ ] `backend/playbook/merge.py`: for each new lesson, embed it, then search existing lessons
   with the **same scope and target** (same person, company, country, or everyone):
-  - Similarity ≥ 0.85 and the meaning agrees: **strengthen** (`strength + 1`), and link the interaction to it with `confirms`
-  - Similar but the meaning conflicts (a `quick_yes_no` judge): **weaken** (`strength - 1`, minimum 0), and link it with `contradicts`
+  - Take the closest matches with similarity ≥ 0.45 as **candidates**. (Measured in Card 1.2: with `text-embedding-3-small`, two clear paraphrases score only about 0.59 and unrelated lessons about 0.30, so a 0.85 cut-off would never match.)
+  - For the best candidate, ask the AI judge: is it the same lesson? If yes, **strengthen** (`strength + 1`) and link the interaction to it with `confirms`
+  - If it is about the same thing but says the opposite (judge again): **weaken** (`strength - 1`, minimum 0), and link it with `contradicts`
   - Otherwise: create a new lesson node, linked `interaction --taught--> lesson --applies_to--> target`
 - [ ] Save the interaction as a node too: kind `interaction`, with mood and summary, linked `about` the contact
 - **Done when:** running the same Japan lesson twice gives 1 lesson with strength 2, not 2 copies, and a contradicting call lowers it
