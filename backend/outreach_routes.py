@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from core import get_current_user
 from outreach import inbox
+from outreach import understand  # noqa: F401  registers reply understanding + learning on every reply
 from outreach import send as outreach
 from outreach.write import DraftError
 
