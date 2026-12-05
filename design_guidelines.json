@@ -1,0 +1,151 @@
+{
+  "project_title": "Mike's Plumbing - AI Salesperson Onboarding (VibeCon SF 2026)",
+  "app_type": "saas_app",
+  "archetype": "ORGANIC_TRUST_SAAS",
+  "theme_preference": "light",
+  "typography": {
+    "heading_font": "Cabinet Grotesk, Outfit, sans-serif",
+    "body_font": "Plus Jakarta Sans, -apple-system, sans-serif",
+    "mono_font": "JetBrains Mono, monospace",
+    "font_rules": {
+      "H1": "text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight",
+      "H2": "text-2xl sm:text-3xl font-bold tracking-tight text-slate-900",
+      "H3": "text-xl sm:text-2xl font-semibold text-slate-900",
+      "H4": "text-lg font-medium text-slate-800",
+      "Body": "text-base font-normal leading-relaxed text-slate-600",
+      "Body_Small": "text-sm font-normal text-slate-500",
+      "Labels": "text-xs font-semibold uppercase tracking-wider text-slate-500",
+      "Inline_Errors": "text-xs font-medium text-red-600 animate-fadeIn flex items-center gap-1 mt-1.5"
+    }
+  },
+  "colors": {
+    "background": "hsl(210, 40%, 98%)",
+    "surface": "#FFFFFF",
+    "surface_secondary": "#F8FAFC",
+    "primary": "#0F172A",
+    "primary_hover": "#1E293B",
+    "accent_blue": "#2563EB",
+    "accent_teal": "#0D9488",
+    "accent_amber": "#D97706",
+    "success_green": "#16A34A",
+    "error_red": "#DC2626",
+    "border_subtle": "#E2E8F0",
+    "border_active": "#94A3B8",
+    "text_primary": "#0F172A",
+    "text_secondary": "#475569",
+    "text_muted": "#64748B",
+    "tinted_shadow": "0 10px 30px -5px rgba(15, 23, 42, 0.08)"
+  },
+  "visual_enhancers": {
+    "cards": "bg-white border border-slate-200/80 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 p-6 md:p-8",
+    "glass_header": "sticky top-0 z-50 backdrop-blur-md bg-white/85 border-b border-slate-200/60 px-4 md:px-8 py-3.5",
+    "badge_paid": "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80",
+    "badge_coming_soon": "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/80",
+    "voice_waveform": "h-8 flex items-center justify-center gap-1 px-3 bg-blue-50/80 rounded-lg text-blue-600"
+  },
+  "grids_and_layouts": {
+    "viewport_responsive": "Fully optimized for mobile portrait (390px) and wide desktop (1440px)",
+    "landing_layout": "Header with Logo & Google Login CTA -> Hero split section (Copy + High Impact Image) -> Value Props Bento Grid -> Pricing Section -> Footer",
+    "onboarding_layout": "Header with Progress Auto-save indicator -> Sticky Stepper Header -> Centered Step Card Container (max-w-2xl mx-auto) -> Action Footer",
+    "stepper_structure": "6 total steps: 1) Business Details, 2) Business Files, 3) Customer CSV, 4) Voice & Name, 5) Plan & Stripe Checkout, 6) Completion & Study Status"
+  },
+  "motion": {
+    "page_transition": "framer-motion initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: 'easeOut' }}",
+    "step_slide": "Animate step content changes smoothly horizontally or vertically without page jumps",
+    "hover_lift": "hover:-translate-y-0.5 transition-transform duration-150 ease-out",
+    "audio_pulse": "pulse animation for active voice sample listening state"
+  },
+  "accessibility": {
+    "contrast_ratio": "Minimum 4.5:1 for body copy and input labels, 3:1 for large display titles",
+    "focus_states": "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2",
+    "data_testid_rule": "ALL interactive and dynamic elements MUST have explicit kebab-case data-testid attributes (e.g. data-testid='get-started-button', data-testid='input-phone', data-testid='file-upload-zone', data-testid='stripe-pay-button')",
+    "keyboard_navigation": "Full keyboard accessibility for step navigation, file removal, voice preset selection, and plan selection"
+  },
+  "image_urls": [
+    {
+      "url": "https://images.unsplash.com/photo-1649769069590-268b0b994462?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwxfHxwbHVtYmVyJTIwd29ya2luZyUyMGZyaWVuZGx5JTIwc21hbGwlMjBidXNpbmVzcyUyMHNlcnZpY2V8ZW58MHx8fGJsdWV8MTc5MjkwMjIyMHww&ixlib=rb-4.1.0&q=85",
+      "description": "Friendly technician with wrench - Hero image for Mike's Plumbing",
+      "category": "hero"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1659353589040-398b5b345bfb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHw0fHxwbHVtYmVyJTIwd29ya2luZyUyMGZyaWVuZGx5JTIwc21hbGwlMjBidXNpbmVzcyUyMHNlcnZpY2V8ZW58MHx8fGJsdWV8MTc5MjkwMjIyMHww&ixlib=rb-4.1.0&q=85",
+      "description": "Service technicians team - About / Trust section",
+      "category": "trust"
+    },
+    {
+      "url": "https://images.pexels.com/photos/29226620/pexels-photo-29226620.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Plumber doing precision repair work",
+      "category": "feature"
+    }
+  ],
+  "step_by_step_requirements": {
+    "step_1_business_details": {
+      "fields": ["your_name", "business_name", "cell_phone", "website_url"],
+      "inline_validation": {
+        "phone": "Enter a valid phone number",
+        "website": "Enter a valid website, like mikesplumbing.com"
+      }
+    },
+    "step_2_file_upload": {
+      "allowed_extensions": ["PDF", "PNG", "JPG", "JPEG", "WEBP", "HEIC", "DOCX", "TXT"],
+      "max_size_mb": 15,
+      "max_files": 10,
+      "error_message": "This file type or size isn't supported",
+      "features": ["Drag & drop target", "Removable file list item with delete icon", "Upload progress indicator"]
+    },
+    "step_3_csv_import": {
+      "optional": true,
+      "preview_columns": ["name", "phone", "email", "type"],
+      "preview_limit": 5,
+      "feedback_banners": ["Imported N customers", "N rows skipped"],
+      "actions": ["Download sample CSV", "Skip for now", "Upload CSV"]
+    },
+    "step_4_voice_and_name": {
+      "assistant_name_default": "Ava",
+      "voice_presets": [
+        {"id": "friendly_calm", "label": "Friendly and calm", "default": true, "description": "Warm, natural, reassuring tone for local customers"},
+        {"id": "energetic_pro", "label": "Energetic & Professional", "default": false, "description": "High energy, articulate, solution-driven"},
+        {"id": "warm_neighborly", "label": "Warm & Neighborly", "default": false, "description": "Relaxed, conversational, trusted local feel"},
+        {"id": "direct_efficient", "label": "Direct & Efficient", "default": false, "description": "Crisp, concise, fast booking focus"}
+      ],
+      "audio_preview": "Include interactive play/pause voice demo audio trigger"
+    },
+    "step_5_plan_pick": {
+      "plans": [
+        {"id": "monthly_99", "title": "$99/month", "type": "subscription", "badge": "Most Popular", "details": "Stripe checkout subscription"},
+        {"id": "per_job_10", "title": "$10 per booked job", "type": "usage", "badge": "Pay as you grow", "details": "No charge now, Billed $10 per booked job"},
+        {"id": "founding_19", "title": "$19 founding member", "type": "one_time", "badge": "Limited Time", "details": "One-time checkout for VibeCon SF 2026"}
+      ],
+      "checkout_behavior": "Simulates Stripe checkout modal/overlay. If cancelled -> display 'Payment not completed' message with 'Try again' button. On success -> show 'Paid' badge"
+    },
+    "step_6_completion": {
+      "headline": "You're all set.",
+      "subtext": "Next, Ava will study your website and files.",
+      "summary_card": "Summary of saved business info, files uploaded, CSV count, voice choice & active plan",
+      "upcoming_features": [
+        {"title": "AI Phone Call Simulator", "badge": "Coming soon"},
+        {"title": "Driving Test & Go Live", "badge": "Coming soon"}
+      ]
+    }
+  },
+  "instructions_to_main_agent": [
+    "Ensure plain English copy suitable for a non-technical small business plumbing owner.",
+    "Ensure state persistence with local storage and FastAPI MongoDB backend calls, so returning owners see their saved data summary.",
+    "Include Emergent Google Login modal/drawer when 'Get started' or 'Login' is clicked.",
+    "Add data-testid to every interactive component, input field, file item, step indicator, button, and error message.",
+    "Do NOT center align the whole app container; keep left-aligned readable form structures inside clean centered step cards.",
+    "Maintain high visual standards with generous padding (p-6/p-8), distinct badges, clear focus states, and responsive layout at 390px and 1440px."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition. Eg: transition: all.",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style.",
+    "NEVER use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations.",
+    "All interactive and key informational elements MUST include a data-testid attribute."
+  ]
+}

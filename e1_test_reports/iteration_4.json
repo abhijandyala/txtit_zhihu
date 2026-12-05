@@ -1,0 +1,7 @@
+{"passed": 4, "failed": 0, "bugs": [], "action_items": [], "retest_needed": false,
+"checks": [
+{"criterion": "Bug fix: real-looking rows not dropped", "name": "test_tscheck_isolation", "lane": "backend", "status": "passed", "evidence": "Full suite (11 tests) run twice back-to-back, 11 passed both times; isolation passes on first run"},
+{"criterion": "Bug fix: real-looking rows not dropped", "name": "customers-csv-import", "lane": "browser", "status": "passed", "evidence": "Reran persisted check: 'Imported 1 customer' shown. One console 400 is from the check's intentional invalid-CSV step"},
+{"criterion": "JRN-25 junk still flagged", "name": "test_tscheck_jev", "lane": "backend", "status": "passed", "evidence": "flagged names == {'test test','asdf'}; neither present in imported contacts"},
+{"criterion": "JRN-24/26/27/28 regression", "name": "csv-jev-autosort-junk-keep", "lane": "browser", "status": "passed", "evidence": "imported/kept/fallback screenshots captured; auto-sort, Keep +1, fallback message assertions passed"}
+]}
