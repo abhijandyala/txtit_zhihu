@@ -1,0 +1,3 @@
+# Only for dev check scripts (not needed to run Bridge)
+-r requirements.txt
+icalendar==7.3.2

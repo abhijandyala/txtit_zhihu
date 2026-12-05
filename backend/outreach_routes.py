@@ -1,4 +1,5 @@
 """Outreach routes: draft, edit, approve-and-send, and read a contact's thread. Owner-only."""
+from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -6,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from core import get_current_user
 from outreach import inbox
+from outreach import schedule
 from outreach import understand  # noqa: F401  registers reply understanding + learning on every reply
 from outreach import send as outreach
 from outreach.write import DraftError
@@ -93,3 +95,44 @@ async def simulate(body: SimulateIn, user=Depends(get_current_user)):
         raise HTTPException(status_code=403, detail=str(e))
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+class BookIn(BaseModel):
+    contact_id: str
+    start_utc: datetime
+    minutes: int = Field(30, ge=15, le=120)
+
+
+@router.get("/slots", summary="The next call times that work in both time zones (and the lessons applied)")
+async def slots(contact_id: str, user=Depends(get_current_user)):
+    try:
+        return await schedule.propose_slots(user["user_id"], contact_id)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.post("/meetings", summary="Book a call: a pending meeting + an unsent invite (sent on confirm)")
+async def book_meeting(body: BookIn, user=Depends(get_current_user)):
+    if body.start_utc.tzinfo is None:
+        raise HTTPException(status_code=422, detail="start_utc needs a time zone (e.g. 2026-12-08T09:00:00Z)")
+    try:
+        return await schedule.book(user["user_id"], body.contact_id, body.start_utc, body.minutes)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.get("/meetings", summary="Meetings with one contact")
+async def list_meetings(contact_id: str, user=Depends(get_current_user)):
+    return {"meetings": await schedule.meetings_for(user["user_id"], contact_id)}
+
+
+@router.post("/meetings/{meeting_id}/confirm", summary="The owner approves: send the calendar invite")
+async def confirm_meeting(meeting_id: str, user=Depends(get_current_user)):
+    try:
+        m = await schedule.confirm(user["user_id"], meeting_id)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except outreach.SendRefused as e:
+        raise _refused(e)
+    m.pop("ics", None)
+    return m

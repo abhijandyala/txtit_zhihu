@@ -22,6 +22,7 @@ from company_profile import get_profile
 from core import db
 from outreach import inbox
 from outreach.countries import country_info
+from outreach import schedule
 from outreach.send import block
 from playbook import store
 from playbook.learn import Interaction
@@ -79,9 +80,9 @@ Return subject (keep "Re: " + their subject), body in {language}, body_en (Engli
 
 ACTIONS = {
     "proposes_time": "Accept the time they proposed (confirm the day and time in their time zone) and say a calendar invite will follow.",
-    "wants_call": "Say you'd be glad to talk and that you'll suggest a few times. Placeholder line exactly: {SLOTS}",
-    "interested": "Thank them, give the most useful next detail, and offer a short call. Placeholder line exactly: {SLOTS}",
-    "question": "Answer their questions, then offer a short call to go through details. Placeholder line exactly: {SLOTS}",
+    "wants_call": "Say you'd be glad to talk and offer these times: write one sentence like 'Would one of these times work for you?', then a line containing exactly {SLOTS} (the times are filled in there), then 'or suggest another time that suits you.'",
+    "interested": "Thank them, give the most useful next detail, and offer a short call: one sentence asking if one of these times works, then a line containing exactly {SLOTS} (the times are filled in there).",
+    "question": "Answer their questions, then offer a short call to go through details: one sentence asking if one of these times works, then a line containing exactly {SLOTS} (the times are filled in there).",
     "not_now": "Thank them, say you'll follow up when it suits them (use their timing if given), and leave the door open. No call request.",
     "other": "Reply helpfully and briefly.",
 }
@@ -114,13 +115,22 @@ async def suggest_reply(owner_id: str, inbound: dict, original: dict, u: Underst
         f"OUR FIRST EMAIL:\nSubject: {original['subject']}\n{original['body']}\n\n"
         f"THEIR REPLY:\nSubject: {inbound['subject']}\n{inbound['body']}\n\n"
         f"What they said: {u.summary}\nTheir questions: {'; '.join(u.questions) or 'none'}", _Reply)
+    body, body_en, body_zh = r.body.strip(), r.body_en.strip(), r.body_zh.strip()
+    slots = []
+    if "{SLOTS}" in body + body_en + body_zh:
+        proposal = await schedule.propose_slots(owner_id, inbound["contact_id"])
+        slots = proposal["slots"]
+        country = (await _people(owner_id, inbound["contact_id"]))["country"]
+        lines = schedule.slot_lines(slots, country_info(country["title"] if country else None).lang_code)
+        body, body_en, body_zh = (body.replace("{SLOTS}", lines["local"]), body_en.replace("{SLOTS}", lines["en"]),
+                                  body_zh.replace("{SLOTS}", lines["zh"]))
     msg_id = f"m_{uuid.uuid4().hex[:16]}"
     await db().execute(
         """INSERT INTO messages (id, owner_id, contact_id, direction, status, language, subject, body, body_en,
                                  body_zh, subject_en, real_to_email, in_reply_to)
            VALUES ($1, $2, $3, 'out', 'draft', $4, $5, $6, $7, $8, $5, $9, $10)""",
-        msg_id, owner_id, inbound["contact_id"], u.language, r.subject.strip(), r.body.strip(), r.body_en.strip(),
-        r.body_zh.strip(), original["real_to_email"], inbound["id"])
+        msg_id, owner_id, inbound["contact_id"], u.language, r.subject.strip(), body, body_en,
+        body_zh, original["real_to_email"], inbound["id"])
     return dict(await db().fetchrow("SELECT * FROM messages WHERE id = $1", msg_id))
 
 
@@ -155,6 +165,15 @@ async def handle_reply(owner_id: str, inbound: dict) -> dict:
     except ai.AIError as e:
         logger.warning(f"suggesting a reply to {inbound['id']} failed: {e}")
 
+    exact = next((t for t in u.times if t.start_local), None)
+    if u.intent == "proposes_time" and exact:
+        try:
+            start = datetime.fromisoformat(exact.start_local).replace(tzinfo=ZoneInfo(exact.timezone or info.timezone))
+            meeting = await schedule.book(owner_id, inbound["contact_id"], start, from_message_id=inbound["id"])
+            result["meeting_id"] = meeting["id"]
+            result["meeting_outside_owner_hours"] = meeting["outside_hours"]
+        except (ValueError, KeyError) as e:
+            logger.warning(f"couldn't book {exact.start_local} {exact.timezone}: {e}")
     await db().execute("UPDATE messages SET classification = $2, language = $3, lesson_ids = $4 WHERE id = $1",
                        inbound["id"], result, u.language,
                        (result["learned"] or {}).get("created", []) + (result["learned"] or {}).get("strengthened", []))
