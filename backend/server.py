@@ -6,6 +6,7 @@ from starlette.middleware.cors import CORSMiddleware
 from core import init_db, close_db
 from settings import settings
 import auth_routes
+import playbook_routes
 
 
 @asynccontextmanager
@@ -26,6 +27,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_routes.router)
+app.include_router(playbook_routes.router)
 
 
 @app.get("/api/health", tags=["meta"])

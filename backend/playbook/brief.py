@@ -67,7 +67,7 @@ def _text(ctx: dict, picked: list[dict]) -> str:
         out.append(heading[scope])
         for l in group:
             tag = "Do" if l["lesson_type"] == "win" else "Avoid / fix"
-            seen = f", confirmed by {l['strength']} conversations" if l["strength"] > 1 else ""
+            seen = f", confirmed by {l['strength']} sources" if l["strength"] > 1 else ""
             out.append(f"- [{tag}{seen}] {l['title']}")
         out.append("")
     return "\n".join(out).strip()
