@@ -61,8 +61,11 @@ async def init_db() -> None:
     async with _pool.acquire() as conn:
         await conn.execute(SCHEMA)
         await conn.execute(PLAYBOOK_SCHEMA)
-        from zhihu import SCHEMA as ZHIHU_SCHEMA  # imported here: zhihu.py itself uses core
+        # imported here: these modules use core themselves
+        from zhihu import SCHEMA as ZHIHU_SCHEMA
+        from company_profile import SCHEMA as PROFILE_SCHEMA
         await conn.execute(ZHIHU_SCHEMA)
+        await conn.execute(PROFILE_SCHEMA)
         await conn.execute("DELETE FROM sessions WHERE expires_at < now()")
     logger.info("Database ready")
 

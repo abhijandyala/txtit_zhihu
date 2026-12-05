@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from core import db, now, get_current_user, _token_from
 from settings import settings
 from models import User, RegisterIn, LoginIn
+from company_profile import ensure_demo_profile
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -70,6 +71,7 @@ async def demo(response: Response):
            RETURNING user_id""",
         "user_demo", DEMO_EMAIL, DEMO_NAME,
     )
+    await ensure_demo_profile(row["user_id"])
     return await _start_session(response, row["user_id"])
 
 
