@@ -1,16 +1,12 @@
-"""Shared backend plumbing: settings from .env, the Postgres pool, time helpers and sessions."""
-import os
+"""Shared backend plumbing: the Postgres pool, time helpers and sessions."""
 import logging
-from pathlib import Path
 from datetime import datetime, timezone
 from typing import Optional
 
 import asyncpg
-from dotenv import load_dotenv
 from fastapi import Request, HTTPException
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / ".env")
+from settings import settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("bridge")
@@ -45,7 +41,8 @@ _pool: Optional[asyncpg.Pool] = None
 async def init_db() -> None:
     """Open the connection pool and make sure the tables exist."""
     global _pool
-    _pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], min_size=1, max_size=10)
+    settings.check_startup()
+    _pool = await asyncpg.create_pool(settings.database_url, min_size=1, max_size=10)
     async with _pool.acquire() as conn:
         await conn.execute(SCHEMA)
         await conn.execute("DELETE FROM sessions WHERE expires_at < now()")

@@ -1,4 +1,3 @@
-import os
 import re
 import uuid
 import secrets
@@ -8,6 +7,7 @@ import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from core import db, now, get_current_user, _token_from
+from settings import settings
 from models import User, RegisterIn, LoginIn
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -20,7 +20,7 @@ _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 def _cookie_secure() -> bool:
     # Off on http://localhost, on in production (HTTPS). Set COOKIE_SECURE=true in the server's .env.
-    return os.environ.get("COOKIE_SECURE", "false").lower() == "true"
+    return settings.cookie_secure
 
 
 def _set_cookie(response: Response, token: str):

@@ -93,3 +93,6 @@ mobile/.metro-cache/
 credentials.json
 *.key
 .credentials
+
+# Key template (no secrets) is committed; the real .env is not
+!.env.example

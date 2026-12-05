@@ -1,0 +1,79 @@
+"""All configuration comes from backend/.env (see .env.example).
+
+Import `settings` anywhere. Keys a feature needs are checked when that feature is used:
+`settings.require("OPENAI_API_KEY")` raises a clear error naming every missing key.
+"""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).parent / ".env")
+
+# Needed for the server to start at all.
+REQUIRED_AT_START = ("DATABASE_URL",)
+
+
+class MissingSettings(RuntimeError):
+    pass
+
+
+def _get(name: str, default: str = "") -> str:
+    return os.environ.get(name, default).strip()
+
+
+class Settings:
+    @property
+    def database_url(self) -> str:
+        return _get("DATABASE_URL")
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [o.strip() for o in _get("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
+
+    @property
+    def cookie_secure(self) -> bool:
+        return _get("COOKIE_SECURE", "false").lower() == "true"
+
+    # Service keys, read when the feature that needs them runs.
+    @property
+    def openai_api_key(self) -> str:
+        return _get("OPENAI_API_KEY")
+
+    @property
+    def zhihu_access_secret(self) -> str:
+        return _get("ZHIHU_ACCESS_SECRET")
+
+    @property
+    def twilio_account_sid(self) -> str:
+        return _get("TWILIO_ACCOUNT_SID")
+
+    @property
+    def twilio_auth_token(self) -> str:
+        return _get("TWILIO_AUTH_TOKEN")
+
+    @property
+    def twilio_phone_number(self) -> str:
+        return _get("TWILIO_PHONE_NUMBER")
+
+    @property
+    def resend_api_key(self) -> str:
+        return _get("RESEND_API_KEY")
+
+    @property
+    def email_from(self) -> str:
+        return _get("EMAIL_FROM")
+
+    def require(self, *names: str) -> None:
+        missing = [n for n in names if not _get(n)]
+        if missing:
+            raise MissingSettings(
+                f"Missing setting{'s' if len(missing) > 1 else ''} in backend/.env: {', '.join(missing)}. "
+                "See backend/.env.example for where to get each one."
+            )
+
+    def check_startup(self) -> None:
+        self.require(*REQUIRED_AT_START)
+
+
+settings = Settings()
