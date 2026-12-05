@@ -38,6 +38,12 @@ class SendRefused(RuntimeError):
     pass
 
 
+async def dry_run_transport(payload: dict) -> str:
+    """OUTREACH_DRY_RUN=true: nothing leaves the machine."""
+    logger.info(f"DRY RUN: would send {payload['subject']!r} to {payload['to']}")
+    return f"dry_{uuid.uuid4().hex[:12]}"
+
+
 async def resend_transport(payload: dict) -> str:
     settings.require("RESEND_API_KEY")
     async with httpx.AsyncClient(timeout=30) as c:
@@ -143,10 +149,13 @@ async def send(owner_id: str, message_id: str, transport: Transport = resend_tra
     limit = settings.outreach_daily_limit
     if await sent_last_24h(owner_id) >= limit:
         raise SendRefused(f"Daily limit reached ({limit} emails in 24 hours). Try again tomorrow.")
+    dry = settings.outreach_dry_run and transport is resend_transport
+    if dry:
+        transport = dry_run_transport
     if settings.outreach_test_mode:
-        if not EMAIL.match(settings.outreach_test_to):
+        if not EMAIL.match(settings.outreach_test_to) and not dry:
             raise SendRefused("Test mode is on but OUTREACH_TEST_TO isn't set in backend/.env, so nothing can be sent.")
-        to, subject = settings.outreach_test_to, f"[TEST → {real_to}] {m['subject']}"
+        to, subject = settings.outreach_test_to or "dry-run@nowhere.invalid", f"[TEST → {real_to}] {m['subject']}"
     else:
         to, subject = real_to, m["subject"]
 
@@ -173,10 +182,31 @@ async def send(owner_id: str, message_id: str, transport: Transport = resend_tra
         owner_id, message_id, to, from_addr, token, provider_id)
     logger.info(f"sent {message_id} to {to} (real {real_to}, test mode {settings.outreach_test_mode}) id={provider_id}")
     return {**(await get_message(owner_id, message_id)), "reply_to": payload.get("reply_to"),
-            "test_mode": settings.outreach_test_mode}
+            "test_mode": settings.outreach_test_mode, "dry_run": dry}
 
 
 async def status(owner_id: str) -> dict:
-    return {"test_mode": settings.outreach_test_mode, "test_inbox_set": bool(EMAIL.match(settings.outreach_test_to)),
+    return {"test_mode": settings.outreach_test_mode, "dry_run": settings.outreach_dry_run,
+            "test_inbox_set": bool(EMAIL.match(settings.outreach_test_to)),
             "replies_set": bool(settings.resend_inbound_domain), "sent_last_24h": await sent_last_24h(owner_id),
             "daily_limit": settings.outreach_daily_limit}
+
+
+async def summary(owner_id: str) -> dict:
+    """Per contact: how the conversation stands (for dots and labels in the Contacts list)."""
+    rows = await db().fetch(
+        """SELECT DISTINCT ON (contact_id) contact_id, direction, status, kind, classification->>'intent' AS intent, created_at
+           FROM messages WHERE owner_id = $1 ORDER BY contact_id, created_at DESC""", owner_id)
+    drafts = {r["contact_id"]: r["n"] for r in await db().fetch(
+        "SELECT contact_id, count(*) AS n FROM messages WHERE owner_id = $1 AND status = 'draft' GROUP BY contact_id", owner_id)}
+    meetings = {r["contact_id"]: r["status"] for r in await db().fetch(
+        """SELECT DISTINCT ON (contact_id) contact_id, status FROM meetings WHERE owner_id = $1 AND status <> 'cancelled'
+           ORDER BY contact_id, start_utc""", owner_id)}
+    blocked = {r["email"] for r in await db().fetch("SELECT email FROM do_not_contact WHERE owner_id = $1", owner_id)}
+    out = {}
+    for r in rows:
+        out[r["contact_id"]] = {"last": {"direction": r["direction"], "status": r["status"], "kind": r["kind"],
+                                         "intent": r["intent"], "at": r["created_at"].isoformat()},
+                                "needs_reply": r["direction"] == "in", "drafts": drafts.get(r["contact_id"], 0),
+                                "meeting": meetings.get(r["contact_id"])}
+    return {"contacts": out, "blocked": sorted(blocked)}

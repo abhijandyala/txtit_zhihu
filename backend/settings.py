@@ -71,6 +71,11 @@ class Settings:
         return _get("OUTREACH_TEST_MODE", "true").lower() != "false"
 
     @property
+    def outreach_dry_run(self) -> bool:
+        """Development only: approved emails go through every rule and are recorded as sent, but nothing is delivered."""
+        return _get("OUTREACH_DRY_RUN", "false").lower() == "true"
+
+    @property
     def outreach_test_to(self) -> str:
         return _get("OUTREACH_TEST_TO")
 

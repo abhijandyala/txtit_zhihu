@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { BookOpen, Download, Loader2, MessageSquarePlus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../components/ui/button";
@@ -76,6 +77,7 @@ export default function Playbook() {
   const [mood, setMood] = useState("");
   const [dialog, setDialog] = useState(null);
   const timer = useRef(null);
+  const [params, setParams] = useSearchParams();
 
   const load = useCallback(async () => {
     try {
@@ -116,6 +118,17 @@ export default function Playbook() {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setHighlight(new Set()), HIGHLIGHT_MS);
   };
+
+  // ?glow=id1,id2 (e.g. from "Taught the playbook 2 lessons") lights those lessons up once loaded.
+  useEffect(() => {
+    const ids = params.get("glow");
+    if (graph && ids) {
+      glow(ids.split(","));
+      setSelected(ids.split(",")[0]);
+      setParams({}, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graph]);
 
   const visible = useMemo(() => {
     if (!graph) return { nodes: [], links: [] };

@@ -36,6 +36,11 @@ async def get_status(user=Depends(get_current_user)):
     return await outreach.status(user["user_id"])
 
 
+@router.get("/summary", summary="Per contact: where each conversation stands")
+async def get_summary(user=Depends(get_current_user)):
+    return await outreach.summary(user["user_id"])
+
+
 @router.post("/drafts", summary="Draft (or return the existing draft of) the first email to a contact")
 async def make_draft(body: DraftIn, user=Depends(get_current_user)):
     try:

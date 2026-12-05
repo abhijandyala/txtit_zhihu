@@ -4,12 +4,35 @@ import { Loader2, Mail, Phone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../components/ui/button";
 import BriefingModal from "../components/BriefingModal";
+import ContactPanel from "../components/outreach/ContactPanel";
 import { api, errMsg } from "../lib/api";
+
+const LABELS = {
+  interested: "Interested", wants_call: "Wants a call", proposes_time: "Proposed a time", question: "Asked a question",
+  not_now: "Not now", stop: "Said stop", out_of_office: "Out of office", other: "Replied",
+};
+
+// Where the conversation stands, in a few words.
+function OutreachLabel({ s }) {
+  if (!s) return null;
+  let text = "";
+  if (s.meeting === "invited") text = "Call booked";
+  else if (s.meeting === "pending") text = "Call time agreed: send invite";
+  else if (s.last.direction === "in") text = LABELS[s.last.intent] || "Replied";
+  else if (s.last.status === "sent") text = "Emailed, waiting";
+  else if (s.drafts) text = "Draft ready";
+  return text ? <p className="text-xs text-teal-700">{text}</p> : null;
+}
 
 // Everyone in the playbook you could contact, with their company, country and how to reach them.
 export default function Contacts() {
   const [graph, setGraph] = useState(null);
   const [briefFor, setBriefFor] = useState(null);
+  const [open, setOpen] = useState(null); // contact id with the panel open
+  const [summary, setSummary] = useState({ contacts: {} });
+
+  const loadSummary = () =>
+    api.get("/outreach/summary").then(({ data }) => setSummary(data)).catch(() => {});
 
   useEffect(() => {
     api
@@ -19,6 +42,7 @@ export default function Contacts() {
         toast.error(errMsg(e));
         setGraph({ nodes: [], links: [] });
       });
+    loadSummary();
   }, []);
 
   const rows = useMemo(() => {
@@ -79,9 +103,13 @@ export default function Contacts() {
                 const d = c.data || {};
                 const fit = company?.data?.fit_score;
                 return (
-                  <tr key={c.id} data-testid="contact-row">
+                  <tr key={c.id} data-testid="contact-row" className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(c.id)}>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{c.title}</p>
+                      <p className="flex items-center gap-1.5 font-medium text-slate-900">
+                        {summary.contacts[c.id]?.needs_reply && <span className="h-2 w-2 rounded-full bg-teal-600" title="New reply" data-testid="reply-dot" />}
+                        {c.title}
+                      </p>
+                      <OutreachLabel s={summary.contacts[c.id]} />
                       <p className="text-xs text-slate-500">
                         {d.role || c.body || ""}
                         {talked && <span className="ml-1 rounded bg-teal-50 px-1.5 text-teal-700">talked</span>}
@@ -116,7 +144,15 @@ export default function Contacts() {
                       {!d.email && !d.phone && <span className="text-slate-400">—</span>}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Button size="sm" variant="outline" onClick={() => setBriefFor(c.id)} data-testid="contact-brief">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setBriefFor(c.id);
+                        }}
+                        data-testid="contact-brief"
+                      >
                         <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Brief me
                       </Button>
                     </td>
@@ -128,6 +164,9 @@ export default function Contacts() {
         </div>
       )}
       <BriefingModal contactId={briefFor} onClose={() => setBriefFor(null)} />
+      {open && rows.find((r) => r.c.id === open) && (
+        <ContactPanel row={rows.find((r) => r.c.id === open)} onClose={() => setOpen(null)} onChanged={loadSummary} />
+      )}
     </div>
   );
 }
