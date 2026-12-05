@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Loader2, MessageSquarePlus, Sparkles } from "lucide-react";
+import { BookOpen, Download, Loader2, MessageSquarePlus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
@@ -93,6 +93,24 @@ export default function Playbook() {
     return () => clearTimeout(timer.current);
   }, [load]);
 
+  const [exporting, setExporting] = useState(false);
+  const exportVault = async () => {
+    setExporting(true);
+    try {
+      const res = await api.get("/playbook/export", { responseType: "blob" });
+      const name = /filename="([^"]+)"/.exec(res.headers["content-disposition"] || "")?.[1] || "bridge-playbook.zip";
+      const url = URL.createObjectURL(res.data);
+      const a = Object.assign(document.createElement("a"), { href: url, download: name });
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Vault downloaded. Unzip it, then in Obsidian choose \"Open folder as vault\".");
+    } catch (e) {
+      toast.error(errMsg(e));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const glow = (ids) => {
     setHighlight(new Set(ids));
     clearTimeout(timer.current);
@@ -145,6 +163,9 @@ export default function Playbook() {
             {counts.rule + counts.win} lessons · {counts.interaction} conversations · {counts.country} countries
           </span>
           <div className="ml-auto flex gap-2">
+            <Button variant="outline" onClick={exportVault} disabled={exporting || !graph.nodes.length} data-testid="export-obsidian">
+              {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />} Export to Obsidian
+            </Button>
             <Button variant="outline" onClick={() => setDialog("seed")} data-testid="open-seed">
               <BookOpen className="mr-2 h-4 w-4" /> Zhihu notes
             </Button>

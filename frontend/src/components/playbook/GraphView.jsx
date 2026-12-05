@@ -62,6 +62,8 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
   useEffect(() => {
     const t = setTimeout(fit, 250);
     return () => clearTimeout(t);
+    // Re-fit only when the box changes size; `fit` reads the latest size itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size.width, size.height]);
 
   const draw = (node, ctx, scale) => {

@@ -2,6 +2,7 @@
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 import ai
@@ -9,6 +10,7 @@ import zhihu
 from core import get_current_user, logger
 from playbook import store
 from playbook.brief import briefing, briefing_for
+from playbook.export import export_vault
 from playbook.learn import Interaction
 from playbook.merge import learn_from
 from playbook.seed import seed_country
@@ -115,3 +117,10 @@ async def seed_countries(body: SeedIn, user=Depends(get_current_user)):
             logger.warning(f"seed {name} failed: {e}")
             out.append({"country": name, "error": str(e)})
     return {"results": out}
+
+
+@router.get("/export", summary="Download the playbook as an Obsidian vault (.zip of markdown notes)")
+async def export(user=Depends(get_current_user)):
+    data, filename = await export_vault(user["user_id"], user.get("name") or "")
+    return Response(content=data, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
