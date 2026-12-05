@@ -1,9 +1,0 @@
-{
- "passed": 4, "failed": 0, "bugs": [], "action_items": [], "retest_needed": false,
- "checks": [
-  {"criterion": "Backend suite regression", "name": "e1_tests", "lane": "backend", "status": "passed", "evidence": "9 passed in 2.90s"},
-  {"criterion": "JRN-12 voice/name saved on immediate Continue", "name": "voice-name-perjob-plan", "lane": "browser", "status": "passed", "evidence": "reran-persisted PASSED"},
-  {"criterion": "JRN-4/20 details saved on immediate Continue/step jump; regression", "name": "details-validation", "lane": "browser", "status": "passed", "evidence": "reran-persisted PASSED"},
-  {"criterion": "Regression: completion & persistence", "name": "completion-and-persistence", "lane": "browser", "status": "passed", "evidence": "reran-persisted PASSED"}
- ]
-}
