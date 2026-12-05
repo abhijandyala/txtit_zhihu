@@ -94,26 +94,36 @@ def _clean(text: str) -> str:
 
 async def search(query: str, count: int = 8) -> list[dict]:
     """Zhihu posts for a query: [{title, snippet, url, votes, comments, author, type}]."""
+    return await _content_search("search", "/api/v1/content/zhihu_search", query, count, max_count=10)
+
+
+async def global_search(query: str, count: int = 10) -> list[dict]:
+    """The whole web through Zhihu's search (news, market reports, company sites), same shape as search()."""
+    return await _content_search("global_search", "/api/v1/content/global_search", query, count, max_count=20)
+
+
+async def _content_search(kind: str, path: str, query: str, count: int, max_count: int) -> list[dict]:
+    count = max(1, min(count, max_count))
     request = json.dumps({"q": query, "n": count}, ensure_ascii=False)
-    hit = await _cached("search", request)
+    hit = await _cached(kind, request)
     if hit is not None:
         return hit
     started = time.monotonic()
-    r = await _send("GET", "/api/v1/content/zhihu_search", params={"Query": query, "Count": count})
+    r = await _send("GET", path, params={"Query": query, "Count": count})
     body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
     if r.status_code != 200 or body.get("Code") != 0:
-        raise ZhihuError(f"Zhihu search failed ({r.status_code}, code {body.get('Code')}): {body.get('Message')}")
+        raise ZhihuError(f"Zhihu {kind} failed ({r.status_code}, code {body.get('Code')}): {body.get('Message')}")
     items = [{
         "title": _clean(it.get("Title", "")).removesuffix(" - 知乎"),
         "snippet": _clean(it.get("ContentText", ""))[:600],
-        "url": it.get("Url", ""),
+        "url": it.get("Url", ""),  # Zhihu's own utm parameters are kept on purpose: they attribute traffic to the open platform
         "votes": it.get("VoteUpCount", 0),
         "comments": it.get("CommentCount", 0),
         "author": it.get("AuthorName", ""),
         "type": it.get("ContentType", ""),
     } for it in body.get("Data", {}).get("Items", []) if it.get("Url")]
-    logger.info(f"zhihu.search '{query}' -> {len(items)} items, {int((time.monotonic() - started) * 1000)}ms")
-    await _store("search", request, items)
+    logger.info(f"zhihu.{kind} '{query}' -> {len(items)} items, {int((time.monotonic() - started) * 1000)}ms")
+    await _store(kind, request, items)
     return items
 
 

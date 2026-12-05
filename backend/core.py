@@ -64,8 +64,10 @@ async def init_db() -> None:
         # imported here: these modules use core themselves
         from zhihu import SCHEMA as ZHIHU_SCHEMA
         from company_profile import SCHEMA as PROFILE_SCHEMA
+        from research import SCHEMA as RESEARCH_SCHEMA
         await conn.execute(ZHIHU_SCHEMA)
         await conn.execute(PROFILE_SCHEMA)
+        await conn.execute(RESEARCH_SCHEMA)
         await conn.execute("DELETE FROM sessions WHERE expires_at < now()")
     logger.info("Database ready")
 
