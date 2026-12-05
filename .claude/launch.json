@@ -10,8 +10,8 @@
     {
       "name": "frontend",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "cd frontend && BROWSER=none PORT=3000 npm start"],
-      "port": 3000
+      "runtimeArgs": ["-c", "cd frontend && BROWSER=none npm start"],
+      "port": 3001
     }
   ]
 }

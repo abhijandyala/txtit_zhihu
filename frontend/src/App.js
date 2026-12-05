@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import Landing from "./pages/Landing";
 import AppShell from "./components/AppShell";
 import Placeholder from "./pages/Placeholder";
+import Playbook from "./pages/Playbook";
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -30,7 +31,8 @@ function AppRouter() {
           </ProtectedRoute>
         }
       >
-        {["playbook", "discover", "contacts", "calls", "settings"].map((p) => (
+        <Route path="/playbook" element={<Playbook />} />
+        {["discover", "contacts", "calls", "settings"].map((p) => (
           <Route key={p} path={`/${p}`} element={<Placeholder page={p} />} />
         ))}
       </Route>
