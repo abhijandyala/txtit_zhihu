@@ -11,6 +11,7 @@ import playbook_routes
 import profile_routes
 import discover_routes
 import outreach_routes
+import calls_routes
 
 
 @asynccontextmanager
@@ -38,6 +39,7 @@ app.include_router(playbook_routes.router)
 app.include_router(profile_routes.router)
 app.include_router(discover_routes.router)
 app.include_router(outreach_routes.router)
+app.include_router(calls_routes.router)
 
 
 @app.get("/api/health", tags=["meta"])

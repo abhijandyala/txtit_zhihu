@@ -5,11 +5,11 @@ import { Toaster } from "./components/ui/sonner";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Landing from "./pages/Landing";
 import AppShell from "./components/AppShell";
-import Placeholder from "./pages/Placeholder";
 import Playbook from "./pages/Playbook";
 import Settings from "./pages/Settings";
 import Discover from "./pages/Discover";
 import Contacts from "./pages/Contacts";
+import Calls from "./pages/Calls";
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -38,9 +38,7 @@ function AppRouter() {
         <Route path="/settings" element={<Settings />} />
         <Route path="/discover" element={<Discover />} />
         <Route path="/contacts" element={<Contacts />} />
-        {["calls"].map((p) => (
-          <Route key={p} path={`/${p}`} element={<Placeholder page={p} />} />
-        ))}
+        <Route path="/calls" element={<Calls />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

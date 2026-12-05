@@ -70,11 +70,26 @@ async def cache_get(kind: str, request: str):
         _key(kind, request))
 
 
+def _no_nul(value):
+    """Postgres text/jsonb can't hold NUL characters (some web pages contain them): drop them."""
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, dict):
+        return {k: _no_nul(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_no_nul(v) for v in value]
+    return value
+
+
 async def cache_put(kind: str, request: str, response) -> None:
-    await db().execute(
-        """INSERT INTO research_cache (key, kind, request, response) VALUES ($1, $2, $3, $4)
-           ON CONFLICT (key) DO UPDATE SET response = EXCLUDED.response, created_at = now()""",
-        _key(kind, request), kind, request, response)
+    """Caching is best-effort: a value that can't be stored never stops the search."""
+    try:
+        await db().execute(
+            """INSERT INTO research_cache (key, kind, request, response) VALUES ($1, $2, $3, $4)
+               ON CONFLICT (key) DO UPDATE SET response = EXCLUDED.response, created_at = now()""",
+            _key(kind, request), kind, _no_nul(request), _no_nul(response))
+    except Exception as e:
+        logger.warning(f"cache_put {kind} failed: {type(e).__name__}: {str(e)[:120]}")
 
 
 # ---------- web search ----------
@@ -194,6 +209,7 @@ async def fetch_page(url: str, use_cache: bool = True) -> dict:
     logger.info(f"fetch_page {url} -> {result.get('error') or str(len(result['text'])) + ' chars'} "
                 f"{int((time.monotonic() - started) * 1000)}ms")
     await cache_put("page", url, result)
+    result = _no_nul(result)
     return result
 
 

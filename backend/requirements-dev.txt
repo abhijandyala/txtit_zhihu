@@ -1,3 +1,4 @@
 # Only for dev check scripts (not needed to run Bridge)
 -r requirements.txt
 icalendar==7.3.2
+twilio==9.14.0  # only for scripts/check_phone (signature cross-check)

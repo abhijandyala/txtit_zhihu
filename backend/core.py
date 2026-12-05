@@ -69,6 +69,7 @@ async def init_db() -> None:
         from outreach.schema import SCHEMA as OUTREACH_SCHEMA
         from outreach.inbox import SCHEMA as INBOX_SCHEMA
         from outreach.schedule import SCHEMA as MEETINGS_SCHEMA
+        from calls.schema import SCHEMA as CALLS_SCHEMA
         await conn.execute(ZHIHU_SCHEMA)
         await conn.execute(PROFILE_SCHEMA)
         await conn.execute(RESEARCH_SCHEMA)
@@ -76,6 +77,7 @@ async def init_db() -> None:
         await conn.execute(OUTREACH_SCHEMA)
         await conn.execute(INBOX_SCHEMA)
         await conn.execute(MEETINGS_SCHEMA)
+        await conn.execute(CALLS_SCHEMA)
         await conn.execute("DELETE FROM sessions WHERE expires_at < now()")
     await mark_interrupted()
     logger.info("Database ready")

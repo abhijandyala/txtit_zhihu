@@ -18,6 +18,9 @@ MAX_LESSONS = 3
 class Interaction(BaseModel):
     text: str = Field(min_length=1, max_length=60_000)
     channel: Literal["call", "email"] = "call"
+    # "practice": a rehearsal or practice call with an AI or role-played buyer. Its lessons are kept apart
+    # (marked "from practice") and never change how strong a real lesson is.
+    source: Literal["conversation", "practice"] = "conversation"
     contact: Optional[str] = None
     company: Optional[str] = None
     country: Optional[str] = None
@@ -60,6 +63,14 @@ Each lesson has a scope, the widest group it honestly applies to:
 
 When a moment teaches both something about this person or company AND something cultural,
 prefer one lesson for each: the culture lesson is what helps the next contact in that country.
+If a country is given and the contact's behaviour fits a business-culture or market pattern of that country
+(how decisions are made, what they ask for before a meeting, required local certifications, pace, formality),
+include at least one "country" lesson that generalises it, without naming this company or person.
+
+Lessons are advice for future conversations, NOT a to-do list for this one. "Send Ishigaki Denzai the catalogue"
+is a to-do (wrong); "Offer to email a catalogue, specifications and test reports before asking a Japanese buyer
+for a meeting" is a lesson (right). Never put a company name, person name or email address in a "country" or
+"everyone" lesson.
 
 Writing rules:
 - One sentence per lesson, starting with the action: "Offer...", "Send...", "Avoid...", "Ask...".

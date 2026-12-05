@@ -6,9 +6,10 @@ Import `settings` anywhere. Keys a feature needs are checked when that feature i
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 
-load_dotenv(Path(__file__).parent / ".env")
+ENV_FILE = Path(__file__).parent / ".env"
+load_dotenv(ENV_FILE)
 
 # Needed for the server to start at all.
 REQUIRED_AT_START = ("DATABASE_URL",)
@@ -89,6 +90,38 @@ class Settings:
             return max(1, int(_get("OUTREACH_DAILY_LIMIT", "20")))
         except ValueError:
             return 20
+
+    # Calls (Phase 4). Test mode for calls follows OUTREACH_TEST_MODE: phone calls then ring
+    # CALL_TEST_TO (the owner's own phone), never the contact.
+    @property
+    def call_test_mode(self) -> bool:
+        return self.outreach_test_mode
+
+    @property
+    def public_base_url(self) -> str:
+        """The https URL Twilio reaches the backend on (the tunnel during development).
+        Read fresh from backend/.env when not set in the environment, so scripts/tunnel.sh can change it
+        without a restart."""
+        return (_get("PUBLIC_BASE_URL") or (dotenv_values(ENV_FILE).get("PUBLIC_BASE_URL") or "").strip()).rstrip("/")
+
+    @property
+    def call_model(self) -> str:
+        return _get("CALL_MODEL", "gpt-realtime-2.1")
+
+    @property
+    def call_voice(self) -> str:
+        return _get("CALL_VOICE", "marin")
+
+    @property
+    def call_test_to(self) -> str:
+        return _get("CALL_TEST_TO")
+
+    @property
+    def call_max_minutes(self) -> int:
+        try:
+            return min(60, max(1, int(_get("CALL_MAX_MINUTES", "10"))))
+        except ValueError:
+            return 10
 
     def require(self, *names: str) -> None:
         missing = [n for n in names if not _get(n)]

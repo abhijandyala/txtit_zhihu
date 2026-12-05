@@ -44,7 +44,7 @@ Give a one-sentence reason first."""
 
 def _title(it: Interaction) -> str:
     who = it.contact or it.company or it.country or "unknown contact"
-    return f"{it.channel.capitalize()} with {who}"
+    return f"{'Practice call' if it.source == 'practice' else it.channel.capitalize()} with {who}"
 
 
 async def _target(people: dict, scope: str) -> tuple[str, Optional[dict]]:
@@ -89,11 +89,13 @@ async def _judge(lesson: Lesson, candidates: list[dict]) -> tuple[Optional[dict]
 
 
 async def _save_lesson(owner_id: str, lesson: Lesson, scope: str, target: Optional[dict],
-                       vec: list[float], interaction_id: str) -> dict:
+                       vec: list[float], interaction_id: str, source: str = "conversation") -> dict:
+    data = {"why": lesson.why, "evidence": [{"interaction": interaction_id, "why": lesson.why, "effect": "taught"}]}
+    if source == "practice":
+        data["source"] = "practice"
     node = await store.create_node(
         owner_id, "lesson", lesson.text, body=lesson.why, mood=lesson.mood, scope=scope,
-        lesson_type=lesson.type, embedding=vec,
-        data={"why": lesson.why, "evidence": [{"interaction": interaction_id, "why": lesson.why, "effect": "taught"}]},
+        lesson_type=lesson.type, embedding=vec, data=data,
     )
     await store.add_link(owner_id, interaction_id, node["id"], "taught")
     if target is not None:
@@ -113,7 +115,7 @@ async def merge_learned(owner_id: str, it: Interaction, learned: Learned) -> dic
     people = await store.ensure_people(owner_id, country=it.country, company=it.company, contact=it.contact)
     interaction = await store.create_node(
         owner_id, "interaction", _title(it), body=it.text, mood=learned.mood,
-        data={"summary": learned.summary, "outcome": it.outcome, "channel": it.channel},
+        data={"summary": learned.summary, "outcome": it.outcome, "channel": it.channel, "source": it.source},
     )
     about = people["contact"] or people["company"] or people["country"]
     if about:
@@ -124,6 +126,17 @@ async def merge_learned(owner_id: str, it: Interaction, learned: Learned) -> dic
     for lesson, vec in zip(learned.lessons, vectors):
         scope, target = await _target(people, lesson.scope)
         match, relation = await _judge(lesson, await _candidates(owner_id, scope, target, vec))
+        if it.source == "practice" and match is not None:
+            # Practice never moves a real lesson: it is only noted. It can still confirm another practice lesson.
+            practice_match = ((await store.get_node(owner_id, match["id"]))["data"] or {}).get("source") == "practice"
+            if relation == "same" and practice_match:
+                node = await _record(owner_id, match["id"], +1, interaction["id"], lesson.why, "confirms")
+                await store.add_link(owner_id, interaction["id"], node["id"], "confirms")
+                strengthened.append(node)
+            else:
+                await _record(owner_id, match["id"], 0, interaction["id"], lesson.why,
+                              "practice agrees" if relation == "same" else "practice disagrees")
+            continue
         if relation == "same":
             node = await _record(owner_id, match["id"], +1, interaction["id"], lesson.why, "confirms")
             await store.add_link(owner_id, interaction["id"], node["id"], "confirms")
@@ -133,7 +146,7 @@ async def merge_learned(owner_id: str, it: Interaction, learned: Learned) -> dic
             node = await _record(owner_id, match["id"], -1, interaction["id"], lesson.why, "contradicts")
             await store.add_link(owner_id, interaction["id"], node["id"], "contradicts")
             weakened.append(node)
-        created.append(await _save_lesson(owner_id, lesson, scope, target, vec, interaction["id"]))
+        created.append(await _save_lesson(owner_id, lesson, scope, target, vec, interaction["id"], it.source))
 
     return {"interaction": interaction, "mood": learned.mood, "summary": learned.summary,
             "created": created, "strengthened": strengthened, "weakened": weakened}

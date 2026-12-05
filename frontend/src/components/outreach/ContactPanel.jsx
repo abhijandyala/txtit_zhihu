@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarCheck, CalendarPlus, FlaskConical, Loader2, Mail, PenLine, RefreshCw, Send, Sparkles, X } from "lucide-react";
+import { Bot, CalendarCheck, CalendarPlus, ChevronDown, ChevronUp, FlaskConical, Headphones, Loader2, Mail, PenLine, Phone, RefreshCw, Send, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 import DraftEditor, { ModeBadge } from "./DraftEditor";
+import LiveCallScreen from "../calls/LiveCallScreen";
+import { CallSummary, LangTabs, Transcript } from "../calls/CallParts";
+import { CHANNEL_LABEL, OUTCOME_LABEL, clock } from "../../lib/callFeed";
 import { api, errMsg } from "../../lib/api";
 
 const INTENT = {
@@ -182,6 +185,38 @@ function SimulateReply({ lastSent, onDone }) {
 }
 
 // The side panel for one contact: the email thread, drafts to approve, call times and meetings.
+// A call in the contact's thread: what kind, when, how it went; open it for the summary and transcript.
+function CallCard({ call }) {
+  const [open, setOpen] = useState(false);
+  const [lang, setLang] = useState("en");
+  const Icon = call.channel === "phone" ? Phone : call.channel === "rehearsal" ? Bot : Headphones;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-3" data-testid="call-card">
+      <button onClick={() => setOpen(!open)} className="flex w-full items-start gap-2 text-left">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium text-slate-900">
+            {CHANNEL_LABEL[call.channel]} · {new Date(call.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
+            {call.duration_s != null && ` · ${clock(call.duration_s)}`}
+            {call.outcome && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">{OUTCOME_LABEL[call.outcome] || call.outcome}</span>}
+          </p>
+          <p className="line-clamp-2 text-xs text-slate-500">{call.summary || (call.processed_at ? "" : call.status === "completed" ? "Summarising…" : call.status)}</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
+      </button>
+      {open && (
+        <div className="mt-3 space-y-3">
+          <div className="flex justify-end">
+            <LangTabs lang={lang} setLang={setLang} />
+          </div>
+          <CallSummary call={call} lang={lang} />
+          <Transcript lines={call.transcript || []} lang={lang} themLabel={call.channel === "browser" ? "You" : call.channel === "rehearsal" ? "AI buyer" : "Them"} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ContactPanel({ row, onClose, onChanged }) {
   const { c, company, country } = row;
   const [thread, setThread] = useState(null);
@@ -189,16 +224,20 @@ export default function ContactPanel({ row, onClose, onChanged }) {
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(null);
   const [checkedAt, setCheckedAt] = useState(null);
+  const [callMode, setCallMode] = useState(null); // browser | phone | rehearsal
+  const [calls, setCalls] = useState([]);
 
   const load = useCallback(async () => {
-    const [t, m, s] = await Promise.all([
+    const [t, m, s, k] = await Promise.all([
       api.get(`/outreach/threads/${c.id}`),
       api.get("/outreach/meetings", { params: { contact_id: c.id } }),
       api.get("/outreach/status"),
+      api.get("/calls", { params: { contact_id: c.id } }),
     ]);
     setThread(t.data.messages);
     setMeetings(m.data.meetings);
     setStatus(s.data);
+    setCalls(k.data.calls);
   }, [c.id]);
 
   useEffect(() => {
@@ -265,11 +304,23 @@ export default function ContactPanel({ row, onClose, onChanged }) {
           <X className="h-5 w-5" />
         </button>
       </header>
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-5 py-2" data-testid="call-buttons">
+        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Call</span>
+        <Button variant="outline" size="sm" onClick={() => setCallMode("browser")} title="Practice: you play the buyer; the agent calls as it would for real" data-testid="call-browser">
+          <Headphones className="mr-1.5 h-3.5 w-3.5" /> Call in browser
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => setCallMode("phone")} title={status?.test_mode ? "Test mode: rings your own phone (CALL_TEST_TO), not theirs" : "Calls their phone (only once they agreed to a call)"} data-testid="call-phone">
+          <Phone className="mr-1.5 h-3.5 w-3.5" /> {status?.test_mode ? "Call my phone (test)" : "Call their phone"}
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => setCallMode("rehearsal")} title="The agent calls an AI buyer for this country; lessons are marked practice" data-testid="call-rehearse">
+          <Bot className="mr-1.5 h-3.5 w-3.5" /> Rehearse with AI buyer
+        </Button>
+      </div>
       {checkedAt && <p className="bg-white px-5 pb-2 text-xs text-slate-400">Last checked {checkedAt.toLocaleTimeString()} · also checks every 30 seconds</p>}
 
       <div className="flex-1 space-y-3 overflow-y-auto p-5">
         {thread === null && <Loader2 className="mx-auto h-5 w-5 animate-spin text-slate-400" />}
-        {thread && visible.length === 0 && drafts.length === 0 && (
+        {thread && visible.length === 0 && drafts.length === 0 && calls.length === 0 && (
           <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
             <p className="text-sm text-slate-600">No emails yet. Bridge writes the first one in their language, using what Discovery found and your playbook.</p>
             <Button className="mt-3 bg-slate-900 text-white hover:bg-slate-800" onClick={writeFirst} disabled={!!busy} data-testid="write-first">
@@ -277,7 +328,9 @@ export default function ContactPanel({ row, onClose, onChanged }) {
             </Button>
           </div>
         )}
-        {visible.map((m) => (m.direction === "out" ? <Sent key={m.id} m={m} /> : <Received key={m.id} m={m} />))}
+        {[...visible.map((m) => ({ at: m.sent_at || m.created_at, m })), ...calls.map((k) => ({ at: k.created_at, k }))]
+          .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+          .map(({ m, k }) => (k ? <CallCard key={k.id} call={k} /> : m.direction === "out" ? <Sent key={m.id} m={m} /> : <Received key={m.id} m={m} />))}
         {meetings.map((m) => (
           <MeetingCard key={m.id} m={m} onChanged={refresh} />
         ))}
@@ -290,6 +343,9 @@ export default function ContactPanel({ row, onClose, onChanged }) {
           <p className="text-center text-xs text-slate-400">Waiting for their reply.</p>
         )}
       </div>
+      {callMode && (
+        <LiveCallScreen contact={c} mode={callMode} testMode={status?.test_mode} onClose={() => setCallMode(null)} onEnded={refresh} />
+      )}
     </aside>
   );
 }
