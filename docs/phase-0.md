@@ -52,7 +52,7 @@ Move:
 
 ## Card 0.5: Lean packages + settings (15 min)
 - [ ] Replace the 100+ line `requirements.txt` (with Emergent's private packages) with only what we use:
-  `fastapi`, `uvicorn[standard]`, `asyncpg`, `pgvector`, `python-dotenv`, `httpx`, `passlib[bcrypt]`,
+  `fastapi`, `uvicorn[standard]`, `asyncpg`, `pgvector`, `python-dotenv`, `httpx`, `bcrypt`,
   `pydantic`, `openai` (Twilio and Resend get added in their phases)
 - [ ] `backend/settings.py`: reads `.env`, gives a clear error naming any missing key
 - [ ] Python virtual environment in `backend/.venv` (the Mac has Python 3.14)
