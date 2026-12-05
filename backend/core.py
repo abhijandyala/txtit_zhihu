@@ -1,12 +1,15 @@
 """Shared backend plumbing: the Postgres pool, time helpers and sessions."""
+import json
 import logging
 from datetime import datetime, timezone
 from typing import Optional
 
 import asyncpg
 from fastapi import Request, HTTPException
+from pgvector.asyncpg import register_vector
 
 from settings import settings
+from playbook.schema import SCHEMA as PLAYBOOK_SCHEMA
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("bridge")
@@ -38,13 +41,26 @@ CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions(user_id);
 _pool: Optional[asyncpg.Pool] = None
 
 
+async def _setup_connection(conn: asyncpg.Connection) -> None:
+    # Vectors (pgvector) and JSON columns come back as Python lists and dicts.
+    await register_vector(conn)
+    await conn.set_type_codec("jsonb", encoder=json.dumps, decoder=json.loads, schema="pg_catalog")
+
+
 async def init_db() -> None:
     """Open the connection pool and make sure the tables exist."""
     global _pool
     settings.check_startup()
-    _pool = await asyncpg.create_pool(settings.database_url, min_size=1, max_size=10)
+    # The vector extension must exist before pooled connections register its type.
+    first = await asyncpg.connect(settings.database_url)
+    try:
+        await first.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    finally:
+        await first.close()
+    _pool = await asyncpg.create_pool(settings.database_url, min_size=1, max_size=10, init=_setup_connection)
     async with _pool.acquire() as conn:
         await conn.execute(SCHEMA)
+        await conn.execute(PLAYBOOK_SCHEMA)
         await conn.execute("DELETE FROM sessions WHERE expires_at < now()")
     logger.info("Database ready")
 
