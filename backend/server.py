@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -15,7 +16,10 @@ import outreach_routes
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db()
+    from outreach.inbox import poll_forever
+    inbox = asyncio.create_task(poll_forever())  # checks Resend for replies every 30 s
     yield
+    inbox.cancel()
     await close_db()
 
 
