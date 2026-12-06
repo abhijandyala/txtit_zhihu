@@ -95,3 +95,7 @@ credentials.json
 
 # Key template (no secrets) is committed; the real .env is not
 !.env.example
+!.env.prod.example
+
+# demo video renders (Card 6.8): big, rebuilt by scripts/make_video.sh
+docs/video/out/

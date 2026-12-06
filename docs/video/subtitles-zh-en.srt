@@ -1,0 +1,129 @@
+1
+00:00:00,500 --> 00:00:05,300
+中国有很多好工厂，却没有海外销售团队。
+China has countless good factories, but no overseas sales team.
+
+2
+00:00:05,400 --> 00:00:09,850
+找买家、语言、时差，每一步都难。
+Finding buyers, languages, time zones: every step is hard.
+
+3
+00:00:12,500 --> 00:00:17,120
+点击「立即体验」，评委无需注册。
+Press Try demo: no sign-up needed.
+
+4
+00:00:17,220 --> 00:00:21,150
+Bridge 每天早上用中文给老板一份简报：
+Every morning Bridge gives the owner a briefing in Chinese:
+
+5
+00:00:21,250 --> 00:00:27,380
+谁在等回复、今天有什么会议、昨天以来发生了什么。
+who is waiting for a reply, today's meetings, what happened since yesterday.
+
+6
+00:00:27,480 --> 00:00:30,540
+下面是按优先级排好的下一步。
+Below it, the next steps in order of priority.
+
+7
+00:00:37,500 --> 00:00:42,050
+在「发现」里，用一句话描述想找的买家。
+In Discover, describe the buyers you want in one sentence.
+
+8
+00:00:42,150 --> 00:00:49,610
+Bridge 会调研真实的公司，说明每一家为什么匹配，并找到公开的联系方式。
+Bridge researches real companies, explains why each one matches, and finds the public contact.
+
+9
+00:00:49,710 --> 00:00:53,320
+旁边是「中国创业者视角」：
+Next to them is the Chinese founder's lens:
+
+10
+00:00:53,420 --> 00:00:57,900
+知乎上的出口商怎么评价在日本卖照明。
+what exporters on Zhihu say about selling lighting in Japan.
+
+11
+00:01:02,500 --> 00:01:05,860
+这是西班牙买家的完整记录。
+This is one Spanish buyer's whole thread.
+
+12
+00:01:05,960 --> 00:01:13,360
+第一封邮件用西班牙语写成，旁边就是中文翻译，老板确认后才会发出。
+The first email is written in Spanish, with the Chinese right beside it, and only sends after the owner approves.
+
+13
+00:01:13,460 --> 00:01:17,070
+对方的回复自动翻译并归类：想约通话。
+Their reply is translated and sorted: they want a call.
+
+14
+00:01:17,170 --> 00:01:24,210
+Bridge 按马德里和深圳的时间找到双方都方便的时段，并发出日历邀请。
+Bridge finds a time that works in Madrid and Shenzhen, and sends a calendar invite.
+
+15
+00:01:32,500 --> 00:01:37,530
+现在让它打一通电话。这里由 AI 扮演日本买家。
+Now let it make a call. Here an AI plays the Japanese buyer.
+
+16
+00:01:37,630 --> 00:01:43,790
+开场第一句，它就说明自己是 AI 助手，并告知通话会被转写。
+Its very first sentence says it is an AI assistant, and that the call is transcribed.
+
+17
+00:01:43,890 --> 00:01:47,340
+上方是这通电话带着的经验，
+At the top: the lessons this call carries,
+
+18
+00:01:47,440 --> 00:01:55,490
+比如：给日本照明买家，把目录、检测报告和 PSE 认证状态放在同一封邮件里。
+like: send Japanese lighting buyers the catalogue, test reports and PSE status in one email.
+
+19
+00:01:55,590 --> 00:01:59,500
+对话实时转写，并附上中文。
+The conversation is transcribed live, with translations.
+
+20
+00:02:07,500 --> 00:02:12,230
+通话结束，Bridge 写好摘要和待确认事项，
+When the call ends, Bridge writes the summary and what still needs confirming,
+
+21
+00:02:12,330 --> 00:02:17,830
+并检查哪些经验真的用上了，还附上原话。
+and checks which lessons were really applied, with the exact words.
+
+22
+00:02:17,930 --> 00:02:22,740
+新的经验写进经验库，旧的经验被加强。
+New lessons go into the playbook; existing ones get stronger.
+
+23
+00:02:22,840 --> 00:02:28,590
+在经验网络图里：一次通话学到，下一次通话用上。
+In the playbook web: taught on one call, used on the next.
+
+24
+00:02:28,690 --> 00:02:33,070
+这就是 Bridge 的核心：越打越会打。
+That's the core of Bridge: it gets better with every call.
+
+25
+00:02:37,500 --> 00:02:43,400
+每通电话先表明 AI 身份；任何邮件都要老板确认；
+Every call says it's an AI; every email waits for the owner's approval;
+
+26
+00:02:43,500 --> 00:02:50,090
+只在对方工作时间致电。Bridge出海，帮中国企业走向世界。
+calls only in the buyer's working hours. Bridge: taking Chinese companies global.

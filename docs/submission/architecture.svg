@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 530" font-family="Inter, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#333;stroke-width:1.4;rx:8}
+      .core{fill:#f3efe6;stroke:#333;stroke-width:1.4}
+      .ext{fill:#eef3f8;stroke:#4a6b8a;stroke-width:1.2}
+      .t{fill:#111;font-weight:600}
+      .s{fill:#555;font-size:11.5px}
+      .l{stroke:#555;stroke-width:1.3;fill:none;marker-end:url(#a)}
+      .zone{fill:none;stroke:#999;stroke-dasharray:5 4;stroke-width:1.2}
+    </style>
+  </defs>
+
+  <!-- left: people -->
+  <rect class="box" x="20" y="60" width="170" height="70" rx="8"/>
+  <text class="t" x="35" y="88">Owner (China) 老板</text>
+  <text class="s" x="35" y="108">browser, 中文 / English</text>
+
+  <rect class="box" x="20" y="330" width="170" height="70" rx="8"/>
+  <text class="t" x="35" y="358">Overseas buyer 海外买家</text>
+  <text class="s" x="35" y="378">email · phone</text>
+
+  <!-- server zone -->
+  <rect class="zone" x="230" y="20" width="420" height="430" rx="12"/>
+  <text class="s" x="245" y="42">Our server, Singapore (one box, Docker)</text>
+
+  <rect class="box" x="250" y="60" width="380" height="50" rx="8"/>
+  <text class="t" x="265" y="82">Caddy: HTTPS, security headers</text>
+  <text class="s" x="265" y="100">serves the React app; no outside CDN or fonts</text>
+
+  <rect class="core" x="250" y="130" width="380" height="200" rx="8"/>
+  <text class="t" x="265" y="152">FastAPI backend (Python)</text>
+  <text class="s" x="265" y="176">Discover: find buyers + Chinese founder's lens</text>
+  <text class="s" x="265" y="196">Outreach: drafts in their language, approval, replies</text>
+  <text class="s" x="265" y="216">Schedule: time-zone overlap, .ics invites</text>
+  <text class="s" x="265" y="236">Calls: realtime voice agent, AI disclosure, rules</text>
+  <text class="s" x="265" y="256">Playbook: lessons learned, merged, applied</text>
+  <text class="s" x="265" y="276">Today: daily briefing (中文 first)</text>
+  <text class="s" x="265" y="296">Guard: approval, test mode, demo limits, budget</text>
+  <text class="s" x="265" y="316">Background: inbox poll, digests, cleanup</text>
+
+  <rect class="box" x="250" y="350" width="380" height="80" rx="8"/>
+  <text class="t" x="265" y="374">PostgreSQL + pgvector</text>
+  <text class="s" x="265" y="394">playbook graph (nodes + links), embeddings,</text>
+  <text class="s" x="265" y="412">messages, meetings, calls, transcripts</text>
+
+  <!-- right: services -->
+  <rect class="ext" x="690" y="40" width="190" height="62" rx="8"/>
+  <text class="t" x="705" y="66">Zhihu Open Platform</text>
+  <text class="s" x="705" y="86">search + Zhida 知乎直答</text>
+
+  <rect class="ext" x="690" y="118" width="190" height="78" rx="8"/>
+  <text class="t" x="705" y="144">OpenAI</text>
+  <text class="s" x="705" y="164">reasoning, web search,</text>
+  <text class="s" x="705" y="182">embeddings, realtime voice</text>
+
+  <rect class="ext" x="690" y="212" width="190" height="62" rx="8"/>
+  <text class="t" x="705" y="238">Resend</text>
+  <text class="s" x="705" y="258">send + receive email</text>
+
+  <rect class="ext" x="690" y="290" width="190" height="62" rx="8"/>
+  <text class="t" x="705" y="316">Twilio</text>
+  <text class="s" x="705" y="336">phone calls, media stream</text>
+
+  <!-- arrows -->
+  <path class="l" d="M190 95 L250 85"/>
+  <path class="l" d="M440 110 L440 130"/>
+  <path class="l" d="M440 330 L440 350"/>
+  <path class="l" d="M630 175 L690 71"/>
+  <path class="l" d="M630 190 L690 157"/>
+  <path class="l" d="M630 210 L690 243"/>
+  <path class="l" d="M630 230 L690 321"/>
+  <path class="l" d="M880 243 L888 243 L888 478 L120 478 L120 402"/>
+  <text class="s" x="560" y="473">email</text>
+  <path class="l" d="M880 321 L900 321 L900 498 L80 498 L80 402"/>
+  <text class="s" x="560" y="493">phone</text>
+  <text class="s" x="250" y="522">the browser only ever talks to our server; keys never leave it</text>
+</svg>

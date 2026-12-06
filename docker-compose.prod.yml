@@ -1,0 +1,61 @@
+# Bridge in production: one server, three containers.
+#   db       Postgres 16 + pgvector (only reachable inside this network)
+#   backend  FastAPI + one uvicorn worker (live calls and background loops live in its memory)
+#   web      Caddy: HTTPS for $DOMAIN, the built React app, and /api (WebSockets included) -> backend
+#
+#   docker compose -f docker-compose.prod.yml --env-file deploy.env up -d --build
+#
+# deploy.env (not in git; see deploy.env.example) holds DOMAIN and POSTGRES_PASSWORD; backend/.env holds the API keys.
+name: bridge
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bridge
+      POSTGRES_DB: bridge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bridge -d bridge"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://bridge:${POSTGRES_PASSWORD}@db:5432/bridge
+      CORS_ORIGINS: https://${DOMAIN}${PUBLIC_PORT:-}
+      PUBLIC_BASE_URL: https://${DOMAIN}${PUBLIC_PORT:-}
+      COOKIE_SECURE: "true"
+      ALLOW_SHARED_DEMO: ${ALLOW_SHARED_DEMO:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy.env}
+      PUBLIC_PORT: ${PUBLIC_PORT:-}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.com}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

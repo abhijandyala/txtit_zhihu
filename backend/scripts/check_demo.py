@@ -9,6 +9,7 @@ Run from backend/: .venv/bin/python -m scripts.check_demo
   5. guest accounts older than 24 hours are removed by the sweep
 """
 import asyncio
+import os
 import sys
 import time
 from pathlib import Path
@@ -20,7 +21,7 @@ import httpx  # noqa: E402
 import demo  # noqa: E402
 from core import close_db, db, init_db  # noqa: E402
 
-BASE = "http://localhost:8010/api"
+BASE = os.environ.get("BRIDGE_API", "http://localhost:8010/api")  # the public https://DOMAIN/api on the server
 
 
 async def visit(label: str) -> tuple[str, dict]:

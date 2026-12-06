@@ -1,4 +1,4 @@
-# Bridge backend: only what we use. Twilio and Resend are added in their phases.
+# Bridge backend: only what we use (Twilio and Resend are called over plain HTTPS with httpx).
 fastapi==0.165.2
 uvicorn[standard]==0.55.0
 pydantic==2.14.4
@@ -8,3 +8,5 @@ pgvector==0.5.1
 httpx==0.29.0
 bcrypt==5.1.0
 openai==3.65.0
+websockets==17.4
+certifi==2026.11.20

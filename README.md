@@ -1,47 +1,68 @@
 # Bridge (Bridge出海)
 
-**Zhihu Hackathon S3 · 湾区共创季, Track 3: AI × Going Global**
+**An AI sales agent for Chinese exporters that finds overseas buyers, speaks their language, and learns from every conversation.**
 
-Bridge is an AI agent that helps a Chinese business go global. You describe who you
-want to reach (for example, "LED distributors in Spain"). Bridge then:
+Zhihu Hackathon S3 · 湾区共创季 · Track 3: AI × Going Global
 
-1. **Finds people you never knew about.** It researches overseas companies and
-   decision-makers and explains why each is a good match. It also brings in what
-   Chinese founders on Zhihu say about that market.
-2. **Emails them first,** in their language. You approve every email before it sends.
+**Live demo: https://[DOMAIN]**. Press **Try demo** (立即体验): no sign-up, a private demo account, and a 4-step tour.
+
+📄 Product document: [中文](docs/submission/Bridge-产品说明.md) · [English](docs/submission/Bridge-product.md) (PDFs in `docs/submission/`)
+
+## What it does
+
+You describe who you want to reach (for example, "LED distributors in Spain for small hotels"). Bridge then:
+
+1. **Finds people you never knew about.** It researches real overseas companies, explains why each one matches, finds the public business contact, and adds the **Chinese founder's lens**: what exporters on Zhihu say about selling this product in this country.
+2. **Emails them first, in their language**, with Chinese and English beside it. Nothing sends until you approve it.
 3. **Books a call across time zones** once they agree, and sends a calendar invite.
-4. **Calls them in their language.** At the start of every call, the agent says it
-   is an AI assistant.
-5. **Learns from every call.** After each conversation it writes lessons into a
-   playbook: rules to fix next time, and wins to keep doing. Each lesson is filed
-   under the person, the company, the country, or everyone. The next call uses them.
-   You can explore the playbook as an Obsidian-style web of countries, contacts,
-   moods and lessons.
+4. **Calls them in their language.** The first sentence of every call says it is an AI assistant, and that the call is transcribed.
+5. **Learns from every call.** Afterwards it writes lessons (rules to fix and wins to keep), filed under the person, company, country or everyone. The next call is briefed with them, and Bridge checks whether they were applied. You can explore the playbook as an Obsidian-style web.
 
-The playbook is the core idea. A typical AI salesperson starts every call from zero;
-Bridge gets better with every conversation, country by country.
+Every morning, **Today** gives the owner a briefing in Chinese.
 
-## Status
+The playbook is the core idea. A typical AI caller starts every call from zero; Bridge gets better with every conversation, country by country. In the demo, a lesson about Japan's PSE mark, taught on one practice call, is applied word for word on the next call with a different Japanese buyer.
 
-Under construction during the hackathon (Dec 5–7, 2026). See [PLAN.md](PLAN.md) for the
-phases and [DEVLOG.md](DEVLOG.md) for the timestamped build log.
+## Safety
+
+- AI disclosure at the start of every call; phone calls only after the buyer agreed, and only in their working hours
+- Every email and invite waits for the owner's approval; a do-not-contact list
+- **Test mode** (default on): emails go to your own inbox and calls ring your own phone
+- Demo visitors get a private copy that's deleted after 24 hours, daily limits, no real emails or calls, and a shared daily AI budget
+
+## Run it locally
+
+Needs Docker, Python 3.14 and Node 22.
+
+```bash
+docker compose up -d                       # Postgres 16 + pgvector on port 5433
+cp backend/.env.example backend/.env       # add your OpenAI, Zhihu, Resend and Twilio keys
+cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn server:app --reload --port 8010
+```
+
+```bash
+cd frontend && cp .env.example .env && npm install && npm start    # http://localhost:3001
+```
+
+Open http://localhost:3001 and press **Try demo**.
+
+**Production** (one server, Docker Compose, Caddy with automatic HTTPS): see `docker-compose.prod.yml`, `deploy.env.example`, `backend/.env.prod.example` and the scripts in `scripts/` (`server_setup.sh`, `push_env.sh`, `deploy.sh`, `check_domain.sh`). Everything is served from one domain, with no outside CDNs or fonts, so it loads in mainland China.
+
+## Stack
+
+FastAPI (Python) · PostgreSQL + pgvector · React + Tailwind + shadcn/ui · OpenAI (reasoning, web search, embeddings, realtime voice, text-to-speech) · Zhihu Open Platform (search + Zhida 知乎直答) · Resend (email in and out) · Twilio (phone).
 
 ## Prior work (disclosure)
 
 This repository starts from **Booked**, our project from **Vibecon SF 2026**:
 
 - Repository: https://github.com/abhijandyala/Vibecon2026-win
-- What Booked was: an AI phone receptionist and salesperson for small US home-service
-  businesses, built on the Emergent platform. Only its sign-up and onboarding flow
-  (Phase 1) was finished.
-- What we reuse: the general project skeleton (FastAPI backend, React + Tailwind +
-  shadcn/ui frontend), session handling, input-validation helpers and UI components.
-- What we do **not** reuse: every Emergent service (login, storage, email, AI key,
-  Stripe proxy), the Jev classifier, and Booked's home-service onboarding. These are
-  removed in Phase 0.
+- What Booked was: an AI phone receptionist and salesperson for small US home-service businesses, built on the Emergent platform. Only its sign-up and onboarding flow was finished.
+- What we reuse: the general project skeleton (FastAPI backend, React + Tailwind + shadcn/ui frontend), session handling, input-validation helpers and UI components.
+- What we do **not** reuse: every Emergent service (login, storage, email, AI key, Stripe proxy), the Jev classifier, Booked's home-service onboarding and payments, and MongoDB. These were removed in Phase 0.
 
-The first commit (`Baseline: imported from Vibecon project Booked`) is that untouched
-copy, so every change after it is visible in the git history. All of Bridge's core
-features (the learning playbook and graph, contact discovery, multilingual outreach,
-time-zone scheduling and international AI calls) are built new during this hackathon.
-Booked's original product documents are kept in `docs/prior-work/booked/`.
+The first commit (`Baseline: imported from Vibecon project Booked`) is that untouched copy, so every change after it is visible in the git history. All of Bridge's features (the learning playbook and graph, Zhihu country notes and the founder's lens, contact discovery, multilingual outreach, time-zone scheduling, international AI calls, practice calls with AI buyers, the daily briefing, the bilingual interface and the instant demo) were built new during this hackathon. Booked's original product documents are kept in `docs/prior-work/booked/`.
+
+## How it was built
+
+Built Dec 5–7, 2026, in about 30 hours, with AI-assisted development (Claude Code). The work was planned as 6 phases of small cards, each with a checklist and a "done when" test: [docs/phase-0.md](docs/phase-0.md) … [docs/phase-6.md](docs/phase-6.md). Every card has a timestamped line in [DEVLOG.md](DEVLOG.md), and every phase is a commit.

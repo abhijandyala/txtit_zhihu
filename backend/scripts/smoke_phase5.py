@@ -12,6 +12,7 @@ Our own clean demo user (the shared test account, reset to the snapshot):
 (The tour and the 中文 switch are checked in the browser.)
 """
 import asyncio
+import os
 import re
 import sys
 import time
@@ -26,7 +27,7 @@ import ai  # noqa: E402
 import demo  # noqa: E402
 from core import close_db, db, init_db  # noqa: E402
 
-BASE = "http://localhost:8010/api"
+BASE = os.environ.get("BRIDGE_API", "http://localhost:8010/api")  # the public https://DOMAIN/api on the server
 
 
 async def main() -> None:
@@ -96,6 +97,9 @@ async def main() -> None:
                   f"6th rehearsal -> HTTP {rehearse.status_code}")
             assert r["dry_run"] and r["to_email"] == "demo-inbox@example.com" and phone.status_code == 429 and rehearse.status_code == 429
 
+        if "--demo-only" in sys.argv:  # production: the shared test login is off, so only the Try demo parts run
+            print("\nPHASE 5 SMOKE TEST PASSED (Try demo parts)")
+            return
         print("\n[4] our own clean demo user: a new rehearsal")
         await db().execute("UPDATE users SET is_demo = TRUE WHERE user_id = 'user_demo'")
         await demo.load("user_demo")  # clean: the snapshot story

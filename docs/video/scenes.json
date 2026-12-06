@@ -1,0 +1,128 @@
+{
+  "title": "Bridge出海 · demo video",
+  "note": "Source of truth for the shot list, the narration audio and the subtitles. Edit here, then run scripts/video_narration.py again. Each zh/en entry is a list of subtitle lines; one line = one subtitle.",
+  "scenes": [
+    {
+      "id": 1,
+      "name": "The problem",
+      "seconds": 12,
+      "screen": "Landing page (logged out), 中文. Slowly move the cursor over the animated learning web. Do not click yet.",
+      "zh": [
+        "中国有很多好工厂，却没有海外销售团队。",
+        "找买家、语言、时差，每一步都难。"
+      ],
+      "en": [
+        "China has countless good factories, but no overseas sales team.",
+        "Finding buyers, languages, time zones: every step is hard."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Try demo + Today in Chinese",
+      "seconds": 25,
+      "screen": "Click 「立即体验」. Today opens in 中文. Hover the briefing lines one by one, then the numbered next steps, then scroll to 「它学会了」 at the bottom.",
+      "zh": [
+        "点击「立即体验」，评委无需注册。",
+        "Bridge 每天早上用中文给老板一份简报：",
+        "谁在等回复、今天有什么会议、昨天以来发生了什么。",
+        "下面是按优先级排好的下一步。"
+      ],
+      "en": [
+        "Press Try demo: no sign-up needed.",
+        "Every morning Bridge gives the owner a briefing in Chinese:",
+        "who is waiting for a reply, today's meetings, what happened since yesterday.",
+        "Below it, the next steps in order of priority."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Discover with the Zhihu lens",
+      "seconds": 25,
+      "screen": "Click 发现 (Discover). Under 历史搜索 (Past searches) open \"LED lighting wholesalers in Japan that supply business hotels\". Scroll through two matches (why they match, contact), then to 「知乎上的中国出海经验」 (Chinese exporters on Zhihu) with its posts.",
+      "zh": [
+        "在「发现」里，用一句话描述想找的买家。",
+        "Bridge 会调研真实的公司，说明每一家为什么匹配，并找到公开的联系方式。",
+        "旁边是「中国创业者视角」：",
+        "知乎上的出口商怎么评价在日本卖照明。"
+      ],
+      "en": [
+        "In Discover, describe the buyers you want in one sentence.",
+        "Bridge researches real companies, explains why each one matches, and finds the public contact.",
+        "Next to them is the Chinese founder's lens:",
+        "what exporters on Zhihu say about selling lighting in Japan."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "One buyer's thread",
+      "seconds": 30,
+      "screen": "Click 联系人 (Contacts) → Grupo Saltoki team. Show the first email in Spanish, click 中文 to show the translation, scroll to their reply (translated), then the meeting card with both time zones and the sent invite.",
+      "zh": [
+        "这是西班牙买家的完整记录。",
+        "第一封邮件用西班牙语写成，旁边就是中文翻译，老板确认后才会发出。",
+        "对方的回复自动翻译并归类：想约通话。",
+        "Bridge 按马德里和深圳的时间找到双方都方便的时段，并发出日历邀请。"
+      ],
+      "en": [
+        "This is one Spanish buyer's whole thread.",
+        "The first email is written in Spanish, with the Chinese right beside it, and only sends after the owner approves.",
+        "Their reply is translated and sorted: they want a call.",
+        "Bridge finds a time that works in Madrid and Shenzhen, and sends a calendar invite."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "A rehearsal call, live",
+      "seconds": 35,
+      "screen": "Back to Contacts → 葛西 真一 (Japan). Click 「与 AI 买家演练」. Let the call window run: the lessons this call is using at the top, the Japanese transcript with Chinese/English lines appearing. Don't touch anything; let it end by itself.",
+      "zh": [
+        "现在让它打一通电话。这里由 AI 扮演日本买家。",
+        "开场第一句，它就说明自己是 AI 助手，并告知通话会被转写。",
+        "上方是这通电话带着的经验，",
+        "比如：给日本照明买家，把目录、检测报告和 PSE 认证状态放在同一封邮件里。",
+        "对话实时转写，并附上中文。"
+      ],
+      "en": [
+        "Now let it make a call. Here an AI plays the Japanese buyer.",
+        "Its very first sentence says it is an AI assistant, and that the call is transcribed.",
+        "At the top: the lessons this call carries,",
+        "like: send Japanese lighting buyers the catalogue, test reports and PSE status in one email.",
+        "The conversation is transcribed live, with translations."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "After the call: it learned",
+      "seconds": 30,
+      "screen": "When the call ends, the summary appears. Scroll to 'Lessons it applied' (the quotes) and 'What it taught the playbook' (New / Stronger). Then click 经验库 (Playbook): the learning moment glows; click it to open the story.",
+      "zh": [
+        "通话结束，Bridge 写好摘要和待确认事项，",
+        "并检查哪些经验真的用上了，还附上原话。",
+        "新的经验写进经验库，旧的经验被加强。",
+        "在经验网络图里：一次通话学到，下一次通话用上。",
+        "这就是 Bridge 的核心：越打越会打。"
+      ],
+      "en": [
+        "When the call ends, Bridge writes the summary and what still needs confirming,",
+        "and checks which lessons were really applied, with the exact words.",
+        "New lessons go into the playbook; existing ones get stronger.",
+        "In the playbook web: taught on one call, used on the next.",
+        "That's the core of Bridge: it gets better with every call."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Safety + close",
+      "seconds": 15,
+      "screen": "Settings (设置): show the demo card with today's limits and Reset demo, pause, then click 今日 and end on the Today page. (The demo/test-mode badge is also visible at the top of every contact panel in scene 4.)",
+      "zh": [
+        "每通电话先表明 AI 身份；任何邮件都要老板确认；",
+        "只在对方工作时间致电。Bridge出海，帮中国企业走向世界。"
+      ],
+      "en": [
+        "Every call says it's an AI; every email waits for the owner's approval;",
+        "calls only in the buyer's working hours. Bridge: taking Chinese companies global."
+      ]
+    }
+  ]
+}

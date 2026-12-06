@@ -22,7 +22,7 @@ from core import close_db, db, init_db  # noqa: E402
 from calls.rules import may_call  # noqa: E402
 from playbook import store  # noqa: E402
 
-BASE = "http://localhost:8010/api"
+BASE = os.environ.get("BRIDGE_API", "http://localhost:8010/api")  # the public https://DOMAIN/api on the server
 OWNER = "user_safetycheck"
 
 
