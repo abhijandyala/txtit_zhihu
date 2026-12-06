@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 from playbook import store
 
-FOLDER = {"country": "Countries", "company": "Companies", "contact": "Contacts",
+FOLDER = {"you": "Your company", "country": "Countries", "company": "Companies", "contact": "Contacts",
           "lesson": "Lessons", "interaction": "Conversations"}
 LINK_WORDS = {  # (outgoing, incoming) phrasing for each link kind
     "works_at": ("works at", "employs"),
@@ -23,9 +23,11 @@ LINK_WORDS = {  # (outgoing, incoming) phrasing for each link kind
     "confirms": ("confirmed", "confirmed by"),
     "contradicts": ("contradicted", "contradicted by"),
     "applies_to": ("applies to", "lesson"),
+    "sells_to": ("sells to", "market of"),
+    "used_in": ("used in", "used lesson"),
 }
 # Same colors as the web view, by tag.
-GRAPH_COLORS = {"country": "#7F77DD", "company": "#888780", "contact": "#1D9E75",
+GRAPH_COLORS = {"you": "#0F172A", "country": "#7F77DD", "company": "#888780", "contact": "#1D9E75",
                 "rule": "#D85A30", "win": "#639922", "conversation": "#CBD5E1"}
 MAX_NAME = 80
 

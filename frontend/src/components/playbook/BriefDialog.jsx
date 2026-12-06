@@ -6,10 +6,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { api, errMsg } from "../../lib/api";
-import { KIND, SCOPE_LABEL } from "./theme";
+import { useT } from "../../i18n";
+import { KIND } from "./theme";
 
 // "Brief me": what the playbook knows before contacting someone, new or known.
 export default function BriefDialog({ open, onOpenChange, contacts, onBriefed }) {
+  const { t, pick, country } = useT();
   const [form, setForm] = useState({ contact: "", company: "", country: "", goal: "" });
   const [busy, setBusy] = useState(false);
   const [brief, setBrief] = useState(null);
@@ -43,13 +45,13 @@ export default function BriefDialog({ open, onOpenChange, contacts, onBriefed })
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-w-2xl" data-testid="brief-dialog">
         <DialogHeader>
-          <DialogTitle>Brief me · 通话前简报</DialogTitle>
-          <DialogDescription>Before you contact someone: the lessons that apply to them, closest first.</DialogDescription>
+          <DialogTitle>{t("playbook.brief.title")}</DialogTitle>
+          <DialogDescription>{t("playbook.brief.desc")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="b-contact">Contact</Label>
+              <Label htmlFor="b-contact">{t("playbook.brief.contact")}</Label>
               <Input id="b-contact" required list="known-contacts" value={form.contact} onChange={set("contact")} placeholder="Yuki Mori" />
               <datalist id="known-contacts">
                 {contacts.map((c) => (
@@ -58,18 +60,18 @@ export default function BriefDialog({ open, onOpenChange, contacts, onBriefed })
               </datalist>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="b-company">Company</Label>
-              <Input id="b-company" disabled={!!known} value={known ? "(known contact)" : form.company} onChange={set("company")} placeholder="Sapporo Light Co." />
+              <Label htmlFor="b-company">{t("playbook.brief.company")}</Label>
+              <Input id="b-company" disabled={!!known} value={known ? t("playbook.brief.knownContact") : form.company} onChange={set("company")} placeholder="Sapporo Light Co." />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="b-country">Country</Label>
+              <Label htmlFor="b-country">{t("playbook.brief.country")}</Label>
               <Input id="b-country" disabled={!!known} value={known ? "" : form.country} onChange={set("country")} placeholder="Japan" />
             </div>
           </div>
           <div className="flex gap-3">
-            <Input value={form.goal} onChange={set("goal")} placeholder="Goal of the call, e.g. introduce our LED panels and get a sample request" />
+            <Input value={form.goal} onChange={set("goal")} placeholder={t("playbook.brief.goal")} />
             <Button type="submit" disabled={busy} data-testid="brief-submit" className="bg-slate-900 text-white hover:bg-slate-800">
-              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Brief me
+              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t("playbook.briefMe")}
             </Button>
           </div>
         </form>
@@ -79,19 +81,19 @@ export default function BriefDialog({ open, onOpenChange, contacts, onBriefed })
             <p className="text-sm font-medium text-slate-900">
               {brief.contact.name}
               {brief.company && ` · ${brief.company}`}
-              {brief.country && ` · ${brief.country}`}
-              <span className="ml-2 font-normal text-slate-500">{brief.lessons.length} lessons, glowing in the web</span>
+              {brief.country && ` · ${country(brief.country)}`}
+              <span className="ml-2 font-normal text-slate-500">{t("playbook.brief.lessons", { n: brief.lessons.length })}</span>
             </p>
             {brief.lessons.length === 0 && <p className="text-sm text-slate-500">{brief.text}</p>}
             {brief.lessons.map((l) => (
               <div key={l.id} className="flex items-start gap-2 text-sm">
                 <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: KIND[l.type].color }} />
                 <div>
-                  <p className="text-slate-800">{l.text}</p>
+                  <p className="text-slate-800">{pick(l.text, l.zh)}</p>
                   <p className="text-xs text-slate-500">
-                    {KIND[l.type].label} · {SCOPE_LABEL[l.scope]}
-                    {l.strength > 1 && ` · confirmed by ${l.strength} sources`}
-                    {l.source === "zhihu" && " · from Zhihu"}
+                    {t(`playbook.kind.${l.type}`)} · {t(`playbook.scope.${l.scope}`)}
+                    {l.strength > 1 && ` · ${t("playbook.brief.confirmedBy", { n: l.strength })}`}
+                    {l.source === "zhihu" && ` · ${t("playbook.brief.fromZhihu")}`}
                   </p>
                 </div>
               </div>

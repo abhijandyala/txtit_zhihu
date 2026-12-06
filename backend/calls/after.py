@@ -45,12 +45,15 @@ class _Summary(BaseModel):
     next_step_en: str      # one sentence
     next_step_zh: str
     to_confirm: list[str]  # things we promised to check or they asked that the profile doesn't answer (English)
+    facts: list[str]       # useful facts the buyer gave: volumes, needs, projects, who decides, timing, objections
 
 
 SUMMARY = """You summarise a sales phone call made by Bridge (an AI assistant) for a Chinese exporter, for the exporter's
 owner. Be factual: only what was said. summary_en / summary_zh: 2-4 sentences (who they are, what they need, how it
 went, their mood). outcome: the best fit. next_step: the one agreed next step (or "none"). to_confirm: anything we
-promised to check, or that they asked and we couldn't answer (e.g. a certificate, a price), as short English items."""
+promised to check, or that they asked and we couldn't answer (e.g. a certificate, a price), as short English items.
+facts: the useful facts the buyer gave (volumes, needs, projects, who decides, timing, objections), short English items,
+only what they actually said."""
 
 
 class _FollowUp(BaseModel):
@@ -146,18 +149,29 @@ async def after_call(owner_id: str, call_id: str) -> dict:
         if call.get("meeting_id"):
             outcome = "meeting_booked"
         s.outcome = outcome
+        if not call.get("notes") and s.facts:  # the facts the agent no longer notes during the call
+            now_iso = datetime.now(timezone.utc).isoformat()
+            call["notes"] = [{"fact": f, "at": now_iso} for f in s.facts[:12]]
+            await db().execute("UPDATE calls SET notes = $2 WHERE id = $1", call_id, call["notes"])
         follow_up_id = await _follow_up(owner_id, call, people, s, text)
         brief = lambda nodes: [{"id": n["id"], "title": n["title"], "strength": n["strength"],  # noqa: E731
-                                "source": (n.get("data") or {}).get("source", "conversation")} for n in nodes]
+                                "source": (n.get("data") or {}).get("source", "conversation"),
+                                "zh": (n.get("data") or {}).get("zh")} for n in nodes]
         summary_learned = {"interaction_id": learned["interaction"]["id"], "source": "practice" if practice else "conversation",
                            "mood": learned["mood"], "created": brief(learned["created"]),
                            "strengthened": brief(learned["strengthened"]), "weakened": brief(learned["weakened"])}
         await db().execute(
             """UPDATE calls SET summary = $2, summary_zh = $3, outcome = $4, next_step = $5, next_step_zh = $6,
-                   to_confirm = $7, learned = $8, transcript = $9, follow_up_id = $10, processed_at = now(),
+                   to_confirm = $7, learned = $8, transcript = $9, follow_up_id = $10,
                    after_error = NULL WHERE id = $1""",
             call_id, s.summary_en, s.summary_zh, outcome, s.next_step_en, s.next_step_zh, s.to_confirm,
             summary_learned, translated, follow_up_id)
+        try:  # which lessons the agent carried into this call, and which it actually applied (with the quote)
+            from playbook.usage import record_call
+            await record_call(owner_id, call_id)
+        except Exception:
+            logger.exception("recording lesson use failed")
+        await db().execute("UPDATE calls SET processed_at = now() WHERE id = $1", call_id)  # last: everything is saved
         logger.info(f"after call {call_id}: {outcome}; learned {len(learned['created'])} new / "
                     f"{len(learned['strengthened'])} stronger; follow-up {'drafted' if follow_up_id else 'not needed'}")
     except Exception as e:
@@ -187,9 +201,9 @@ async def detail(owner_id: str, call: dict) -> dict:
     out["meeting"] = await get_meeting(owner_id, call["meeting_id"]) if call.get("meeting_id") else None
     out["processing"] = call.get("processed_at") is None and call.get("status") in ("completed", "failed")
     ids = call.get("briefing_lesson_ids") or []
-    rows = await db().fetch("SELECT id, title, lesson_type, scope, data->>'source' AS source FROM nodes "
+    rows = await db().fetch("SELECT id, title, lesson_type, scope, data->>'source' AS source, data->>'zh' AS zh FROM nodes "
                             "WHERE owner_id = $1 AND id = ANY($2::text[])", owner_id, ids) if ids else []
     by_id = {r["id"]: r for r in rows}
     out["used_lessons"] = [{"id": i, "text": by_id[i]["title"], "type": by_id[i]["lesson_type"], "scope": by_id[i]["scope"],
-                            "source": by_id[i]["source"] or "conversation"} for i in ids if i in by_id]
+                            "source": by_id[i]["source"] or "conversation", "zh": by_id[i]["zh"]} for i in ids if i in by_id]
     return out

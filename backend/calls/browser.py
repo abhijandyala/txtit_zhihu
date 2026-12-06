@@ -108,8 +108,14 @@ async def handle_stream(ws: WebSocket, call_id: str, token: str) -> None:
         return
     await ws.accept()
     await db().execute("UPDATE calls SET stream_token = NULL WHERE id = $1", call_id)
+    import guard
+    guard.current_owner.set(owner)  # this WebSocket's work counts for this owner
+    left_min = None
+    if guard.is_guest(owner):
+        left_min = max(0.5, (guard.LIMITS["browser_seconds"] - await guard.used(owner, "browser_seconds")) / 60)
     side = BrowserSide(ws)
-    bridge = CallBridge(owner, row["contact_id"], side, call_id=call_id, on_event=side.event)
+    bridge = CallBridge(owner, row["contact_id"], side, call_id=call_id, on_event=side.event,
+                        max_minutes=min(settings.call_max_minutes, left_min) if left_min else None)
     task = asyncio.create_task(bridge.run())
     try:
         while not task.done():
@@ -130,6 +136,24 @@ async def handle_stream(ws: WebSocket, call_id: str, token: str) -> None:
     finally:
         bridge.side_closed()
         try:
-            await task
+            result = await task
+            await guard.add(owner, "browser_seconds", result.get("duration_s") or 0)
         except Exception:
             logger.exception("browser call bridge failed")
+
+
+STUCK_AFTER_S = 120
+
+
+async def fail_stuck() -> int:
+    """Browser calls whose page never connected (closed before the stream opened) are marked failed after 2 minutes,
+    so the Calls page has no rows stuck at "queued"."""
+    r = await db().execute(
+        f"""UPDATE calls SET status = 'failed', error = 'Never connected (the page was closed before the call started)',
+                summary = 'No conversation: the call never connected.', summary_zh = '没有通话：通话未能接通。',
+                stream_token = NULL, processed_at = now()
+            WHERE channel = 'browser' AND status = 'queued' AND created_at < now() - interval '{STUCK_AFTER_S} seconds'""")
+    n = int(r.split()[-1]) if r.startswith("UPDATE") else 0
+    if n:
+        logger.info(f"marked {n} browser call(s) that never connected as failed")
+    return n

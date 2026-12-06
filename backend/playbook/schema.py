@@ -1,6 +1,7 @@
 """Playbook tables: every dot in the web is a node, every line is a link.
 
 Node kinds:
+  you                        - the owner's own company: the hub, linked to every country it sells to
   country, company, contact  - who we talk to
   interaction                - one call or email, with its mood and summary
   lesson                     - a rule ("fix next time") or a win ("keep doing"),
@@ -9,10 +10,10 @@ Node kinds:
 
 EMBED_DIM = 1536  # text-embedding-3-small
 
-NODE_KINDS = ("country", "company", "contact", "interaction", "lesson")
+NODE_KINDS = ("you", "country", "company", "contact", "interaction", "lesson")
 LESSON_SCOPES = ("person", "company", "country", "everyone")
 LESSON_TYPES = ("rule", "win")
-LINK_KINDS = ("works_at", "in_country", "about", "taught", "confirms", "contradicts", "applies_to")
+LINK_KINDS = ("works_at", "in_country", "about", "taught", "confirms", "contradicts", "applies_to", "sells_to", "used_in")
 
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS nodes (
@@ -46,4 +47,9 @@ CREATE TABLE IF NOT EXISTS links (
 CREATE INDEX IF NOT EXISTS links_owner_idx ON links(owner_id);
 CREATE INDEX IF NOT EXISTS links_src_idx ON links(src);
 CREATE INDEX IF NOT EXISTS links_dst_idx ON links(dst);
+-- Phase 5: the "you" hub and "sells_to" links (existing tables keep their old CHECKs otherwise)
+ALTER TABLE nodes DROP CONSTRAINT IF EXISTS nodes_kind_check;
+ALTER TABLE nodes ADD CONSTRAINT nodes_kind_check CHECK (kind IN ({", ".join(f"'{k}'" for k in NODE_KINDS)}));
+ALTER TABLE links DROP CONSTRAINT IF EXISTS links_kind_check;
+ALTER TABLE links ADD CONSTRAINT links_kind_check CHECK (kind IN ({", ".join(f"'{k}'" for k in LINK_KINDS)}));
 """

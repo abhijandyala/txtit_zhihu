@@ -200,8 +200,9 @@ async def poll_forever() -> None:
 
 async def simulate_reply(owner_id: str, message_id: str, text: str, sender: Optional[str] = None) -> dict:
     """Test mode only: feed a made-up reply through the same path a real one takes."""
-    if not settings.outreach_test_mode:
-        raise PermissionError("Simulated replies are only allowed in test mode")
+    import guard
+    if not (settings.outreach_test_mode or guard.is_guest(owner_id)):
+        raise PermissionError("Simulated replies are only allowed in test mode (and in demo accounts)")
     row = await db().fetchrow("SELECT * FROM messages WHERE owner_id = $1 AND id = $2 AND direction = 'out' AND status = 'sent'",
                               owner_id, message_id)
     if not row:

@@ -22,8 +22,12 @@ class SaveIn(BaseModel):
 
 @router.post("", summary="Start a discovery (runs in the background, 1-3 minutes the first time)")
 async def start(body: DiscoverIn, user=Depends(get_current_user)):
+    import guard
+    await guard.check(user["user_id"], "discovery")  # demo accounts: 3 searches a day
     try:
-        return {"id": await jobs.start(user["user_id"], body.goal)}
+        job_id = await jobs.start(user["user_id"], body.goal)
+        await guard.add(user["user_id"], "discovery")
+        return {"id": job_id}
     except jobs.DiscoveryError as e:
         raise HTTPException(status_code=409 if "already running" in str(e) else 422, detail=str(e))
 
@@ -34,10 +38,13 @@ async def list_discoveries(user=Depends(get_current_user)):
 
 
 @router.get("/{job_id}", summary="Status, progress and (when done) the ranked matches")
-async def get_discovery(job_id: str, user=Depends(get_current_user)):
+async def get_discovery(job_id: str, lang: str = "en", user=Depends(get_current_user)):
     job = await jobs.get(user["user_id"], job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Not found")
+    if lang == "zh" and job["status"] == "done":  # Chinese for the matches, made once and saved
+        from discover.translate import add_chinese
+        job["result"] = await add_chinese(user["user_id"], job)
     return {k: job[k] for k in ("id", "goal", "status", "progress", "result", "error", "created_at", "updated_at")}
 
 

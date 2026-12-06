@@ -3,16 +3,19 @@ import { Link } from "react-router-dom";
 import { Bot, Headphones, Loader2, Phone, X } from "lucide-react";
 import { toast } from "sonner";
 import { api, errMsg } from "../lib/api";
-import { CHANNEL_LABEL, OUTCOME_LABEL, clock } from "../lib/callFeed";
-import { CallSummary, LangTabs, LessonList, Transcript } from "../components/calls/CallParts";
+import { clock } from "../lib/callFeed";
+import { CallSummary, LessonList, Transcript } from "../components/calls/CallParts";
+import { useT } from "../i18n";
 
 const ICON = { phone: Phone, browser: Headphones, rehearsal: Bot };
-const FILTERS = [
-  ["all", "All"],
-  ["phone", "Phone"],
-  ["browser", "Browser"],
-  ["rehearsal", "Rehearsals"],
-];
+const FILTERS = ["all", "phone", "browser", "rehearsal"];
+const OUTCOMES = ["meeting_booked", "samples_requested", "quote_requested", "info_by_email", "follow_up_with_team", "call_back_later", "not_interested", "wrong_person", "no_answer", "other"];
+
+function statusLabel(t, s) {
+  const k = `calls.status.${s}`;
+  const v = t(k);
+  return v === k ? String(s).replace("_", " ") : v;
+}
 
 function learnedCount(c) {
   const l = c.learned || {};
@@ -24,7 +27,7 @@ export default function Calls() {
   const [calls, setCalls] = useState(null);
   const [filter, setFilter] = useState("all");
   const [openId, setOpenId] = useState(null);
-  const [lang, setLang] = useState("en");
+  const { t, fmt, language } = useT();
 
   const load = () =>
     api
@@ -37,8 +40,8 @@ export default function Calls() {
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 15000);
-    return () => clearInterval(t);
+    const timer = setInterval(load, 15000);
+    return () => clearInterval(timer);
   }, []);
 
   const shown = useMemo(() => (calls || []).filter((c) => filter === "all" || c.channel === filter), [calls, filter]);
@@ -56,14 +59,14 @@ export default function Calls() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="font-display text-3xl font-bold text-slate-900">
-            Calls <span className="text-xl font-medium text-slate-400">通话</span>
+            {t("calls.title")}
           </h1>
-          <p className="mt-1 text-slate-600">Every call Bridge made: phone, browser practice and AI-buyer rehearsals, and what each one taught.</p>
+          <p className="mt-1 text-slate-600">{t("calls.subtitle")}</p>
         </div>
         <div className="flex gap-1 text-sm">
-          {FILTERS.map(([k, label]) => (
+          {FILTERS.map((k) => (
             <button key={k} onClick={() => setFilter(k)} className={`rounded-full px-3 py-1 ${filter === k ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
-              {label}
+              {t(`calls.filter.${k}`)}
             </button>
           ))}
         </div>
@@ -71,19 +74,19 @@ export default function Calls() {
 
       {shown.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          No calls yet. Open a contact in <Link to="/contacts" className="text-teal-700 hover:underline">Contacts</Link> and start a browser call or a rehearsal.
+          {t("calls.empty.before")}<Link to="/contacts" className="text-teal-700 hover:underline">{t("calls.empty.link")}</Link>{t("calls.empty.after")}
         </div>
       ) : (
         <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <table className="w-full text-sm" data-testid="calls-table">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Channel</th>
-                <th className="px-4 py-3">When</th>
-                <th className="px-4 py-3">Length</th>
-                <th className="px-4 py-3">Outcome</th>
-                <th className="px-4 py-3">Lessons used / learned</th>
+                <th className="px-4 py-3">{t("calls.col.contact")}</th>
+                <th className="px-4 py-3">{t("calls.col.channel")}</th>
+                <th className="px-4 py-3">{t("calls.col.when")}</th>
+                <th className="px-4 py-3">{t("calls.col.length")}</th>
+                <th className="px-4 py-3">{t("calls.col.outcome")}</th>
+                <th className="px-4 py-3">{t("calls.col.lessons")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -97,23 +100,23 @@ export default function Calls() {
                     </td>
                     <td className="px-4 py-3 text-slate-700">
                       <span className="flex items-center gap-1.5">
-                        <Icon className="h-3.5 w-3.5 text-teal-700" /> {CHANNEL_LABEL[c.channel]}
+                        <Icon className="h-3.5 w-3.5 text-teal-700" /> {t(`calls.channel.${c.channel}`)}
                       </span>
-                      {c.channel === "phone" && c.test_mode && <span className="text-xs text-amber-700">test: rang your phone</span>}
+                      {c.channel === "phone" && c.test_mode && <span className="text-xs text-amber-700">{t("calls.testRang")}</span>}
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{new Date(c.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td className="px-4 py-3 text-slate-600">{fmt.dayTime(c.created_at)}</td>
                     <td className="px-4 py-3 text-slate-600">{c.duration_s != null ? clock(c.duration_s) : "—"}</td>
                     <td className="px-4 py-3">
                       {c.outcome ? (
-                        <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">{OUTCOME_LABEL[c.outcome] || c.outcome}</span>
+                        <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">{OUTCOMES.includes(c.outcome) ? t(`calls.outcome.${c.outcome}`) : c.outcome}</span>
                       ) : (
-                        <span className="text-xs text-slate-400">{c.status.replace("_", " ")}</span>
+                        <span className="text-xs text-slate-400">{statusLabel(t, c.status)}</span>
                       )}
-                      {c.processed_at == null && c.status === "completed" && <span className="ml-1 text-xs text-slate-400">summarising…</span>}
+                      {c.processed_at == null && c.status === "completed" && <span className="ml-1 text-xs text-slate-400">{t("calls.summarising")}</span>}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
                       {(c.briefing_lesson_ids || []).length} / {learnedCount(c)}
-                      {c.learned?.source === "practice" && <span className="ml-1 text-xs text-violet-700">practice</span>}
+                      {c.learned?.source === "practice" && <span className="ml-1 text-xs text-violet-700">{t("calls.practiceTag")}</span>}
                     </td>
                   </tr>
                 );
@@ -128,23 +131,22 @@ export default function Calls() {
           <header className="flex items-start gap-3 border-b border-slate-200 bg-white px-5 py-4">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
-                {CHANNEL_LABEL[open.channel]}
+                {t(`calls.channel.${open.channel}`)}
                 {open.persona && open.channel === "rehearsal" && ` · ${open.persona}`}
               </p>
               <h2 className="font-display text-xl font-semibold text-slate-900">{open.contact_title}</h2>
               <p className="text-sm text-slate-500">
-                {[open.company_title, open.language, new Date(open.created_at).toLocaleString()].filter(Boolean).join(" · ")}
+                {[open.company_title, language(open.language), fmt.dayTime(open.created_at)].filter(Boolean).join(" · ")}
               </p>
             </div>
-            <LangTabs lang={lang} setLang={setLang} />
-            <button onClick={() => setOpenId(null)} aria-label="Close" className="text-slate-400 hover:text-slate-700">
+            <button onClick={() => setOpenId(null)} aria-label={t("common.close")} className="text-slate-400 hover:text-slate-700">
               <X className="h-5 w-5" />
             </button>
           </header>
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
-            <CallSummary call={open} lang={lang} />
-            <LessonList lessons={open.used_lessons} title={`Lessons it used (${open.used_lessons?.length || 0})`} />
-            <Transcript lines={open.transcript || []} lang={lang} themLabel={open.channel === "browser" ? "You" : open.channel === "rehearsal" ? "AI buyer" : "Them"} />
+            <CallSummary call={open} />
+            <LessonList lessons={open.used_lessons} title={t("calls.lessonsUsed", { n: open.used_lessons?.length || 0 })} />
+            <Transcript lines={open.transcript || []} applied={open.applied_lessons} themLabel={open.channel === "browser" ? t("calls.who.you") : open.channel === "rehearsal" ? t("calls.who.aiBuyer") : t("calls.who.them")} />
           </div>
         </aside>
       )}

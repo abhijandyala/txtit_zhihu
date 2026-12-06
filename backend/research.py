@@ -101,6 +101,8 @@ async def web_search(question: str, model: str = ai.BRAIN_MODEL) -> dict:
     if hit is not None:
         return hit
     started = time.monotonic()
+    import guard
+    await guard.before_ai()
     resp = await ai.client().with_options(timeout=WEB_SEARCH_TIMEOUT_S, max_retries=1).responses.create(
         model=model, tools=[{"type": "web_search"}], input=question)
     sources, seen = [], set()
@@ -113,6 +115,8 @@ async def web_search(question: str, model: str = ai.BRAIN_MODEL) -> dict:
                     sources.append({"title": getattr(a, "title", "") or domain(url), "url": clean_url(url)})
     answer = re.sub(r"\?utm_source=openai", "", resp.output_text or "")
     usage = getattr(resp, "usage", None)
+    await guard.note_spend(guard.WEB_SEARCH_USD + guard.token_cost(ai.BRAIN_MODEL, getattr(usage, "input_tokens", 0) or 0,
+                                                                   getattr(usage, "output_tokens", 0) or 0))
     logger.info(f"web_search {len(sources)} sources, tokens={getattr(usage, 'total_tokens', None)}, "
                 f"{int((time.monotonic() - started) * 1000)}ms: {question[:80]}")
     result = {"answer": answer, "sources": sources}

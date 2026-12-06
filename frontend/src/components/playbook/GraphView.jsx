@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D from "react-force-graph-2d";
+import { useT } from "../../i18n";
 import { KIND, moodColor, radius, showsLabel, visualKind } from "./theme";
 
 // The Obsidian-style web. `highlight` is a set of node ids to pulse (new, strengthened, or used in a briefing).
 export default function GraphView({ data, selectedId, highlight, onSelect }) {
+  const { t, pick, country } = useT();
   const box = useRef(null);
   const fg = useRef(null);
   const [size, setSize] = useState({ width: 600, height: 500 });
@@ -21,6 +23,8 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
   const graphData = useMemo(() => {
     const nodes = data.nodes.map((n) => {
       const old = prev.current.get(n.id);
+      // "Your company" sits fixed in the middle; everything else arranges around it
+      if (n.kind === "you") return { ...n, fx: 0, fy: 0 };
       return old ? { ...n, x: old.x, y: old.y, vx: old.vx, vy: old.vy } : { ...n };
     });
     prev.current = new Map(nodes.map((n) => [n.id, n]));
@@ -31,7 +35,7 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
     const g = fg.current;
     if (!g) return;
     g.d3Force("charge")?.strength(-220);
-    g.d3Force("link")?.distance((l) => (l.kind === "applies_to" ? 55 : l.kind === "taught" ? 45 : 80));
+    g.d3Force("link")?.distance((l) => (l.kind === "sells_to" ? 150 : l.kind === "applies_to" ? 55 : l.kind === "taught" ? 45 : 80));
   }, [graphData]);
 
   const neighbours = useMemo(() => {
@@ -99,13 +103,15 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
       ctx.stroke();
     }
 
-    if (showsLabel(node) && (scale > 0.9 || node.kind === "country")) {
-      const fontSize = (node.kind === "country" ? 13 : 11) / scale;
-      ctx.font = `${node.kind === "country" ? 600 : 400} ${fontSize}px "Inter Variable", sans-serif`;
+    if (showsLabel(node) && (scale > 0.9 || node.kind === "country" || node.kind === "you")) {
+      const big = node.kind === "you" ? 15 : node.kind === "country" ? 13 : 11;
+      const fontSize = big / scale;
+      ctx.font = `${node.kind === "you" ? 700 : node.kind === "country" ? 600 : 400} ${fontSize}px "Inter Variable", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       ctx.fillStyle = "#334155";
-      ctx.fillText(node.title, node.x, node.y + r + 2 / scale);
+      const label = node.kind === "you" ? pick(node.title, node.data?.company_name_zh) : node.kind === "country" ? country(node.title) : node.title;
+      ctx.fillText(label, node.x, node.y + r + 2 / scale);
     }
     ctx.globalAlpha = 1;
   };
@@ -120,7 +126,7 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
         nodeId="id"
         linkSource="src"
         linkTarget="dst"
-        nodeLabel={(n) => `${KIND[visualKind(n)]?.label}: ${n.title}`}
+        nodeLabel={(n) => `${t(`playbook.kind.${visualKind(n)}`)}: ${pick(n.title, n.data?.zh)}`}
         nodeCanvasObject={draw}
         nodePointerAreaPaint={(n, color, ctx) => {
           ctx.fillStyle = color;
@@ -129,6 +135,7 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
           ctx.fill();
         }}
         linkColor={(l) => {
+          if (l.kind === "sells_to") return "rgba(15,23,42,0.18)";
           const s = typeof l.source === "object" ? l.source.id : l.source;
           const t = typeof l.target === "object" ? l.target.id : l.target;
           if (selectedId && (s === selectedId || t === selectedId)) return "rgba(15,23,42,0.55)";

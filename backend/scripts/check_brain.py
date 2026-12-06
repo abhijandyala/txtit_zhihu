@@ -112,7 +112,7 @@ async def main() -> None:
         assert "Me interesa" in p2["instructions"] and "agreed (invite not sent yet)" in p2["instructions"]
         assert p2["meeting_id"] and "agreed call" in p2["goal"]
         facts_ok(p2)
-        assert {t["name"] for t in TOOLS} == {"check_times", "book_meeting", "note", "end_call"}
+        assert {t["name"] for t in TOOLS} == {"check_times", "book_meeting"}  # note/end_call retired in Card 5.9 (filler lines)
 
         print("\n[3] tools on a call row")
         await db().execute("INSERT INTO calls (id, owner_id, contact_id, channel, briefing_lesson_ids) "

@@ -30,7 +30,7 @@ STATUS_PATH = "/api/calls/twilio/status"
 CALL_COLS = """id, owner_id, contact_id, channel, status, test_mode, to_number, real_to_number, persona, language,
                voice, model, twilio_sid, started_at, ended_at, duration_s, transcript, notes, summary, summary_zh,
                outcome, briefing_lesson_ids, learned, meeting_id, error, created_at, follow_up_id, next_step,
-               next_step_zh, to_confirm, processed_at, after_error"""
+               next_step_zh, to_confirm, processed_at, after_error, applied_lessons"""
 
 
 class CallRefused(RuntimeError):

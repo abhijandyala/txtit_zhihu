@@ -31,7 +31,11 @@ async def check(contact_id: str, channel: Literal["phone", "browser", "rehearsal
 @router.post("", summary="Start a call. Phone: Twilio dials (your own phone in test mode). "
                           "Browser: returns the stream to open from the page (practice: you play the buyer)")
 async def start_call(body: CallIn, user=Depends(get_current_user)):
+    import guard
+    if body.channel == "phone" and guard.is_guest(user["user_id"]):
+        raise guard.Limited("phone")
     if body.channel == "browser":
+        await guard.check(user["user_id"], "browser_seconds", 1)  # demo accounts: 15 minutes a day
         try:
             return _public(await browser.start_browser_call(user["user_id"], body.contact_id))
         except browser.BrowserCallRefused as e:
@@ -54,6 +58,8 @@ class RehearseIn(BaseModel):
 
 @router.post("/rehearse", summary="Practice call: the agent calls an AI buyer (runs in the background; poll the call)")
 async def rehearse(body: RehearseIn, user=Depends(get_current_user)):
+    import guard
+    await guard.take(user["user_id"], "rehearsal")  # demo accounts: 5 rehearsals a day
     try:
         return await rehearsal.start_rehearsal(user["user_id"], body.contact_id, body.persona, max(2, min(10, body.max_turns)))
     except ValueError as e:

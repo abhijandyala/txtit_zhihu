@@ -3,6 +3,7 @@
 export const SAMPLE_CALLS = [
   {
     label: "Japan · hesitant buyer",
+    labelKey: "playbook.sample.japan",
     contact: "Hiroshi Sato",
     company: "Kyoto Light Works",
     country: "Japan",
@@ -18,6 +19,7 @@ Sato: That would be very good. Thank you for your patience.`,
   },
   {
     label: "Spain · warm distributor",
+    labelKey: "playbook.sample.spain",
     contact: "Carlos Ruiz",
     company: "Iluminación Mediterránea",
     country: "Spain",

@@ -1,6 +1,7 @@
 // Colors, sizes and labels for the playbook web.
 
 export const KIND = {
+  you: { label: "Your company", zh: "你的公司", color: "#0F172A" },
   country: { label: "Country", zh: "国家", color: "#7F77DD" },
   company: { label: "Company", zh: "公司", color: "#888780" },
   contact: { label: "Contact", zh: "联系人", color: "#1D9E75" },
@@ -21,11 +22,12 @@ export const MOOD_COLOR = { positive: "#F59E0B", neutral: "#94A3B8", negative: "
 export const MOODS = Object.keys(MOOD_GROUP);
 export const moodColor = (mood) => (mood ? MOOD_COLOR[MOOD_GROUP[mood] || "neutral"] : null);
 
+// Display text for kinds, scopes and moods lives in i18n (playbook.kind.*, playbook.scope.*, playbook.mood.*).
 export const SCOPE_LABEL = { person: "This person", company: "This company", country: "This country", everyone: "Everyone" };
 
 export const radius = (n) => {
-  const base = { country: 9, company: 5.5, contact: 5.5, lesson: 4, interaction: 2.6 }[n.kind] || 4;
+  const base = { you: 14, country: 9, company: 5.5, contact: 5.5, lesson: 4, interaction: 2.6 }[n.kind] || 4;
   return n.kind === "lesson" ? base + 1.6 * Math.min(Math.max(n.strength - 1, 0), 5) : base;
 };
 
-export const showsLabel = (n) => ["country", "company", "contact"].includes(n.kind);
+export const showsLabel = (n) => ["you", "country", "company", "contact"].includes(n.kind);

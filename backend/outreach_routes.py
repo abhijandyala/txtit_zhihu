@@ -43,6 +43,8 @@ async def get_summary(user=Depends(get_current_user)):
 
 @router.post("/drafts", summary="Draft (or return the existing draft of) the first email to a contact")
 async def make_draft(body: DraftIn, user=Depends(get_current_user)):
+    import guard
+    await guard.take(user["user_id"], "ai_draft")  # demo accounts: 30 AI drafts a day
     try:
         return await outreach.create_draft(user["user_id"], body.contact_id, body.regenerate, body.language)
     except DraftError as e:

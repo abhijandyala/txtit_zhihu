@@ -33,6 +33,7 @@ class Lesson(BaseModel):
     text: str  # one sentence, starts with what to do
     why: str  # a short quote or reason from the conversation
     mood: Mood
+    zh: str = ""  # the same lesson as one short sentence in Simplified Chinese, for the owner
 
 
 class Learned(BaseModel):
@@ -77,7 +78,8 @@ Writing rules:
 - Be specific and reusable. Good: "Offer a follow-up call that includes their team instead of pushing for a yes on the first call."
   Bad: "Be polite." Bad: "Build rapport."
 - "why" quotes or closely paraphrases the moment in the conversation that taught the lesson.
-- Write in English. Keep any Chinese terms the owner used.
+- Write in English. Keep any Chinese terms the owner used. Also give "zh": the same lesson as one short, natural
+  sentence in Simplified Chinese for the owner.
 - Never invent facts that are not in the conversation."""
 
 

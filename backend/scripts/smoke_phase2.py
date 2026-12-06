@@ -47,7 +47,7 @@ async def main() -> None:
     await close_db()
 
     async with httpx.AsyncClient(base_url=BASE, timeout=120) as c:
-        assert (await c.post("/auth/demo")).status_code == 200
+        assert (await c.post("/auth/demo", params={"shared": 1})).status_code == 200
         profile = (await c.get("/profile")).json()
         print(f"demo profile: {profile['company_name']} ({profile['company_name_zh']}), sells {len(profile['products'])} products")
 

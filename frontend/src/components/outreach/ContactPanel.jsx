@@ -7,30 +7,33 @@ import { Textarea } from "../ui/textarea";
 import DraftEditor, { ModeBadge } from "./DraftEditor";
 import LiveCallScreen from "../calls/LiveCallScreen";
 import { CallSummary, LangTabs, Transcript } from "../calls/CallParts";
-import { CHANNEL_LABEL, OUTCOME_LABEL, clock } from "../../lib/callFeed";
+import { clock } from "../../lib/callFeed";
 import { api, errMsg } from "../../lib/api";
+import { useT } from "../../i18n";
+import { useAuth } from "../../context/AuthContext";
 
 const INTENT = {
-  interested: ["Interested", "bg-teal-100 text-teal-800"],
-  wants_call: ["Wants a call", "bg-teal-100 text-teal-800"],
-  proposes_time: ["Proposed a time", "bg-teal-100 text-teal-800"],
-  question: ["Asked a question", "bg-blue-100 text-blue-800"],
-  not_now: ["Not now", "bg-amber-100 text-amber-800"],
-  stop: ["Asked to stop", "bg-red-100 text-red-800"],
-  out_of_office: ["Out of office", "bg-slate-100 text-slate-600"],
-  other: ["Reply", "bg-slate-100 text-slate-600"],
+  interested: "bg-teal-100 text-teal-800",
+  wants_call: "bg-teal-100 text-teal-800",
+  proposes_time: "bg-teal-100 text-teal-800",
+  question: "bg-blue-100 text-blue-800",
+  not_now: "bg-amber-100 text-amber-800",
+  stop: "bg-red-100 text-red-800",
+  out_of_office: "bg-slate-100 text-slate-600",
+  other: "bg-slate-100 text-slate-600",
 };
 
 function Sent({ m }) {
+  const { t, fmt, lang, pick, language, mood, zone, country: countryName } = useT();
   const [tab, setTab] = useState("orig");
   const text = tab === "orig" ? m.body : tab === "en" ? m.body_en : m.body_zh;
   return (
     <div className="ml-8 rounded-xl bg-slate-900 p-3 text-sm text-slate-100" data-testid="msg-out">
       <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-        <Send className="h-3 w-3" /> {m.kind === "invite" ? "Invite sent" : "You sent"} · {new Date(m.sent_at || m.created_at).toLocaleString()}
-        {m.to_email && m.to_email !== m.real_to_email && <span>(delivered to {m.to_email})</span>}
+        <Send className="h-3 w-3" /> {m.kind === "invite" ? t("contacts.sent.invite") : t("contacts.sent.you")} · {fmt.dayTime(m.sent_at || m.created_at)}
+        {m.to_email && m.to_email !== m.real_to_email && <span>{t("contacts.deliveredTo", { email: m.to_email })}</span>}
         <span className="ml-auto flex gap-1">
-          {[["orig", m.language || "Original"], ["en", "EN"], ["zh", "中文"]].map(([k, l]) => (
+          {[["orig", language(m.language) || t("contacts.original")], ["en", "EN"], ["zh", "中文"]].map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={`rounded px-1.5 ${tab === k ? "bg-white text-slate-900" : "hover:bg-slate-700"}`}>
               {l}
             </button>
@@ -44,45 +47,48 @@ function Sent({ m }) {
 }
 
 function Received({ m }) {
+  const { t, fmt, pick, lang, language, mood, zone, country: countryName } = useT();
   const c = m.classification || {};
-  const [label, cls] = INTENT[c.intent] || INTENT.other;
+  const intent = INTENT[c.intent] ? c.intent : "other";
+  const label = t(`contacts.intent.${intent}`);
+  const cls = INTENT[intent];
   const learned = c.learned ? [...(c.learned.created || []), ...(c.learned.strengthened || [])] : [];
   return (
     <div className="mr-8 rounded-xl border border-slate-200 bg-white p-3 text-sm" data-testid="msg-in">
       <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        <Mail className="h-3 w-3" /> They replied · {new Date(m.sent_at || m.created_at).toLocaleString()}
+        <Mail className="h-3 w-3" /> {t("contacts.theyReplied")} · {fmt.dayTime(m.sent_at || m.created_at)}
         {c.intent && <span className={`rounded-full px-2 py-0.5 font-medium ${cls}`} data-testid="intent-chip">{label}</span>}
-        {c.mood && <span className="text-slate-400">mood: {c.mood}</span>}
+        {c.mood && <span className="text-slate-400">{t("contacts.mood", { mood: mood(c.mood) })}</span>}
       </div>
       <p className="whitespace-pre-wrap text-slate-800">{m.body}</p>
       {c.summary && (
         <div className="mt-2 rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
-          <p>{c.summary}</p>
-          <p>{c.summary_zh}</p>
-          {(c.times || []).filter((t) => t.start_local).map((t) => (
-            <p key={t.start_local} className="text-teal-700">
-              Proposed: {t.as_written} → {t.start_local.replace("T", " ")} ({t.timezone})
+          <p>{pick(c.summary, c.summary_zh)}</p>
+          {(c.times || []).filter((x) => x.start_local).map((x) => (
+            <p key={x.start_local} className="text-teal-700">
+              {t("contacts.proposed", { text: x.as_written, start: x.start_local.replace("T", " "), tz: x.timezone })}
             </p>
           ))}
         </div>
       )}
       {learned.length > 0 && (
         <Link to={`/playbook?glow=${learned.join(",")}`} className="mt-2 inline-flex items-center gap-1 text-xs text-teal-700 hover:underline" data-testid="learned-link">
-          <Sparkles className="h-3 w-3" /> Taught the playbook {learned.length} lesson{learned.length > 1 ? "s" : ""}: see them glow →
+          <Sparkles className="h-3 w-3" /> {learned.length > 1 ? t("contacts.taughtMany", { n: learned.length }) : t("contacts.taughtOne")}
         </Link>
       )}
-      {c.blocked && <p className="mt-2 text-xs text-red-700">Added to do-not-contact. Bridge won't email them again.</p>}
+      {c.blocked && <p className="mt-2 text-xs text-red-700">{t("contacts.blocked")}</p>}
     </div>
   );
 }
 
 function MeetingCard({ m, onChanged }) {
+  const { t, lang, pick, language, mood, zone, country: countryName } = useT();
   const [busy, setBusy] = useState(false);
   const confirm = async () => {
     setBusy(true);
     try {
       const { data } = await api.post(`/outreach/meetings/${m.id}/confirm`);
-      toast.success(data.invite?.dry_run ? "Dry run: invite recorded, nothing delivered" : "Calendar invite sent");
+      toast.success(data.invite?.dry_run ? t("contacts.meeting.dryRun") : t("contacts.meeting.sent"));
       onChanged();
     } catch (e) {
       toast.error(errMsg(e));
@@ -95,18 +101,18 @@ function MeetingCard({ m, onChanged }) {
       <div className="flex items-center gap-2">
         <CalendarCheck className="h-4 w-4 text-teal-700" />
         <span className="font-medium text-slate-900">{m.title}</span>
-        <span className="ml-auto text-xs text-slate-500">{m.status === "invited" ? "Invite sent ✓" : "Not sent yet"}</span>
+        <span className="ml-auto text-xs text-slate-500">{m.status === "invited" ? t("contacts.meeting.inviteSent") : t("contacts.meeting.notSent")}</span>
       </div>
       <p className="mt-1 text-slate-700">
-        Their time: <b>{m.contact_local}</b>
+        {t("contacts.meeting.theirTime")} <b>{(lang === "zh" && m.contact_local_zh) || m.contact_local}</b>
       </p>
       <p className="text-slate-700">
-        Your time: <b>{m.owner_local}</b> · {m.owner_local_zh}
+        {t("contacts.meeting.yourTime")} <b>{lang === "zh" && m.owner_local_zh ? m.owner_local_zh : m.owner_local}</b>
       </p>
-      {m.outside_hours && <p className="mt-1 text-xs text-amber-700">Outside your call hours. Accept it, or offer another time.</p>}
+      {m.outside_hours && <p className="mt-1 text-xs text-amber-700">{t("contacts.meeting.outside")}</p>}
       {m.status === "pending" && (
         <Button size="sm" className="mt-2 bg-slate-900 text-white hover:bg-slate-800" disabled={busy} onClick={confirm} data-testid="send-invite">
-          {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} Approve & send invite
+          {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} {t("contacts.meeting.approve")}
         </Button>
       )}
     </div>
@@ -114,6 +120,7 @@ function MeetingCard({ m, onChanged }) {
 }
 
 function TimeOptions({ contactId, onBooked }) {
+  const { t, pick, lang, language, mood, zone, country: countryName } = useT();
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(null);
   useEffect(() => {
@@ -124,7 +131,7 @@ function TimeOptions({ contactId, onBooked }) {
     setBusy(s.start_utc);
     try {
       await api.post("/outreach/meetings", { contact_id: contactId, start_utc: s.start_utc, minutes: s.minutes });
-      toast.success("Meeting added. Approve the invite to send it.");
+      toast.success(t("contacts.slots.booked"));
       onBooked();
     } catch (e) {
       toast.error(errMsg(e));
@@ -134,29 +141,30 @@ function TimeOptions({ contactId, onBooked }) {
   };
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm" data-testid="time-options">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Times that work for both of you</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("contacts.slots.title")}</p>
       <p className="text-xs text-slate-500">
-        Their {data.window_contact} ({data.contact_timezone}) × your {data.owner_hours} ({data.owner_timezone})
-        {data.lesson_ids.length > 0 && " · follows playbook lessons"}
+        {t("contacts.slots.window", { theirs: data.window_contact, tz: zone(data.contact_timezone), yours: data.owner_hours, ownerTz: zone(data.owner_timezone) })}
+        {data.lesson_ids.length > 0 && t("contacts.slots.followsLessons")}
       </p>
       <ul className="mt-2 space-y-1.5">
         {data.slots.map((s) => (
           <li key={s.start_utc} className="flex items-center gap-2">
             <span className="flex-1">
-              {s.contact_local} <span className="text-slate-400">= {s.owner_local_zh}</span>
+              {(lang === "zh" && s.contact_local_zh) || s.contact_local} <span className="text-slate-400">= {pick(s.owner_local, s.owner_local_zh)}</span>
             </span>
-            <Button size="sm" variant="outline" disabled={!!busy} onClick={() => book(s)} data-testid="book-slot">
+            <Button size="sm" variant="outline" disabled={!!busy} onClick={() => book(s)} title={t("contacts.slots.book")} aria-label={t("contacts.slots.book")} data-testid="book-slot">
               {busy === s.start_utc ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CalendarPlus className="h-3.5 w-3.5" />}
             </Button>
           </li>
         ))}
-        {data.slots.length === 0 && <li className="text-slate-500">No overlap in the next 7 days. Widen your call hours in Settings.</li>}
+        {data.slots.length === 0 && <li className="text-slate-500">{t("contacts.slots.none")}</li>}
       </ul>
     </div>
   );
 }
 
 function SimulateReply({ lastSent, onDone }) {
+  const { t, lang, pick, language, mood, zone, country: countryName } = useT();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const run = async () => {
@@ -174,11 +182,11 @@ function SimulateReply({ lastSent, onDone }) {
   return (
     <details className="rounded-xl border border-violet-200 bg-violet-50/50 p-3 text-sm">
       <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-violet-800">
-        <FlaskConical className="h-3.5 w-3.5" /> Test tool: pretend they replied
+        <FlaskConical className="h-3.5 w-3.5" /> {t("contacts.sim.title")}
       </summary>
-      <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Me interesa. ¿Podemos hablar el martes a las 11:30?" className="mt-2" data-testid="simulate-text" />
+      <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("contacts.sim.placeholder")} className="mt-2" data-testid="simulate-text" />
       <Button size="sm" className="mt-2" variant="outline" disabled={busy || !text.trim()} onClick={run} data-testid="simulate-send">
-        {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} Simulate reply
+        {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} {t("contacts.sim.run")}
       </Button>
     </details>
   );
@@ -187,8 +195,9 @@ function SimulateReply({ lastSent, onDone }) {
 // The side panel for one contact: the email thread, drafts to approve, call times and meetings.
 // A call in the contact's thread: what kind, when, how it went; open it for the summary and transcript.
 function CallCard({ call }) {
+  const { t, lang: appLang, fmt, pick, language, mood, zone, country: countryName } = useT();
   const [open, setOpen] = useState(false);
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = useState(appLang);
   const Icon = call.channel === "phone" ? Phone : call.channel === "rehearsal" ? Bot : Headphones;
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-3" data-testid="call-card">
@@ -196,11 +205,11 @@ function CallCard({ call }) {
         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-slate-900">
-            {CHANNEL_LABEL[call.channel]} · {new Date(call.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
+            {t(`calls.channel.${call.channel}`)} · {fmt.dayTime(call.created_at)}
             {call.duration_s != null && ` · ${clock(call.duration_s)}`}
-            {call.outcome && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">{OUTCOME_LABEL[call.outcome] || call.outcome}</span>}
+            {call.outcome && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">{t(`calls.outcome.${call.outcome}`)}</span>}
           </p>
-          <p className="line-clamp-2 text-xs text-slate-500">{call.summary || (call.processed_at ? "" : call.status === "completed" ? "Summarising…" : call.status)}</p>
+          <p className="line-clamp-2 text-xs text-slate-500">{pick(call.summary, call.summary_zh) || (call.processed_at ? "" : call.status === "completed" ? t("contacts.call.summarising") : call.status)}</p>
         </div>
         {open ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
       </button>
@@ -210,21 +219,24 @@ function CallCard({ call }) {
             <LangTabs lang={lang} setLang={setLang} />
           </div>
           <CallSummary call={call} lang={lang} />
-          <Transcript lines={call.transcript || []} lang={lang} themLabel={call.channel === "browser" ? "You" : call.channel === "rehearsal" ? "AI buyer" : "Them"} />
+          <Transcript lines={call.transcript || []} lang={lang} applied={call.applied_lessons} themLabel={call.channel === "browser" ? t("contacts.call.you") : call.channel === "rehearsal" ? t("contacts.call.aiBuyer") : t("contacts.call.them")} />
         </div>
       )}
     </div>
   );
 }
 
-export default function ContactPanel({ row, onClose, onChanged }) {
+export default function ContactPanel({ row, onClose, onChanged, startCall }) {
+  const { user } = useAuth();
+  const isGuest = !!user?.user_id?.startsWith("user_guest_"); // demo visitors: no phone calls
+  const { t, fmt, lang, pick, language, mood, zone, country: countryName } = useT();
   const { c, company, country } = row;
   const [thread, setThread] = useState(null);
   const [meetings, setMeetings] = useState([]);
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(null);
   const [checkedAt, setCheckedAt] = useState(null);
-  const [callMode, setCallMode] = useState(null); // browser | phone | rehearsal
+  const [callMode, setCallMode] = useState(["browser", "rehearsal"].includes(startCall) ? startCall : null); // browser | phone | rehearsal
   const [calls, setCalls] = useState([]);
 
   const load = useCallback(async () => {
@@ -268,7 +280,7 @@ export default function ContactPanel({ row, onClose, onChanged }) {
     try {
       const { data } = await api.post("/outreach/check");
       setCheckedAt(new Date());
-      toast.success(data.new.length ? `${data.new.length} new repl${data.new.length > 1 ? "ies" : "y"}` : "No new replies");
+      toast.success(data.new.length > 1 ? t("contacts.newReplies", { n: data.new.length }) : data.new.length ? t("contacts.newReplyOne") : t("contacts.noNewReplies"));
       await refresh();
     } catch (e) {
       toast.error(errMsg(e));
@@ -290,7 +302,7 @@ export default function ContactPanel({ row, onClose, onChanged }) {
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-xl font-semibold text-slate-900">{c.title}</h2>
           <p className="text-sm text-slate-500">
-            {[company?.title, country?.title].filter(Boolean).join(" · ")}
+            {[company?.title, countryName(country?.title)].filter(Boolean).join(" · ")}
             {d.email && ` · ${d.email}`}
           </p>
           <div className="mt-1">
@@ -298,33 +310,33 @@ export default function ContactPanel({ row, onClose, onChanged }) {
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={checkReplies} disabled={!!busy} data-testid="check-replies">
-          {busy === "check" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />} Check replies
+          {busy === "check" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />} {t("contacts.checkReplies")}
         </Button>
-        <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-700">
+        <button onClick={onClose} aria-label={t("contacts.close")} className="text-slate-400 hover:text-slate-700">
           <X className="h-5 w-5" />
         </button>
       </header>
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-5 py-2" data-testid="call-buttons">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Call</span>
-        <Button variant="outline" size="sm" onClick={() => setCallMode("browser")} title="Practice: you play the buyer; the agent calls as it would for real" data-testid="call-browser">
-          <Headphones className="mr-1.5 h-3.5 w-3.5" /> Call in browser
+        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("contacts.callLabel")}</span>
+        <Button variant="outline" size="sm" onClick={() => setCallMode("browser")} title={t("contacts.callBrowserTip")} data-testid="call-browser">
+          <Headphones className="mr-1.5 h-3.5 w-3.5" /> {t("contacts.callBrowser")}
         </Button>
-        <Button variant="outline" size="sm" onClick={() => setCallMode("phone")} title={status?.test_mode ? "Test mode: rings your own phone (CALL_TEST_TO), not theirs" : "Calls their phone (only once they agreed to a call)"} data-testid="call-phone">
-          <Phone className="mr-1.5 h-3.5 w-3.5" /> {status?.test_mode ? "Call my phone (test)" : "Call their phone"}
+        <Button variant="outline" size="sm" onClick={() => setCallMode("phone")} disabled={isGuest} title={isGuest ? t("contacts.call.phoneOffDemo") : status?.test_mode ? t("contacts.callPhoneTipTest") : t("contacts.callPhoneTip")} data-testid="call-phone">
+          <Phone className="mr-1.5 h-3.5 w-3.5" /> {status?.test_mode ? t("contacts.callPhoneTest") : t("contacts.callPhone")}
         </Button>
-        <Button variant="outline" size="sm" onClick={() => setCallMode("rehearsal")} title="The agent calls an AI buyer for this country; lessons are marked practice" data-testid="call-rehearse">
-          <Bot className="mr-1.5 h-3.5 w-3.5" /> Rehearse with AI buyer
+        <Button variant="outline" size="sm" onClick={() => setCallMode("rehearsal")} title={t("contacts.rehearseTip")} data-testid="call-rehearse">
+          <Bot className="mr-1.5 h-3.5 w-3.5" /> {t("contacts.rehearse")}
         </Button>
       </div>
-      {checkedAt && <p className="bg-white px-5 pb-2 text-xs text-slate-400">Last checked {checkedAt.toLocaleTimeString()} · also checks every 30 seconds</p>}
+      {checkedAt && <p className="bg-white px-5 pb-2 text-xs text-slate-400">{t("contacts.lastChecked", { time: fmt.time(checkedAt) })}</p>}
 
       <div className="flex-1 space-y-3 overflow-y-auto p-5">
         {thread === null && <Loader2 className="mx-auto h-5 w-5 animate-spin text-slate-400" />}
         {thread && visible.length === 0 && drafts.length === 0 && calls.length === 0 && (
           <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
-            <p className="text-sm text-slate-600">No emails yet. Bridge writes the first one in their language, using what Discovery found and your playbook.</p>
+            <p className="text-sm text-slate-600">{t("contacts.noEmails")}</p>
             <Button className="mt-3 bg-slate-900 text-white hover:bg-slate-800" onClick={writeFirst} disabled={!!busy} data-testid="write-first">
-              {busy === "draft" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PenLine className="mr-2 h-4 w-4" />} Write first email
+              {busy === "draft" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PenLine className="mr-2 h-4 w-4" />} {t("contacts.writeFirst")}
             </Button>
           </div>
         )}
@@ -340,7 +352,7 @@ export default function ContactPanel({ row, onClose, onChanged }) {
         {wantsTimes && <TimeOptions contactId={c.id} onBooked={refresh} />}
         {status?.test_mode && lastSent && <SimulateReply lastSent={lastSent} onDone={refresh} />}
         {sentFirst && drafts.length === 0 && !wantsTimes && visible[visible.length - 1]?.direction === "out" && (
-          <p className="text-center text-xs text-slate-400">Waiting for their reply.</p>
+          <p className="text-center text-xs text-slate-400">{t("contacts.waiting")}</p>
         )}
       </div>
       {callMode && (

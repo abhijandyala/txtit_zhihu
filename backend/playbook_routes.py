@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 import ai
 import zhihu
 from core import get_current_user, logger
-from playbook import store
+from playbook import usage, store
 from playbook.brief import briefing, briefing_for
 from playbook.export import export_vault
 from playbook.learn import Interaction
@@ -35,6 +35,8 @@ def _lesson_out(n: dict) -> dict:
 
 @router.get("/graph", summary="All nodes and links for the web view")
 async def get_graph(user=Depends(get_current_user)):
+    from playbook.hub import ensure_hub
+    await ensure_hub(user["user_id"])  # the "Your company" node in the middle of the web
     g = await store.graph(user["user_id"])
     return {"nodes": [_brief_node(n) for n in g["nodes"]], "links": g["links"]}
 
@@ -45,8 +47,41 @@ async def get_node(node_id: str, user=Depends(get_current_user)):
     if not node:
         raise HTTPException(status_code=404, detail="Not found")
     neighbours = await store.neighbours(user["user_id"], node_id)
+    from playbook.todo import names, todo_reason
     return {"node": node, "neighbours": [_brief_node(n) for n in neighbours],
-            "links": await store.links_of(user["user_id"], node_id)}
+            "links": await store.links_of(user["user_id"], node_id),
+            "todo": todo_reason(node, await names(user["user_id"])),
+            "timeline": await usage.timeline(user["user_id"], node) if node["kind"] == "lesson" else []}
+
+
+@router.get("/moments", summary="Learning moments: lessons taught in one conversation and applied in a later one")
+async def get_moments(limit: int = 3, user=Depends(get_current_user)):
+    return {"moments": await usage.moments(user["user_id"], max(1, min(10, limit)))}
+
+
+class RewriteIn(BaseModel):
+    text: str = Field(min_length=10, max_length=400)
+    zh: str = Field("", max_length=200)
+
+
+@router.post("/nodes/{node_id}/rewrite", summary="Suggest a reusable version of a to-do style lesson (nothing changes yet)")
+async def suggest_rewrite(node_id: str, user=Depends(get_current_user)):
+    from playbook.todo import suggest_rewrite as suggest
+    import guard
+    await guard.take(user["user_id"], "ai_draft")
+    node = await store.get_node(user["user_id"], node_id)
+    if not node or node["kind"] != "lesson":
+        raise HTTPException(status_code=404, detail="Lesson not found")
+    return await suggest(user["user_id"], node)
+
+
+@router.post("/nodes/{node_id}/rewrite/accept", summary="Save the rewritten lesson (keeps its evidence and the old wording)")
+async def accept_rewrite(node_id: str, body: RewriteIn, user=Depends(get_current_user)):
+    from playbook.todo import apply_rewrite
+    node = await store.get_node(user["user_id"], node_id)
+    if not node or node["kind"] != "lesson":
+        raise HTTPException(status_code=404, detail="Lesson not found")
+    return await apply_rewrite(user["user_id"], node, body.text, body.zh)
 
 
 class InteractionIn(BaseModel):
@@ -60,6 +95,8 @@ class InteractionIn(BaseModel):
 
 @router.post("/interactions", summary="Add a conversation: write lessons and merge them into the playbook")
 async def add_interaction(body: InteractionIn, user=Depends(get_current_user)):
+    import guard
+    await guard.take(user["user_id"], "ai_draft")
     clean = lambda v: (v or "").strip() or None  # noqa: E731
     it = Interaction(text=body.text, channel=body.channel, contact=clean(body.contact),
                      company=clean(body.company), country=clean(body.country), outcome=clean(body.outcome))
@@ -103,6 +140,8 @@ class SeedIn(BaseModel):
 
 @router.post("/seed-countries", summary="Starter lessons for countries from Chinese exporters on Zhihu")
 async def seed_countries(body: SeedIn, user=Depends(get_current_user)):
+    import guard
+    await guard.take(user["user_id"], "ai_draft", len([c for c in body.countries if c.strip()]))
     out = []
     for name in body.countries:  # one at a time: Zhihu rate-limits bursts
         name = name.strip()

@@ -63,8 +63,16 @@ async def _start_session(response: Response, user_id: str) -> User:
     return User(**dict(row))
 
 
-@router.post("/demo", response_model=User, summary="One-click demo sign-in (for judges)")
-async def demo(response: Response):
+@router.post("/demo", response_model=User, summary="Try demo: a fresh demo account for this visitor, loaded from the snapshot")
+async def demo(response: Response, shared: bool = False):
+    """Each visitor gets their own guest account (deleted after 24 hours), filled in about 2 seconds from the saved
+    snapshot. shared=true signs in to the one shared demo account instead (our own test scripts use it)."""
+    if shared and not settings.allow_shared_demo:
+        shared = False  # the public server only hands out separate guest accounts
+    if not shared:
+        import demo as demo_snapshot
+        if demo_snapshot.SNAPSHOT.exists():
+            return await _start_session(response, await demo_snapshot.new_guest())
     row = await db().fetchrow(
         """INSERT INTO users (user_id, email, name, is_demo) VALUES ($1, $2, $3, TRUE)
            ON CONFLICT (email) DO UPDATE SET updated_at = now()

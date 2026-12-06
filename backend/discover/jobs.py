@@ -140,7 +140,11 @@ async def save_candidate(owner_id: str, job_id: str, index: int, contact_name: O
         person = {"name": contact_name.strip(), "role": (contact_role or "").strip()}
     elif k.get("people"):
         person = k["people"][0]
-    name = person["name"] if person else f"{c['name']} team"
+    if person:
+        name = person["name"]
+    else:
+        from discover.naming import team_contact_name
+        name = await team_contact_name(owner_id, c["name"])
 
     people = await store.ensure_people(owner_id, country=c.get("country") or job["result"]["country"],
                                        company=c["name"], contact=name)

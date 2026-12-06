@@ -7,10 +7,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "../components/ui/input";
 import GraphView from "../components/playbook/GraphView";
 import NodePanel from "../components/playbook/NodePanel";
+import LearningMoments from "../components/LearningMoments";
 import AddConversationDialog from "../components/playbook/AddConversationDialog";
 import BriefDialog from "../components/playbook/BriefDialog";
 import { KIND, MOOD_COLOR, MOOD_GROUP, visualKind } from "../components/playbook/theme";
 import { api, errMsg } from "../lib/api";
+import { useT } from "../i18n";
 
 const ALL_KINDS = Object.keys(KIND);
 const STARTER_COUNTRIES = ["Japan", "Spain", "United Arab Emirates", "Brazil"];
@@ -22,7 +24,7 @@ function countrySubgraph(countryId, links) {
   const ents = new Set([countryId, ...into("in_country", new Set([countryId]))]);
   into("works_at", ents).forEach((id) => ents.add(id));
   const inter = into("about", ents);
-  const keep = new Set([...ents, ...inter, ...into("applies_to", ents)]);
+  const keep = new Set([...ents, ...inter, ...into("applies_to", ents), ...into("sells_to", new Set([countryId]))]);
   links.forEach((l) => {
     if (inter.has(l.src) && ["taught", "confirms", "contradicts"].includes(l.kind)) keep.add(l.dst);
   });
@@ -30,6 +32,7 @@ function countrySubgraph(countryId, links) {
 }
 
 function SeedDialog({ open, onOpenChange, onSeeded }) {
+  const { t } = useT();
   const [value, setValue] = useState(STARTER_COUNTRIES.join(", "));
   const [busy, setBusy] = useState(false);
   const run = async (e) => {
@@ -50,25 +53,26 @@ function SeedDialog({ open, onOpenChange, onSeeded }) {
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Country notes from Zhihu · 知乎出海经验</DialogTitle>
-          <DialogDescription>
-            Starter lessons from Chinese exporters' experience on Zhihu (知乎搜索 + 知乎直答), with links to the posts.
-          </DialogDescription>
+          <DialogTitle>{t("playbook.seed.title")}</DialogTitle>
+          <DialogDescription>{t("playbook.seed.desc")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={run} className="flex gap-2">
-          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Japan, Spain" />
+          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={t("playbook.seed.placeholder")} />
           <Button type="submit" disabled={busy} data-testid="seed-submit" className="bg-slate-900 text-white hover:bg-slate-800">
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {busy ? "Reading Zhihu…" : "Add notes"}
+            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {busy ? t("playbook.seed.busy") : t("playbook.seed.add")}
           </Button>
         </form>
-        {busy && <p className="text-xs text-slate-500">About 10–20 seconds per country.</p>}
+        {busy && <p className="text-xs text-slate-500">{t("playbook.seed.wait")}</p>}
       </DialogContent>
     </Dialog>
   );
 }
 
 export default function Playbook() {
+  const { t, pick } = useT();
   const [graph, setGraph] = useState(null);
+  const [moments, setMoments] = useState([]);
+  const [showMoment, setShowMoment] = useState(true);
   const [version, setVersion] = useState(0); // bumps on every reload so open notes refresh
   const [selected, setSelected] = useState(null);
   const [highlight, setHighlight] = useState(new Set());
@@ -83,6 +87,7 @@ export default function Playbook() {
     try {
       const { data } = await api.get("/playbook/graph");
       setGraph(data);
+      api.get("/playbook/moments", { params: { limit: 1 } }).then(({ data: m }) => setMoments(m.moments)).catch(() => {});
       setVersion((v) => v + 1);
     } catch (e) {
       toast.error(errMsg(e));
@@ -105,7 +110,7 @@ export default function Playbook() {
       const a = Object.assign(document.createElement("a"), { href: url, download: name });
       a.click();
       URL.revokeObjectURL(url);
-      toast.success("Vault downloaded. Unzip it, then in Obsidian choose \"Open folder as vault\".");
+      toast.success(t("playbook.exported"));
     } catch (e) {
       toast.error(errMsg(e));
     } finally {
@@ -128,7 +133,7 @@ export default function Playbook() {
       setParams({}, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [graph]);
+  }, [graph, params]);  // also when a link on this page sets ?glow=
 
   const visible = useMemo(() => {
     if (!graph) return { nodes: [], links: [] };
@@ -170,23 +175,23 @@ export default function Playbook() {
       <header className="border-b border-slate-200 bg-white px-6 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-2xl font-bold text-slate-900">
-            Playbook <span className="text-base font-medium text-slate-400">经验库</span>
+            {t("playbook.title")}
           </h1>
           <span className="text-sm text-slate-500">
-            {counts.rule + counts.win} lessons · {counts.interaction} conversations · {counts.country} countries
+            {t("playbook.summary", { lessons: counts.rule + counts.win, conversations: counts.interaction, countries: counts.country })}
           </span>
           <div className="ml-auto flex gap-2">
             <Button variant="outline" onClick={exportVault} disabled={exporting || !graph.nodes.length} data-testid="export-obsidian">
-              {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />} Export to Obsidian
+              {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />} {t("playbook.export")}
             </Button>
             <Button variant="outline" onClick={() => setDialog("seed")} data-testid="open-seed">
-              <BookOpen className="mr-2 h-4 w-4" /> Zhihu notes
+              <BookOpen className="mr-2 h-4 w-4" /> {t("playbook.zhihuNotes")}
             </Button>
             <Button variant="outline" onClick={() => setDialog("brief")} data-testid="open-brief" disabled={!graph.nodes.length}>
-              <Sparkles className="mr-2 h-4 w-4" /> Brief me
+              <Sparkles className="mr-2 h-4 w-4" /> {t("playbook.briefMe")}
             </Button>
             <Button onClick={() => setDialog("add")} data-testid="open-add" className="bg-slate-900 text-white hover:bg-slate-800">
-              <MessageSquarePlus className="mr-2 h-4 w-4" /> Add a conversation
+              <MessageSquarePlus className="mr-2 h-4 w-4" /> {t("playbook.addConversation")}
             </Button>
           </div>
         </div>
@@ -202,60 +207,68 @@ export default function Playbook() {
               }`}
             >
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: KIND[k].color, opacity: kinds.has(k) ? 1 : 0.35 }} />
-              {KIND[k].label} {counts[k] > 0 && <span className="text-slate-400">{counts[k]}</span>}
+              {t(`playbook.kind.${k}`)} {counts[k] > 0 && <span className="text-slate-400">{counts[k]}</span>}
             </button>
           ))}
           <span className="mx-1 h-4 w-px bg-slate-200" />
           <select value={country} onChange={(e) => setCountry(e.target.value)} data-testid="filter-country" className="rounded-md border border-slate-300 bg-white px-2 py-1">
-            <option value="">All countries</option>
+            <option value="">{t("playbook.allCountries")}</option>
             {countries.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.title}
+                {pick(c.title, c.data?.zh)}
               </option>
             ))}
           </select>
           <select value={mood} onChange={(e) => setMood(e.target.value)} data-testid="filter-mood" className="rounded-md border border-slate-300 bg-white px-2 py-1">
-            <option value="">All moods</option>
-            <option value="positive">Warm moods</option>
-            <option value="neutral">Neutral / formal</option>
-            <option value="negative">Hesitant / tense</option>
+            <option value="">{t("playbook.allMoods")}</option>
+            <option value="positive">{t("playbook.filter.warm")}</option>
+            <option value="neutral">{t("playbook.filter.neutral")}</option>
+            <option value="negative">{t("playbook.filter.negative")}</option>
           </select>
           <span className="ml-auto flex items-center gap-3 text-slate-500">
-            Mood ring:
+            {t("playbook.legend.moodRing")}
             {Object.entries(MOOD_COLOR).map(([g, c]) => (
               <span key={g} className="flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: c }} /> {g}
+                <span className="h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: c }} /> {t(`playbook.moodGroup.${g}`)}
               </span>
             ))}
-            · size = strength
+            · {t("playbook.legend.size")}
           </span>
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1" data-testid="playbook-body">
         <div className="relative min-w-0 flex-1">
           {graph.nodes.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-              <h2 className="font-display text-xl font-semibold text-slate-900">Start your playbook</h2>
+              <h2 className="font-display text-xl font-semibold text-slate-900">{t("playbook.empty.title")}</h2>
               <p className="max-w-md text-sm text-slate-600">
-                Add starter notes from Chinese exporters on Zhihu, or add your first conversation. Every call after that teaches the agent something.
+                {t("playbook.empty.body")}
               </p>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setDialog("seed")}>
-                  <BookOpen className="mr-2 h-4 w-4" /> Add Zhihu country notes
+                  <BookOpen className="mr-2 h-4 w-4" /> {t("playbook.empty.addZhihu")}
                 </Button>
                 <Button onClick={() => setDialog("add")} className="bg-slate-900 text-white hover:bg-slate-800">
-                  <MessageSquarePlus className="mr-2 h-4 w-4" /> Add a conversation
+                  <MessageSquarePlus className="mr-2 h-4 w-4" /> {t("playbook.addConversation")}
                 </Button>
               </div>
             </div>
           ) : (
             <GraphView data={visible} selectedId={selected} highlight={highlight} onSelect={setSelected} />
           )}
+          {moments.length > 0 && showMoment && (
+            <div className="absolute bottom-4 left-4 z-10 w-[min(420px,calc(100%-2rem))] shadow-md" data-testid="playbook-moment">
+              <button onClick={() => setShowMoment(false)} aria-label={t("common.close")} className="absolute right-3 top-3 z-10 text-slate-400 hover:text-slate-700">
+                ×
+              </button>
+              <LearningMoments moments={moments} compact />
+            </div>
+          )}
         </div>
         {selected && (
           <aside className="w-[360px] shrink-0 border-l border-slate-200 bg-white">
-            <NodePanel nodeId={selected} version={version} onSelect={setSelected} onClose={() => setSelected(null)} />
+            <NodePanel nodeId={selected} version={version} onSelect={setSelected} onClose={() => setSelected(null)} onChanged={load} />
           </aside>
         )}
       </div>
@@ -286,7 +299,7 @@ export default function Playbook() {
           const ids = results.flatMap((r) => [...(r.created || []), ...(r.strengthened || [])].map((l) => l.id));
           glow(ids);
           const failed = results.filter((r) => r.error);
-          toast.success(`Added ${ids.length} lessons from Zhihu${failed.length ? `; ${failed.length} failed` : ""}`);
+          toast.success(failed.length ? t("playbook.seededFailed", { n: ids.length, failed: failed.length }) : t("playbook.seeded", { n: ids.length }));
         }}
       />
     </div>

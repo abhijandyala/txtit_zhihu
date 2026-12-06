@@ -56,6 +56,8 @@ def _log(kind: str, model: str, started: float, usage) -> None:
 
 async def ask_json(system: str, user: str, schema: Type[T], *, model: str = BRAIN_MODEL) -> T:
     """Ask for an answer shaped exactly like `schema` (a Pydantic model) and return it validated."""
+    import guard
+    await guard.before_ai()
     started = time.monotonic()
     resp = await client().chat.completions.parse(
         model=model,
@@ -63,6 +65,8 @@ async def ask_json(system: str, user: str, schema: Type[T], *, model: str = BRAI
         response_format=schema,
     )
     _log("ask_json", model, started, resp.usage)
+    if resp.usage:
+        await guard.note_spend(guard.token_cost(model, resp.usage.prompt_tokens or 0, resp.usage.completion_tokens or 0))
     msg = resp.choices[0].message
     if getattr(msg, "refusal", None):
         raise AIError(f"The model refused: {msg.refusal}")
@@ -73,12 +77,16 @@ async def ask_json(system: str, user: str, schema: Type[T], *, model: str = BRAI
 
 async def embed(texts: Sequence[str]) -> list[list[float]]:
     """Vectors for each text, in the same order. Batches large lists."""
+    import guard
+    await guard.before_ai()
     items = [t if t.strip() else " " for t in texts]
     out: list[list[float]] = []
     for i in range(0, len(items), EMBED_BATCH):
         started = time.monotonic()
         resp = await client().embeddings.create(model=EMBED_MODEL, input=items[i:i + EMBED_BATCH])
         _log("embed", EMBED_MODEL, started, resp.usage)
+        if resp.usage:
+            await guard.note_spend(guard.token_cost(EMBED_MODEL, resp.usage.prompt_tokens or 0, 0))
         out.extend(d.embedding for d in sorted(resp.data, key=lambda d: d.index))
     return out
 

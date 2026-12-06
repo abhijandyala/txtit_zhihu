@@ -85,10 +85,42 @@ def contact_links(home: dict) -> list[str]:
     return [u for _, u in sorted(scored, reverse=True)[:MAX_PAGES]]
 
 
-def normalize_phone(raw: str, country: str) -> Optional[str]:
-    raw = re.sub(r"^\s*tel:", "", raw, flags=re.I)
+# National number lengths (digits after the country code) by calling code. A rule may depend on the first digits
+# (mobile vs landline). Codes not listed fall back to the E.164 limit of 15 digits in all.
+def _nsn_lengths(code: str, national: str) -> Optional[tuple[int, int]]:
+    if code == "971":  # UAE: mobiles 5x 9 digits, landlines (2 Abu Dhabi, 4 Dubai...) 8, 800 numbers 5-8
+        return (9, 9) if national.startswith("5") else (5, 8) if national.startswith("800") else (8, 8)
+    if code == "81":  # Japan: 70/80/90/50 mobiles + 0120 freephone 10 or 9, landlines 9
+        return (10, 10) if national[:2] in ("70", "80", "90", "50") else (9, 10)
+    return {"34": (9, 9), "1": (10, 10), "44": (9, 10), "52": (10, 10), "55": (10, 11), "966": (8, 9),
+            "33": (9, 9), "39": (6, 11), "49": (6, 13), "351": (9, 9), "61": (9, 9), "82": (8, 10), "84": (9, 10),
+            "66": (8, 9), "62": (8, 12), "90": (10, 10), "31": (9, 9), "48": (9, 9), "63": (8, 10), "60": (8, 10),
+            "27": (9, 9), "234": (8, 10), "91": (10, 10), "86": (10, 11)}.get(code)
+
+
+def _split_code(digits: str) -> tuple[str, str]:
+    for n in (3, 2, 1):  # longest known calling code first
+        code = digits[:n]
+        if code in {"971", "966", "351", "234"} or (n == 2 and code in {"34", "81", "44", "52", "55", "33", "39", "49", "61",
+                                                                            "82", "84", "66", "62", "90", "31", "48", "63",
+                                                                            "60", "27", "91", "86"}) or (n == 1 and code == "1"):
+            return code, digits[n:]
+    return "", digits
+
+
+def _valid(digits: str) -> bool:
+    code, national = _split_code(digits)
+    if not code:
+        return 8 <= len(digits) <= 15
+    lo_hi = _nsn_lengths(code, national)
+    return (lo_hi[0] <= len(national) <= lo_hi[1]) if lo_hi else 8 <= len(digits) <= 15
+
+
+def _with_code(raw: str, country: str) -> Optional[str]:
+    """Digits with the country code in front, or None."""
+    raw = raw.strip()
     digits = re.sub(r"\D", "", raw)
-    if raw.strip().startswith("+"):
+    if raw.startswith("+"):
         pass
     elif digits.startswith("00"):
         digits = digits[2:]
@@ -97,9 +129,41 @@ def normalize_phone(raw: str, country: str) -> Optional[str]:
         if not code:
             return None
         digits = code + digits.lstrip("0") if code != "34" else code + digits
-    if not 8 <= len(digits) <= 15:
-        return None
-    return "+" + digits
+    code, national = _split_code(digits)
+    if code and national.startswith("0"):  # "+971 (0)55 ..." style trunk zero
+        digits = code + national.lstrip("0")
+    return digits
+
+
+def normalize_phone(raw: str, country: str) -> Optional[str]:
+    """One phone number as +<digits>, or None. When two numbers were run together (\"+971 2 055 1064 732\"),
+    keep the first valid one: the longest run of whole groups from the start that has a valid length for the
+    country; a single unbroken run is cut to the country's longest valid length."""
+    raw = re.sub(r"^\s*tel:", "", raw or "", flags=re.I)
+    # several numbers in one string: "…/…", "…, …", "… or …"
+    for part in re.split(r"\s*(?:/|,|;|\||\bor\b|\bo\b|\bou\b|、)\s*", raw):
+        if not re.search(r"\d", part):
+            continue
+        digits = _with_code(part, country)
+        if not digits:
+            continue
+        if _valid(digits):
+            return "+" + digits
+        code, national = _split_code(digits)
+        lo_hi = _nsn_lengths(code, national) if code else None
+        if not lo_hi or len(national) < lo_hi[0]:
+            continue
+        # too long: try whole groups from the start (keeps "+971 2 055 1064" from "+971 2 055 1064 732")
+        groups = re.findall(r"\+?\d+", part)
+        for k in range(len(groups) - 1, 0, -1):
+            cand = _with_code(" ".join(groups[:k]), country)
+            if cand and _valid(cand):
+                return "+" + cand
+        if len(groups) == 1:  # one unbroken run: keep the first valid-length number
+            cut = code + national[:lo_hi[1]]
+            if _valid(cut):
+                return "+" + cut
+    return None
 
 
 def _emails(page: dict) -> set[str]:

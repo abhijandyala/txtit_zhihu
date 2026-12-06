@@ -88,6 +88,7 @@ async def briefing(owner_id: str, contact_id: str, goal: str = "") -> dict:
         "id": l["id"], "text": l["title"], "why": l["body"], "type": l["lesson_type"], "scope": l["scope"],
         "strength": l["strength"], "mood": l["mood"], "similarity": round(float(l["similarity"]), 3),
         "score": round(_score(l), 3), "source": (l["data"] or {}).get("source", "conversation"),
+        "zh": (l["data"] or {}).get("zh"),
     } for l in ranked]
     return {
         "contact": {"id": ctx["contact"]["id"], "name": ctx["contact"]["title"]},

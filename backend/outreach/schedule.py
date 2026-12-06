@@ -138,7 +138,7 @@ async def _people(owner_id: str, contact_id: str) -> dict:
 def _slot(start: datetime, minutes: int, ctz: ZoneInfo, otz: ZoneInfo, lang: str) -> dict:
     s_c, s_o = start.astimezone(ctz), start.astimezone(otz)
     return {"start_utc": start.astimezone(timezone.utc).isoformat(), "minutes": minutes,
-            "contact_local": fmt(s_c, lang), "contact_local_en": fmt(s_c, "en"),
+            "contact_local": fmt(s_c, lang), "contact_local_en": fmt(s_c, "en"), "contact_local_zh": fmt(s_c, "zh"),
             "owner_local": fmt(s_o, "en"), "owner_local_zh": fmt(s_o, "zh")}
 
 
@@ -199,7 +199,7 @@ def slot_lines(slots: list[dict], lang_code: str) -> dict:
     return {
         "local": "\n".join(f"• {s['contact_local']}" for s in slots),
         "en": "\n".join(f"• {s['contact_local_en']} = {s['owner_local']} our time" for s in slots),
-        "zh": "\n".join(f"• {s['owner_local_zh']}（对方：{s['contact_local_en']}）" for s in slots),
+        "zh": "\n".join(f"• {s['owner_local_zh']}（对方：{s.get('contact_local_zh') or s['contact_local_en']}）" for s in slots),
     }
 
 
@@ -284,6 +284,7 @@ async def get_meeting(owner_id: str, meeting_id: str) -> Optional[dict]:
     m = dict(row)
     ctz, otz = ZoneInfo(m["contact_tz"]), ZoneInfo(m["owner_tz"])
     m["contact_local"] = fmt(m["start_utc"].astimezone(ctz), "en")
+    m["contact_local_zh"] = fmt(m["start_utc"].astimezone(ctz), "zh")
     m["owner_local"] = fmt(m["start_utc"].astimezone(otz), "en")
     m["owner_local_zh"] = fmt(m["start_utc"].astimezone(otz), "zh")
     return m

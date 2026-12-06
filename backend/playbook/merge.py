@@ -91,6 +91,8 @@ async def _judge(lesson: Lesson, candidates: list[dict]) -> tuple[Optional[dict]
 async def _save_lesson(owner_id: str, lesson: Lesson, scope: str, target: Optional[dict],
                        vec: list[float], interaction_id: str, source: str = "conversation") -> dict:
     data = {"why": lesson.why, "evidence": [{"interaction": interaction_id, "why": lesson.why, "effect": "taught"}]}
+    if lesson.zh.strip():
+        data["zh"] = lesson.zh.strip()
     if source == "practice":
         data["source"] = "practice"
     node = await store.create_node(

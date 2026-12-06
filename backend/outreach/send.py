@@ -26,6 +26,7 @@ logger = logging.getLogger("bridge.outreach")
 
 RESEND_URL = "https://api.resend.com/emails"
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PLACEHOLDER = re.compile(r"\[confirm[^\]]*\]", re.I)  # left for the owner to fill in (follow-up drafts)
 MSG_COLS = ("id, contact_id, direction, status, kind, language, subject, body, subject_en, body_en, subject_zh, "
             "body_zh, to_email, real_to_email, from_email, provider_id, in_reply_to, classification, lesson_ids, "
             "error, created_at, sent_at")
@@ -139,6 +140,9 @@ async def send(owner_id: str, message_id: str, transport: Transport = resend_tra
         raise LookupError("Message not found")
     if m["status"] not in ("draft", "failed"):
         raise SendRefused("This message was already sent")
+    left = PLACEHOLDER.findall(f"{m['subject']}\n{m['body']}")
+    if left:  # e.g. "[confirm PSE status]" in a follow-up: the owner must fill it in first
+        raise SendRefused(f"Fill in the {len(left)} placeholder{'s' if len(left) > 1 else ''} first: {', '.join(left[:3])}")
     real_to = (m["real_to_email"] or "").strip()
     if not EMAIL.match(real_to):
         raise SendRefused("This contact has no email address. Add one before sending.")
@@ -149,10 +153,14 @@ async def send(owner_id: str, message_id: str, transport: Transport = resend_tra
     limit = settings.outreach_daily_limit
     if await sent_last_24h(owner_id) >= limit:
         raise SendRefused(f"Daily limit reached ({limit} emails in 24 hours). Try again tomorrow.")
-    dry = settings.outreach_dry_run and transport is resend_transport
+    import guard
+    demo = guard.is_guest(owner_id)  # demo accounts: always test mode + dry run, nothing leaves
+    dry = demo or (settings.outreach_dry_run and transport is resend_transport)
     if dry:
         transport = dry_run_transport
-    if settings.outreach_test_mode:
+    if demo:
+        to, subject = "demo-inbox@example.com", f"[DEMO → {real_to}] {m['subject']}"
+    elif settings.outreach_test_mode:
         if not EMAIL.match(settings.outreach_test_to) and not dry:
             raise SendRefused("Test mode is on but OUTREACH_TEST_TO isn't set in backend/.env, so nothing can be sent.")
         to, subject = settings.outreach_test_to or "dry-run@nowhere.invalid", f"[TEST → {real_to}] {m['subject']}"
@@ -181,12 +189,19 @@ async def send(owner_id: str, message_id: str, transport: Transport = resend_tra
                                provider_id = $6, error = NULL WHERE owner_id = $1 AND id = $2""",
         owner_id, message_id, to, from_addr, token, provider_id)
     logger.info(f"sent {message_id} to {to} (real {real_to}, test mode {settings.outreach_test_mode}) id={provider_id}")
+    try:  # the lessons this email followed count as used
+        from playbook.usage import record_email
+        await record_email(owner_id, await get_message(owner_id, message_id))
+    except Exception:
+        logger.exception("recording lesson use failed")
     return {**(await get_message(owner_id, message_id)), "reply_to": payload.get("reply_to"),
             "test_mode": settings.outreach_test_mode, "dry_run": dry}
 
 
 async def status(owner_id: str) -> dict:
-    return {"test_mode": settings.outreach_test_mode, "dry_run": settings.outreach_dry_run,
+    import guard
+    demo = guard.is_guest(owner_id)  # demo accounts: always test mode + dry run
+    return {"demo": demo, "test_mode": settings.outreach_test_mode or demo, "dry_run": settings.outreach_dry_run or demo,
             "test_inbox_set": bool(EMAIL.match(settings.outreach_test_to)),
             "replies_set": bool(settings.resend_inbound_domain), "sent_last_24h": await sent_last_24h(owner_id),
             "daily_limit": settings.outreach_daily_limit}

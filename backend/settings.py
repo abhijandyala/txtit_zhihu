@@ -123,6 +123,19 @@ class Settings:
         except ValueError:
             return 10
 
+    # Demo safety (Phase 5): estimated OpenAI spend per day for all Try demo visitors together, and whether the
+    # shared test demo account may be signed into (set ALLOW_SHARED_DEMO=false on the public server).
+    @property
+    def demo_daily_usd(self) -> float:
+        try:
+            return max(0.0, float(_get("DEMO_DAILY_USD", "20")))
+        except ValueError:
+            return 20.0
+
+    @property
+    def allow_shared_demo(self) -> bool:
+        return _get("ALLOW_SHARED_DEMO", "true").lower() != "false"
+
     def require(self, *names: str) -> None:
         missing = [n for n in names if not _get(n)]
         if missing:

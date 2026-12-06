@@ -13,7 +13,10 @@ bridge.side_closed() when they hang up. The bridge:
     truncated to what was actually heard, so the model knows where it was cut off
   - runs tool calls (calls.brain.run_tool) and continues the conversation with their results
   - keeps a transcript of both sides with times (seconds from the start), streamed to on_event and saved
-  - enforces CALL_MAX_MINUTES (a wrap-up nudge 60 s before), and closes cleanly on hang-up, end_call or error
+  - ends the call itself: after each buyer turn a fast check asks whether they're wrapping up ("I have to go,
+    thanks, goodbye"); then the agent says goodbye (asked for one if its reply wasn't one) and the line closes
+    after it has played. The same goodbye runs 45 s before CALL_MAX_MINUTES and when a rehearsal hits its turn limit.
+  - closes cleanly on hang-up or error
 """
 import asyncio
 import base64
@@ -85,7 +88,9 @@ class CallBridge:
         self._speech_at: dict[str, float] = {}
         self._agent_started = 0.0
         self._translations: set[asyncio.Task] = set()
-        self._closing = False
+        self._closing = None        # None | "pending" (the reply in progress may be the goodbye) | "goodbye_sent"
+        self._responding = False
+        self._goodbye_tries = 0
         self._ready = asyncio.Event()
 
     # ---------- helpers ----------
@@ -130,6 +135,50 @@ class CallBridge:
         if out.get("en"):
             line["en"], line["zh"] = out["en"], out.get("zh", "")
             await self._emit({"type": "translation", "seq": line["seq"], "en": line["en"], "zh": line["zh"]})
+
+    async def wrap_up(self, why: str) -> None:
+        """End the call politely: the agent says goodbye (once), then the line closes."""
+        if self._closing or self.done.is_set():
+            return
+        self.end_reason_hint = why
+        if self._responding:
+            self._closing = "pending"  # its reply to the buyer's goodbye is probably the goodbye; checked when done
+        else:
+            await self._ask_goodbye()
+
+    async def _ask_goodbye(self) -> None:
+        self._closing = "goodbye_sent"
+        await self._send({"type": "response.create", "response": {"tool_choice": "none", "instructions":
+            "Close the call now in one short turn, in the language you are speaking: repeat the agreed next step in one "
+            "sentence (if there is one), thank them, and say goodbye. Nothing else."}})
+
+    async def _check_ending(self, text: str) -> None:
+        """After a buyer turn: are they wrapping up? (fast yes/no; the call goes on if unsure)"""
+        if self._closing or self.done.is_set() or not text.strip():
+            return
+        recent = "\n".join(f"{'Agent' if l['who'] == 'agent' else 'Buyer'}: {l.get('en') or l['text']}" for l in self.transcript[-5:])
+        try:
+            import ai
+            ending = await ai.quick_yes_no(
+                "Is the BUYER ending this phone call in their last line: saying goodbye or farewell, saying they have to "
+                "go now, or asking to end the call? Requests, questions, thanks or agreeing a next step without a goodbye "
+                "are NOT an ending.",
+                recent)
+        except Exception:
+            return
+        if ending:
+            logger.info(f"call {self.call_id}: the buyer is wrapping up")
+            await self.wrap_up("goodbye")
+
+    async def _was_goodbye(self) -> bool:
+        last = next((l for l in reversed(self.transcript) if l["who"] == "agent"), None)
+        if not last:
+            return False
+        try:
+            import ai
+            return await ai.quick_yes_no("Does this line end the phone call with a goodbye or farewell?", last.get("en") or last["text"])
+        except Exception:
+            return True
 
     async def nudge(self, text: str) -> None:
         """A system note mid-call (e.g. "wrap up now")."""
@@ -211,9 +260,19 @@ class CallBridge:
 
     async def _tools(self, response: dict) -> None:
         if self._closing and response.get("status") in ("completed", "cancelled", "failed", "incomplete"):
+            if response.get("status") == "cancelled" and self._goodbye_tries < 3:
+                # they talked over it: keep listening, and check the agent's next reply for the goodbye
+                self._goodbye_tries += 1
+                self._closing = "pending"
+                return
+            if self._closing == "pending":
+                await asyncio.sleep(0.4)  # its transcript lands just after response.done
+                if not await self._was_goodbye():
+                    await self._ask_goodbye()
+                    return
             # this was the goodbye: let it finish playing, then hang up
             await asyncio.sleep(self._audio_left_s() + GOODBYE_GRACE_S)
-            self._finish("end_call")
+            self._finish(getattr(self, "end_reason_hint", "goodbye"))
             return
         calls = [o for o in response.get("output", []) if o.get("type") == "function_call"]
         if not calls:
@@ -234,7 +293,7 @@ class CallBridge:
             await self._send({"type": "conversation.item.create", "item": {
                 "type": "function_call_output", "call_id": c["call_id"], "output": json.dumps(result, ensure_ascii=False)}})
         if hang_up:
-            self._closing = True
+            self._closing = "goodbye_sent"
             await self._send({"type": "response.create", "response": {"tool_choice": "none"}})
         else:
             await self._send({"type": "response.create"})
@@ -245,6 +304,8 @@ class CallBridge:
             self._ready.set()
             if self.speak_first:
                 await self._say_opening()
+        elif kind == "response.created":
+            self._responding = True
         elif kind == "response.output_audio.delta":
             await self._audio_delta(ev)
         elif kind == "input_audio_buffer.speech_started":
@@ -255,7 +316,12 @@ class CallBridge:
                              interrupted=item in self._truncated, item_id=item)
         elif kind == "conversation.item.input_audio_transcription.completed":
             await self._line("them", ev.get("transcript", ""), self._speech_at.get(ev.get("item_id", ""), self.now()))
+            if self.speak_first:  # the agent's call: is the buyer wrapping up?
+                task = asyncio.create_task(self._check_ending(ev.get("transcript", "")))
+                self._translations.add(task)
+                task.add_done_callback(self._translations.discard)
         elif kind == "response.done":
+            self._responding = False
             r = ev.get("response", {})
             if r.get("status") == "failed":
                 logger.warning(f"response failed: {json.dumps(r.get('status_details'))[:300]}")
@@ -281,16 +347,14 @@ class CallBridge:
         self._finish("openai_closed")
 
     async def _clock(self) -> None:
-        warn = max(0.0, self.max_s - 60)
+        warn = max(0.0, self.max_s - 45)
         try:
             await asyncio.wait_for(self.done.wait(), timeout=warn)
             return
         except asyncio.TimeoutError:
             pass
-        if self.max_s > 90:
-            await self._send({"type": "conversation.item.create", "item": {
-                "type": "message", "role": "system", "content": [{"type": "input_text", "text":
-                    "One minute left on this call. Summarise the next step, thank them, say goodbye and call end_call."}]}})
+        if self.max_s > 60 and self.speak_first:
+            await self.wrap_up("time_limit")  # 45 s left: say goodbye
         try:
             await asyncio.wait_for(self.done.wait(), timeout=self.max_s - warn)
         except asyncio.TimeoutError:
@@ -314,7 +378,7 @@ class CallBridge:
             self.t0 = time.monotonic()
             await self._send({"type": "session.update", "session": self._session()})
             await self._emit({"type": "started", "language": self.plan["language"], "lesson_ids": self.plan.get("lesson_ids", []),
-                              "lessons": [{k: l.get(k) for k in ("id", "text", "type", "scope", "source", "strength")}
+                              "lessons": [{k: l.get(k) for k in ("id", "text", "type", "scope", "source", "strength", "zh")}
                                           for l in self.plan.get("lessons", [])],
                               "opening": self.opening or self.plan.get("opening")})
             tasks = [asyncio.create_task(self._reader()), asyncio.create_task(self._clock())]
@@ -352,6 +416,8 @@ class CallBridge:
             await self.side.hang_up()
         except Exception:
             pass
+        import guard  # live voice minutes count toward the demo's daily budget
+        await guard.note_spend(guard.REALTIME_USD_PER_MIN * result["duration_s"] / 60, self.owner_id)
         if self.call_id and self.speak_first:  # the agent's call (not the AI buyer's session): summary + learning
             from calls.after import schedule_after_call
             schedule_after_call(self.owner_id, self.call_id)

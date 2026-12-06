@@ -44,7 +44,7 @@ async def main() -> None:
             OWNER)}
 
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test/api", timeout=60) as c:
-            assert (await c.post("/auth/demo")).status_code == 200
+            assert (await c.post("/auth/demo", params={"shared": 1})).status_code == 200
             print("personas:", (await c.get("/calls/personas")).json()["personas"])
             started = (await c.post("/calls/rehearse", json={"contact_id": contact})).json()
             print(f"rehearsal {started['id']} started")

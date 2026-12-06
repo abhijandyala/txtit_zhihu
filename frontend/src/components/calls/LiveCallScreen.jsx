@@ -5,25 +5,26 @@ import { Button } from "../ui/button";
 import { BrowserCall } from "../../lib/browserCall";
 import { api, errMsg } from "../../lib/api";
 import { clock, watchCall } from "../../lib/callFeed";
-import { CallSummary, LangTabs, LessonList, Transcript } from "./CallParts";
+import { CallSummary, LessonList, Transcript } from "./CallParts";
+import { useT } from "../../i18n";
 
 const MODES = {
-  browser: { icon: Headphones, label: "Practice call · you play the buyer", them: "You" },
-  phone: { icon: Phone, label: "Phone call", them: "Them" },
-  rehearsal: { icon: Bot, label: "Rehearsal · the AI buyer answers", them: "AI buyer" },
+  browser: { icon: Headphones, label: "calls.mode.browser", them: "calls.who.you" },
+  phone: { icon: Phone, label: "calls.mode.phone", them: "calls.who.them" },
+  rehearsal: { icon: Bot, label: "calls.mode.rehearsal", them: "calls.who.aiBuyer" },
 };
 
 // One screen for every kind of call: start it, watch it live (transcript with English / 中文, the lessons it uses),
 // mute or end it, then read what came out of it.
 export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnded }) {
   const M = MODES[mode];
+  const { t, language } = useT();
   const [callId, setCallId] = useState(null);
   const [phase, setPhase] = useState("starting"); // starting | ringing | live | processing | done
   const [lines, setLines] = useState([]);
   const [info, setInfo] = useState(null);
   const [tools, setTools] = useState([]);
   const [detail, setDetail] = useState(null);
-  const [lang, setLang] = useState("en");
   const [muted, setMuted] = useState(false);
   const [agentTalking, setAgentTalking] = useState(false);
   const [level, setLevel] = useState(0);
@@ -139,7 +140,7 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
         }
       } catch (e) {
         if (cancelled) return;
-        toast.error(e?.name === "NotAllowedError" ? "Allow the microphone to talk with the agent." : errMsg(e));
+        toast.error(e?.name === "NotAllowedError" ? t("calls.live.micDenied") : errMsg(e));
         browser.current?.cleanup("ended");
         onClose();
       }
@@ -186,11 +187,11 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
 
   const running = phase === "starting" || phase === "ringing" || phase === "live";
   const status = {
-    starting: mode === "rehearsal" ? "Starting the rehearsal…" : "Connecting…",
-    ringing: testMode ? "Ringing your phone (test mode)…" : "Ringing…",
-    live: "Live",
-    processing: "Call ended · summarising and learning…",
-    done: "Call ended",
+    starting: mode === "rehearsal" ? t("calls.live.startingRehearsal") : t("calls.live.connecting"),
+    ringing: testMode ? t("calls.live.ringingTest") : t("calls.live.ringing"),
+    live: t("calls.live.live"),
+    processing: t("calls.live.processing"),
+    done: t("calls.live.done"),
   }[phase];
   const lessons = info?.lessons || [];
   const shownLines = detail?.processed_at && detail.transcript?.length ? detail.transcript : lines;
@@ -201,17 +202,16 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
         <header className="flex items-start gap-3 border-b border-slate-200 px-5 py-4">
           <M.icon className="mt-1 h-5 w-5 text-teal-700" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">{M.label}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">{t(M.label)}</p>
             <h2 className="font-display text-lg font-semibold text-slate-900">{contact.title}</h2>
             <p className="text-sm text-slate-500" data-testid="call-status">
               {status}
               {startedAt && ` · ${clock(((phase === "live" ? now : detail?.ended_at ? Date.parse(detail.ended_at) : now) - startedAt) / 1000)}`}
-              {info?.language && ` · ${info.language}`}
+              {info?.language && ` · ${language(info.language)}`}
             </p>
           </div>
-          <LangTabs lang={lang} setLang={setLang} />
           {!running && (
-            <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-700">
+            <button onClick={onClose} aria-label={t("common.close")} className="text-slate-400 hover:text-slate-700">
               <X className="h-5 w-5" />
             </button>
           )}
@@ -221,22 +221,22 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
           <div className="flex items-center gap-4 border-b border-slate-100 bg-slate-50 px-5 py-2 text-xs text-slate-600">
             <span className="flex items-center gap-1.5">
               <span className={`h-2.5 w-2.5 rounded-full ${agentTalking ? "animate-pulse bg-teal-600" : "bg-slate-300"}`} />
-              Agent {agentTalking ? "talking" : "listening"}
+              {agentTalking ? t("calls.live.agentTalking") : t("calls.live.agentListening")}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-16 overflow-hidden rounded bg-slate-200">
                 <span className="block h-full bg-slate-700" style={{ width: `${Math.min(100, level * 600)}%` }} />
               </span>
-              You {muted ? "(muted)" : ""}
+              {muted ? t("calls.live.youMuted") : t("calls.live.you")}
             </span>
-            <span className="ml-auto text-slate-400">Answer in any language; talk over it any time.</span>
+            <span className="ml-auto text-slate-400">{t("calls.live.hint")}</span>
           </div>
         )}
 
         {lessons.length > 0 && (
           <div className="border-b border-slate-100 px-5 py-2" data-testid="lessons-in-use">
             <button onClick={() => setShowLessons(!showLessons)} className="flex w-full items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Lessons this call is using ({lessons.length}) {showLessons ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              {t("calls.live.lessonsUsing", { n: lessons.length })} {showLessons ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
             {showLessons && (
               <div className="mt-1 max-h-32 overflow-y-auto">
@@ -250,19 +250,23 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
           {running && lines.length === 0 && (
             <p className="flex items-center gap-2 text-sm text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin" />
-              {mode === "phone" ? "When you answer, the agent speaks first." : "The agent speaks first."}
+              {mode === "phone" ? t("calls.live.phoneFirst") : t("calls.live.agentFirst")}
             </p>
           )}
-          <Transcript lines={shownLines} lang={lang} themLabel={M.them} />
+          <Transcript lines={shownLines} themLabel={t(M.them)} applied={detail?.processed_at ? detail.applied_lessons : null} />
           {tools.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {tools.map((t, i) => {
+              {tools.map((tool, i) => {
                 let args = {};
                 try {
-                  args = JSON.parse(t.arguments || "{}");
+                  args = JSON.parse(tool.arguments || "{}");
                 } catch {}
                 const text =
-                  t.name === "note" ? `Noted: ${args.fact}` : t.name === "book_meeting" ? `Held a time: ${args.start} (pending your approval)` : "Checked times";
+                  tool.name === "note"
+                    ? t("calls.live.noted", { fact: args.fact })
+                    : tool.name === "book_meeting"
+                      ? t("calls.live.heldTime", { start: args.start })
+                      : t("calls.live.checkedTimes");
                 return (
                   <span key={i} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                     {text}
@@ -271,7 +275,7 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
               })}
             </div>
           )}
-          {detail && !running && <CallSummary call={detail} lang={lang} />}
+          {detail && !running && <CallSummary call={detail} />}
           <div ref={bottom} />
         </div>
 
@@ -280,16 +284,16 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
             <>
               {mode === "browser" && (
                 <Button variant="outline" size="sm" onClick={toggleMute} disabled={phase !== "live"} data-testid="call-mute">
-                  {muted ? <MicOff className="mr-1.5 h-4 w-4" /> : <Mic className="mr-1.5 h-4 w-4" />} {muted ? "Unmute" : "Mute"}
+                  {muted ? <MicOff className="mr-1.5 h-4 w-4" /> : <Mic className="mr-1.5 h-4 w-4" />} {muted ? t("calls.live.unmute") : t("calls.live.mute")}
                 </Button>
               )}
               <Button size="sm" className="ml-auto bg-red-600 text-white hover:bg-red-700" onClick={end} disabled={!callId} data-testid="call-end">
-                <PhoneOff className="mr-1.5 h-4 w-4" /> End call
+                <PhoneOff className="mr-1.5 h-4 w-4" /> {t("calls.live.end")}
               </Button>
             </>
           ) : (
             <Button size="sm" className="ml-auto" variant="outline" onClick={onClose} data-testid="call-close">
-              Close
+              {t("common.close")}
             </Button>
           )}
         </footer>

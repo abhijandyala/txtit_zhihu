@@ -1,6 +1,6 @@
 """The owner's own company: what they sell and who they want to reach. Discovery scores matches against it."""
 import re
-from typing import Optional
+from typing import Literal, Optional
 from zoneinfo import ZoneInfo, available_timezones
 
 from pydantic import BaseModel, Field, field_validator
@@ -25,6 +25,8 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS timezone    TEXT NOT NULL DEFAULT 
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS work_start  TEXT NOT NULL DEFAULT '09:00';
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS work_end    TEXT NOT NULL DEFAULT '21:00';
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS sender_name TEXT NOT NULL DEFAULT '';
+-- Phase 5: the app's language for this owner
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS ui_language TEXT NOT NULL DEFAULT 'en';
 """
 TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _ZONES = available_timezones()
@@ -57,6 +59,17 @@ class Profile(BaseModel):
     work_start: str = "09:00"  # export teams in China often take evening calls with Europe and the Americas
     work_end: str = "21:00"
     sender_name: str = Field("", max_length=120)
+    owner_email: str = Field("", max_length=254)  # where the daily briefing goes (outside test mode)
+    daily_briefing: bool = True
+    ui_language: Literal["en", "zh"] = "en"
+
+    @field_validator("owner_email")
+    @classmethod
+    def _email(cls, v):
+        v = (v or "").strip()
+        if v and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", v):
+            raise ValueError("That doesn't look like an email address")
+        return v
 
     @field_validator("timezone")
     @classmethod

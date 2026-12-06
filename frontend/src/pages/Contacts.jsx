@@ -1,35 +1,35 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Loader2, Mail, Phone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../components/ui/button";
 import BriefingModal from "../components/BriefingModal";
 import ContactPanel from "../components/outreach/ContactPanel";
 import { api, errMsg } from "../lib/api";
-
-const LABELS = {
-  interested: "Interested", wants_call: "Wants a call", proposes_time: "Proposed a time", question: "Asked a question",
-  not_now: "Not now", stop: "Said stop", out_of_office: "Out of office", other: "Replied",
-};
+import { useT } from "../i18n";
 
 // Where the conversation stands, in a few words.
 function OutreachLabel({ s }) {
+  const { t, country: countryName } = useT();
   if (!s) return null;
   let text = "";
-  if (s.meeting === "invited") text = "Call booked";
-  else if (s.meeting === "pending") text = "Call time agreed: send invite";
-  else if (s.last.direction === "in") text = LABELS[s.last.intent] || "Replied";
-  else if (s.last.status === "sent") text = "Emailed, waiting";
-  else if (s.drafts) text = "Draft ready";
+  if (s.meeting === "invited") text = t("contacts.status.booked");
+  else if (s.meeting === "pending") text = t("contacts.status.agreed");
+  else if (s.last.direction === "in") text = s.last.intent ? t(`contacts.intent.${s.last.intent}`) : t("contacts.status.replied");
+  else if (s.last.status === "sent") text = t("contacts.status.waiting");
+  else if (s.drafts) text = t("contacts.status.draft");
   return text ? <p className="text-xs text-teal-700">{text}</p> : null;
 }
 
 // Everyone in the playbook you could contact, with their company, country and how to reach them.
 export default function Contacts() {
+  const { t, country: countryName } = useT();
   const [graph, setGraph] = useState(null);
   const [briefFor, setBriefFor] = useState(null);
   const [open, setOpen] = useState(null); // contact id with the panel open
   const [summary, setSummary] = useState({ contacts: {} });
+  const [params, setParams] = useSearchParams();
+  const [startCall, setStartCall] = useState(null);
 
   const loadSummary = () =>
     api.get("/outreach/summary").then(({ data }) => setSummary(data)).catch(() => {});
@@ -60,6 +60,17 @@ export default function Contacts() {
       .sort((a, b) => (b.company?.data?.fit_score || 0) - (a.company?.data?.fit_score || 0));
   }, [graph]);
 
+  // ?open=<contact id> (from Today) opens that contact; &call=rehearsal|browser also starts a call
+  useEffect(() => {
+    const id = params.get("open");
+    if (!graph || !id) return;
+    if (rows.some((r) => r.c.id === id)) {
+      setOpen(id);
+      setStartCall(params.get("call"));
+    } else toast.error(t("contacts.notInPlaybook"));
+    setParams({}, { replace: true });
+  }, [graph]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!graph)
     return (
       <div className="flex h-screen items-center justify-center">
@@ -72,29 +83,29 @@ export default function Contacts() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="font-display text-3xl font-bold text-slate-900">
-            Contacts <span className="text-xl font-medium text-slate-400">联系人</span>
+            {t("contacts.title")}
           </h1>
-          <p className="mt-1 text-slate-600">People and companies in your playbook, best fit first.</p>
+          <p className="mt-1 text-slate-600">{t("contacts.subtitle")}</p>
         </div>
         <Link to="/discover" className="text-sm text-teal-700 hover:underline">
-          Find more in Discover →
+          {t("contacts.findMore")}
         </Link>
       </div>
 
       {rows.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          No contacts yet. Find companies in <Link to="/discover" className="text-teal-700 hover:underline">Discover</Link> and save them.
+          {t("contacts.emptyPre")} <Link to="/discover" className="text-teal-700 hover:underline">{t("contacts.emptyLink")}</Link> {t("contacts.emptyPost")}
         </div>
       ) : (
         <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <table className="w-full text-sm" data-testid="contacts-table">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Company</th>
-                <th className="px-4 py-3">Country</th>
-                <th className="px-4 py-3">Fit</th>
-                <th className="px-4 py-3">Reach them</th>
+                <th className="px-4 py-3">{t("contacts.col.contact")}</th>
+                <th className="px-4 py-3">{t("contacts.col.company")}</th>
+                <th className="px-4 py-3">{t("contacts.col.country")}</th>
+                <th className="px-4 py-3">{t("contacts.col.fit")}</th>
+                <th className="px-4 py-3">{t("contacts.col.reach")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -106,13 +117,13 @@ export default function Contacts() {
                   <tr key={c.id} data-testid="contact-row" className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(c.id)}>
                     <td className="px-4 py-3">
                       <p className="flex items-center gap-1.5 font-medium text-slate-900">
-                        {summary.contacts[c.id]?.needs_reply && <span className="h-2 w-2 rounded-full bg-teal-600" title="New reply" data-testid="reply-dot" />}
+                        {summary.contacts[c.id]?.needs_reply && <span className="h-2 w-2 rounded-full bg-teal-600" title={t("contacts.newReply")} data-testid="reply-dot" />}
                         {c.title}
                       </p>
                       <OutreachLabel s={summary.contacts[c.id]} />
                       <p className="text-xs text-slate-500">
                         {d.role || c.body || ""}
-                        {talked && <span className="ml-1 rounded bg-teal-50 px-1.5 text-teal-700">talked</span>}
+                        {talked && <span className="ml-1 rounded bg-teal-50 px-1.5 text-teal-700">{t("contacts.talked")}</span>}
                       </p>
                     </td>
                     <td className="px-4 py-3">
@@ -128,7 +139,7 @@ export default function Contacts() {
                         <span className="text-slate-400">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{country?.title || "—"}</td>
+                    <td className="px-4 py-3 text-slate-700">{countryName(country?.title) || "—"}</td>
                     <td className="px-4 py-3">{fit != null ? <span className="font-semibold text-teal-700">{fit}</span> : <span className="text-slate-400">—</span>}</td>
                     <td className="space-y-0.5 px-4 py-3 text-slate-700">
                       {d.email && (
@@ -153,7 +164,7 @@ export default function Contacts() {
                         }}
                         data-testid="contact-brief"
                       >
-                        <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Brief me
+                        <Sparkles className="mr-1.5 h-3.5 w-3.5" /> {t("contacts.briefMe")}
                       </Button>
                     </td>
                   </tr>
@@ -165,7 +176,15 @@ export default function Contacts() {
       )}
       <BriefingModal contactId={briefFor} onClose={() => setBriefFor(null)} />
       {open && rows.find((r) => r.c.id === open) && (
-        <ContactPanel row={rows.find((r) => r.c.id === open)} onClose={() => setOpen(null)} onChanged={loadSummary} />
+        <ContactPanel
+          row={rows.find((r) => r.c.id === open)}
+          startCall={startCall}
+          onClose={() => {
+            setOpen(null);
+            setStartCall(null);
+          }}
+          onChanged={loadSummary}
+        />
       )}
     </div>
   );

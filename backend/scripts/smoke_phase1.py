@@ -46,7 +46,7 @@ async def main() -> None:
     await close_db()
 
     async with httpx.AsyncClient(base_url=BASE, timeout=600) as c:
-        r = await c.post("/auth/demo")
+        r = await c.post("/auth/demo", params={"shared": 1})
         assert r.status_code == 200, r.text
         assert (await c.get("/playbook/graph")).json()["nodes"] == [], "demo playbook should start empty"
 

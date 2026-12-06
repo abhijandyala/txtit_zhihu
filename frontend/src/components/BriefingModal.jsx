@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { api, errMsg } from "../lib/api";
-import { KIND, SCOPE_LABEL } from "./playbook/theme";
+import { KIND } from "./playbook/theme";
+import { useT } from "../i18n";
 
 // The briefing for one saved contact: what the playbook already knows, closest first.
 export default function BriefingModal({ contactId, goal = "", onClose }) {
+  const { t, pick, country } = useT();
   const [state, setState] = useState({ loading: true });
 
   useEffect(() => {
@@ -27,9 +29,9 @@ export default function BriefingModal({ contactId, goal = "", onClose }) {
     <Dialog open={!!contactId} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl" data-testid="briefing-modal">
         <DialogHeader>
-          <DialogTitle>Brief me · 通话前简报</DialogTitle>
+          <DialogTitle>{t("contacts.briefing.title")}</DialogTitle>
           <DialogDescription>
-            {b ? [b.contact.name, b.company, b.country].filter(Boolean).join(" · ") : "What the playbook knows before you reach out."}
+            {b ? [b.contact.name, b.company, country(b.country)].filter(Boolean).join(" · ") : t("contacts.briefing.fallback")}
           </DialogDescription>
         </DialogHeader>
         {state.loading && <Loader2 className="mx-auto my-6 h-5 w-5 animate-spin text-slate-400" />}
@@ -43,15 +45,15 @@ export default function BriefingModal({ contactId, goal = "", onClose }) {
                 <div>
                   <p className="text-slate-800">{l.text}</p>
                   <p className="text-xs text-slate-500">
-                    {KIND[l.type].label} · {SCOPE_LABEL[l.scope]}
-                    {l.strength > 1 && ` · confirmed by ${l.strength} sources`}
-                    {l.source === "zhihu" && " · from Zhihu"}
+                    {pick(KIND[l.type].label, KIND[l.type].zh)} · {t(`contacts.scope.${l.scope}`)}
+                    {l.strength > 1 && t("contacts.briefing.confirmed", { n: l.strength })}
+                    {l.source === "zhihu" && t("contacts.briefing.fromZhihu")}
                   </p>
                 </div>
               </div>
             ))}
             <Link to="/playbook" className="inline-block text-sm text-teal-700 hover:underline">
-              See these lessons in the Playbook web →
+              {t("contacts.briefing.seeLessons")}
             </Link>
           </div>
         )}

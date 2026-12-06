@@ -62,7 +62,7 @@ async def main() -> None:
     await db().execute("DELETE FROM nodes WHERE owner_id = 'user_demo'")
 
     async with httpx.AsyncClient(base_url=BASE, timeout=300) as c:
-        assert (await c.post("/auth/demo")).status_code == 200
+        assert (await c.post("/auth/demo", params={"shared": 1})).status_code == 200
         st = (await c.get("/outreach/status")).json()
         assert st["test_mode"], "the smoke test only runs in test mode"
 

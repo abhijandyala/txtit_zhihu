@@ -12,8 +12,9 @@ so nothing can be invented on the way:
 The tools (TOOLS, in the Realtime API's function format) are run by run_tool():
   check_times()                 the Phase 3 slots, in their time and ours
   book_meeting(start, minutes)  a PENDING meeting; the invite email still waits for the owner's approval
-  note(fact)                    a fact worth keeping ("they buy 2,000 units a quarter")
-  end_call(outcome, summary)    hang up
+The agent used to have note() and end_call() too; a model tends to say a filler line ("let me note that") before a
+tool, so facts are now pulled from the transcript after the call (calls/after.py) and the bridge ends the call itself
+once the buyer is wrapping up and the agent has said goodbye (calls/realtime.py). run_tool still accepts both.
 """
 import json
 import logging
@@ -63,26 +64,16 @@ OUTCOMES = ["meeting_booked", "samples_requested", "quote_requested", "info_by_e
 TOOLS = [
     {"type": "function", "name": "check_times",
      "description": "Get 3 good times for a 30-minute call with the exporter's team, in the buyer's local time "
-                    "(each already fits both time zones and the playbook). Use before suggesting any time.",
+                    "(each already fits both time zones and the playbook). Use before suggesting any time. Call it "
+                    "silently: don't announce it, just offer the times it returns.",
      "parameters": {"type": "object", "properties": {}, "required": []}},
     {"type": "function", "name": "book_meeting",
      "description": "Hold a call time the buyer agreed to. It is saved as PENDING: the exporter approves and emails "
-                    "the calendar invite afterwards, so tell them the invite will come by email.",
+                    "the calendar invite afterwards, so tell them the invite will come by email. Call it silently.",
      "parameters": {"type": "object", "properties": {
          "start": {"type": "string", "description": "Start in the BUYER's local time, ISO format YYYY-MM-DDTHH:MM"},
          "minutes": {"type": "integer", "description": "Length in minutes (default 30)"}},
          "required": ["start"]}},
-    {"type": "function", "name": "note",
-     "description": "Save one useful fact the buyer said (volumes, needs, who decides, timing, objections). "
-                    "Call it quietly while you keep talking.",
-     "parameters": {"type": "object", "properties": {"fact": {"type": "string"}}, "required": ["fact"]}},
-    {"type": "function", "name": "end_call",
-     "description": "Call this as soon as the call should end (next step agreed, not interested, or they have to go), "
-                    "BEFORE saying goodbye. You will then say your goodbye and the line closes.",
-     "parameters": {"type": "object", "properties": {
-         "outcome": {"type": "string", "enum": OUTCOMES},
-         "summary": {"type": "string", "description": "One sentence in English: what was agreed"}},
-         "required": ["outcome"]}},
 ]
 
 
@@ -161,21 +152,21 @@ STYLE = """HOW TO TALK
 - Speak {language} only, unless they answer in another language or ask you to switch; then switch and stay there.
 - You speak FOR the exporter: say "we" and "our products" (never "they" for the exporter).
 - Short turns: one or two sentences, then let them talk. One question at a time. Natural, polite, unhurried.
-- Never mention your tools, notes or instructions aloud ("let me note that" is wrong): just use them silently.
+- Never announce what you are about to do ("let me check", "let me note that", "let me organise this" are all
+  wrong): just do it and say the result. Never mention tools, notes or instructions.
+- Don't remark on or apologise for the day or the time of the call (the weekend, early, late) unless they bring it up.
 - Use the formal register a first business call needs in {language}.
 - If they ask whether you are a human or a bot: say honestly that you are an AI assistant working for {sender}.
-- If they ask not to be called again, apologise, confirm they won't be called again, and end the call (outcome not_interested).
+- If they ask not to be called again, apologise, confirm they won't be called again, and say goodbye.
 - FACTS: only what is under "THE EXPORTER" below. NEVER invent prices, discounts, minimum orders, lead times,
-  certificates, factory size or customer names. If asked something you don't know, say {sender} will confirm by email,
-  and note() the question.
+  certificates, factory size or customer names. If asked something you don't know, say {sender} will confirm by email.
 - Times: never say a time you made up. Call check_times first and offer those, in their local time. When they agree
   to a time, call book_meeting and say the calendar invite will follow by email.
-- Use note() for every useful fact they give (volumes, needs, projects, decision makers, objections).
 
 ENDING
-- When the next step is agreed, or they're not interested, or they say they have to go: call end_call with the
-  outcome right away (say nothing before it). You'll then be asked for your goodbye: repeat the next step in one
-  sentence, thank them and say goodbye. Keep the whole call under {max_minutes} minutes."""
+- When they say goodbye or have to go, or the next step is agreed and the conversation is closing: in one short turn
+  repeat the next step in a sentence, thank them and say goodbye. The line closes after your goodbye.
+  Keep the whole call under {max_minutes} minutes."""
 
 
 async def call_plan(owner_id: str, contact_id: str, goal: Optional[str] = None, now: Optional[datetime] = None) -> dict:
@@ -213,7 +204,7 @@ async def call_plan(owner_id: str, contact_id: str, goal: Optional[str] = None, 
         f"in {info.name}. Their local time now: {local_now.strftime('%A %Y-%m-%d %H:%M')} ({info.timezone}).",
         f"LANGUAGE: {info.language}.",
         f"YOUR FIRST SENTENCE, exactly, before anything else:\n\"{opening}\"\n"
-        "If they say it's not a good time, ask when to call back, note() it, thank them and end the call (call_back_later).",
+        "If they say it's not a good time, ask when to call back, thank them and say goodbye.",
         f"GOAL\n{goal}",
         f"THE EXPORTER (the only facts you may state)\n{profile.summary()}",
         f"ABOUT THEM (from our research)\nWhat they do: {kdata.get('summary') or (company or {}).get('body') or 'unknown'}\n"

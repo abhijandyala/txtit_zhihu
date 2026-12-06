@@ -6,7 +6,7 @@ Two Realtime sessions, each a CallBridge:
 Their audio is piped into each other in real time (20 ms frames, silence in between), like a phone line,
 so each side's voice detection and interruptions behave as on a real call.
 
-The call ends when the agent calls end_call, after MAX_TURNS buyer turns (the agent is told to wrap up),
+The call ends when the buyer wraps up and the agent has said goodbye, after MAX_TURNS buyer turns (the agent says goodbye),
 or at the time limit. The agent's transcript is saved on the calls row; calls/after.py then adds English + Chinese for every line,
 Lessons learned from it are marked "from practice" (Interaction.source = "practice", Card 4.7).
 """
@@ -161,8 +161,7 @@ async def run_rehearsal(owner_id: str, contact_id: str, call_id: str, persona: O
             turns["them"] += 1
             if turns["them"] >= max_turns and not turns["nudged"]:
                 turns["nudged"] = True
-                await agent.nudge("This practice call has run its course. Summarise the next step, thank them, "
-                                  "and call end_call now.")
+                await agent.wrap_up("max_turns")  # the agent says goodbye, then the line closes
                 asyncio.get_running_loop().call_later(WRAP_UP_GRACE_S, agent.side_closed)
         if on_event:
             await on_event(e)

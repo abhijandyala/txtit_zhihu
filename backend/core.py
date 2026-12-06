@@ -70,6 +70,10 @@ async def init_db() -> None:
         from outreach.inbox import SCHEMA as INBOX_SCHEMA
         from outreach.schedule import SCHEMA as MEETINGS_SCHEMA
         from calls.schema import SCHEMA as CALLS_SCHEMA
+        from owner.today import SCHEMA as OWNER_SCHEMA
+        from owner.digest import SCHEMA as DIGEST_SCHEMA
+        from playbook.usage import SCHEMA as USAGE_SCHEMA
+        from guard import SCHEMA as GUARD_SCHEMA
         await conn.execute(ZHIHU_SCHEMA)
         await conn.execute(PROFILE_SCHEMA)
         await conn.execute(RESEARCH_SCHEMA)
@@ -78,6 +82,10 @@ async def init_db() -> None:
         await conn.execute(INBOX_SCHEMA)
         await conn.execute(MEETINGS_SCHEMA)
         await conn.execute(CALLS_SCHEMA)
+        await conn.execute(OWNER_SCHEMA)
+        await conn.execute(DIGEST_SCHEMA)
+        await conn.execute(USAGE_SCHEMA)
+        await conn.execute(GUARD_SCHEMA)
         await conn.execute("DELETE FROM sessions WHERE expires_at < now()")
     await mark_interrupted()
     logger.info("Database ready")
@@ -124,4 +132,6 @@ async def get_current_user(request: Request) -> dict:
     )
     if not row:
         raise HTTPException(status_code=401, detail="Please sign in")
+    from guard import current_owner
+    current_owner.set(row["user_id"])  # demo spend + limits follow this request's work, background tasks included
     return dict(row)

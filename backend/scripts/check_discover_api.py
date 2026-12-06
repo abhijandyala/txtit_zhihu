@@ -14,7 +14,7 @@ GOAL = sys.argv[2] if len(sys.argv) > 2 else "LED distributors in Spain for smal
 async def main() -> None:
     async with httpx.AsyncClient(base_url=BASE, timeout=60) as c:
         assert (await c.post("/discover", json={"goal": GOAL})).status_code == 401
-        await c.post("/auth/demo")
+        await c.post("/auth/demo", params={"shared": 1})
         assert (await c.post("/discover", json={"goal": "hi"})).status_code == 422
 
         r = await c.post("/discover", json={"goal": GOAL})

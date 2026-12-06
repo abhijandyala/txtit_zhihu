@@ -4,6 +4,7 @@
 // Barge-in is two-step: the moment your microphone gets loud while the agent is talking, playback stops here
 // (instant); the backend's voice detection then confirms it and cuts the agent's turn to what you heard.
 import { API, api } from "./api";
+import { translate } from "../i18n";
 
 const LOUD = 0.045; // microphone level (RMS, 0..1) that counts as you talking
 const LOUD_FRAMES = 3; // ... for 60 ms in a row
@@ -56,7 +57,7 @@ export class BrowserCall {
     this.ws.binaryType = "arraybuffer";
     this.ws.onopen = () => this.setState("live");
     this.ws.onclose = () => this.cleanup("ended");
-    this.ws.onerror = () => this.onEvent({ type: "error", message: "The call connection failed." });
+    this.ws.onerror = () => this.onEvent({ type: "error", message: translate(localStorage.getItem("bridge.lang") || "en", "calls.live.connFailed") });
     this.ws.onmessage = (e) => {
       if (e.data instanceof ArrayBuffer) {
         this.player.port.postMessage({ type: "audio", data: e.data }, [e.data]);

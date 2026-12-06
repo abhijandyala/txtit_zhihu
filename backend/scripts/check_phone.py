@@ -142,7 +142,7 @@ async def main() -> None:
     assert base.startswith("https://"), "start scripts/tunnel.sh first"
     await init_db()
     async with httpx.AsyncClient(base_url=LOCAL, timeout=60) as c:
-        assert (await c.post("/auth/demo")).status_code == 200
+        assert (await c.post("/auth/demo", params={"shared": 1})).status_code == 200
         people = await store.ensure_people("user_demo", country="Japan", company="Phonecheck Shoji", contact="Phonecheck team")
         contact = people["contact"]["id"]
         await store.update_node("user_demo", contact, data={"phone": "+81300000002", "is_team": True})

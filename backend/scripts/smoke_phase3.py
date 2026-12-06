@@ -38,7 +38,7 @@ async def main() -> None:
     await close_db()
 
     async with httpx.AsyncClient(base_url=BASE, timeout=300) as c:
-        assert (await c.post("/auth/demo")).status_code == 200
+        assert (await c.post("/auth/demo", params={"shared": 1})).status_code == 200
         st = (await c.get("/outreach/status")).json()
         print(f"mode: test_mode={st['test_mode']} dry_run={st['dry_run']} test_inbox_set={st['test_inbox_set']} "
               f"replies_set={st['replies_set']}")

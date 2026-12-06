@@ -8,6 +8,7 @@ import asyncio
 import os
 import sys
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -19,6 +20,7 @@ from playbook import store  # noqa: E402
 
 OWNER = "user_callrules"
 MINE = "+14155550123"  # a fake number; nothing is dialled here
+WORK = datetime(2026, 12, 8, 10, 0, tzinfo=timezone.utc)  # Tue 11:00 in Madrid: inside their hours
 
 
 async def person(name, phone, email):
@@ -80,13 +82,13 @@ async def main() -> None:
 
         print("\nlive mode (OUTREACH_TEST_MODE=false):")
         os.environ["OUTREACH_TEST_MODE"] = "false"
-        expect(await may_call(OWNER, booked), True, "+34911000001", "meeting")
-        expect(await may_call(OWNER, asked), True, "+34911000002", "asked for a call")
-        expect(await may_call(OWNER, cold), False, "", "haven't agreed")
-        expect(await may_call(OWNER, stop), False, "", "do-not-contact")
-        expect(await may_call(OWNER, nophone), False, "", "no usable phone")
+        expect(await may_call(OWNER, booked, now=WORK), True, "+34911000001", "meeting")
+        expect(await may_call(OWNER, asked, now=WORK), True, "+34911000002", "asked for a call")
+        expect(await may_call(OWNER, cold, now=WORK), False, "", "haven't agreed")
+        expect(await may_call(OWNER, stop, now=WORK), False, "", "do-not-contact")
+        expect(await may_call(OWNER, nophone, now=WORK), False, "", "no usable phone")
         await block(OWNER, phone_key("+34 911 000 001"), "owner blocked the number")
-        expect(await may_call(OWNER, booked), False, "", "do-not-contact")
+        expect(await may_call(OWNER, booked, now=WORK), False, "", "do-not-contact")
         await db().execute("DELETE FROM do_not_contact WHERE owner_id = $1 AND email LIKE 'tel:%'", OWNER)
 
         print("\ntest mode, CALL_TEST_TO set:")
