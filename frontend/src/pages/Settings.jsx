@@ -9,6 +9,7 @@ import { api, errMsg } from "../lib/api";
 import BriefingEmailCard from "../components/BriefingEmailCard";
 import DemoResetCard from "../components/DemoResetCard";
 import { useT } from "../i18n";
+import LoadError from "../components/LoadError";
 
 const ZONES = [
   "Asia/Shanghai", "Asia/Hong_Kong", "Asia/Singapore", "Asia/Tokyo", "Europe/Madrid", "Europe/London",
@@ -33,23 +34,27 @@ const Field = ({ id, label, hint, children }) => (
 );
 
 export default function Settings() {
-  const { t } = useT();
+  const { t, lang, zone } = useT();
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  useEffect(() => {
+  const [loadErr, setLoadErr] = useState(null);
+  const loadProfile = () => {
+    setLoadErr(null);
     api
       .get("/profile")
       .then(({ data }) => setForm(toForm(data)))
-      .catch((e) => toast.error(errMsg(e)));
-  }, []);
+      .catch((e) => setLoadErr(errMsg(e)));
+  };
+  useEffect(loadProfile, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const { data } = await api.put("/profile", form); // the server splits the lists
+      // the server splits the lists; the app language is whatever is chosen now (it may have changed since loading)
+      const { data } = await api.put("/profile", { ...form, ui_language: lang });
       setForm(toForm(data));
       toast.success(t("settings.saved"));
     } catch (err) {
@@ -59,6 +64,7 @@ export default function Settings() {
     }
   };
 
+  if (loadErr && !form) return <LoadError error={loadErr} onRetry={loadProfile} />;
   if (!form)
     return (
       <div className="flex h-screen items-center justify-center">
@@ -110,7 +116,7 @@ export default function Settings() {
           <Field id="p-sender" label={t("settings.signAs")} hint={t("settings.signAsHint")}>
             <Input id="p-sender" value={form.sender_name} onChange={set("sender_name")} placeholder="Li Wei, Shenzhen Brightway Lighting" />
           </Field>
-          <Field id="p-tz" label={t("settings.timezone")}>
+          <Field id="p-tz" label={t("settings.timezone")} hint={zone(form.timezone) !== form.timezone ? zone(form.timezone) : ""}>
             <Input id="p-tz" list="tz-list" required value={form.timezone} onChange={set("timezone")} placeholder="Asia/Shanghai" />
             <datalist id="tz-list">
               {ZONES.map((z) => (

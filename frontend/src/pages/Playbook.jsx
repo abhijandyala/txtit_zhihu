@@ -13,6 +13,7 @@ import BriefDialog from "../components/playbook/BriefDialog";
 import { KIND, MOOD_COLOR, MOOD_GROUP, visualKind } from "../components/playbook/theme";
 import { api, errMsg } from "../lib/api";
 import { useT } from "../i18n";
+import LoadError from "../components/LoadError";
 
 const ALL_KINDS = Object.keys(KIND);
 const STARTER_COUNTRIES = ["Japan", "Spain", "United Arab Emirates", "Brazil"];
@@ -79,19 +80,26 @@ export default function Playbook() {
   const [kinds, setKinds] = useState(new Set(ALL_KINDS));
   const [country, setCountry] = useState("");
   const [mood, setMood] = useState("");
-  const [dialog, setDialog] = useState(null);
+  const [dialog, setDialogState] = useState(null);
+  const opener = useRef(null); // the button that opened a dialog gets focus back when it closes
+  const setDialog = (d) => {
+    if (d) opener.current = document.activeElement;
+    else setTimeout(() => opener.current?.focus?.(), 0);
+    setDialogState(d);
+  };
   const timer = useRef(null);
   const [params, setParams] = useSearchParams();
 
+  const [loadErr, setLoadErr] = useState(null);
   const load = useCallback(async () => {
+    setLoadErr(null);
     try {
       const { data } = await api.get("/playbook/graph");
       setGraph(data);
       api.get("/playbook/moments", { params: { limit: 1 } }).then(({ data: m }) => setMoments(m.moments)).catch(() => {});
       setVersion((v) => v + 1);
     } catch (e) {
-      toast.error(errMsg(e));
-      setGraph({ nodes: [], links: [] });
+      setLoadErr(errMsg(e));
     }
   }, []);
 
@@ -163,12 +171,16 @@ export default function Playbook() {
       return next;
     });
 
+  if (loadErr && !graph) return <LoadError error={loadErr} onRetry={load} />;
   if (!graph)
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
       </div>
     );
+
+  // only "Your company" (always there once the profile exists): nothing learned yet, so show how to start
+  const empty = !graph.nodes.some((n) => n.kind !== "you");
 
   return (
     <div className="flex h-screen flex-col" data-testid="page-playbook">
@@ -180,14 +192,14 @@ export default function Playbook() {
           <span className="text-sm text-slate-500">
             {t("playbook.summary", { lessons: counts.rule + counts.win, conversations: counts.interaction, countries: counts.country })}
           </span>
-          <div className="ml-auto flex gap-2">
-            <Button variant="outline" onClick={exportVault} disabled={exporting || !graph.nodes.length} data-testid="export-obsidian">
+          <div className="ml-auto flex flex-wrap gap-2">
+            <Button variant="outline" onClick={exportVault} disabled={exporting || empty} data-testid="export-obsidian">
               {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />} {t("playbook.export")}
             </Button>
             <Button variant="outline" onClick={() => setDialog("seed")} data-testid="open-seed">
               <BookOpen className="mr-2 h-4 w-4" /> {t("playbook.zhihuNotes")}
             </Button>
-            <Button variant="outline" onClick={() => setDialog("brief")} data-testid="open-brief" disabled={!graph.nodes.length}>
+            <Button variant="outline" onClick={() => setDialog("brief")} data-testid="open-brief" disabled={empty}>
               <Sparkles className="mr-2 h-4 w-4" /> {t("playbook.briefMe")}
             </Button>
             <Button onClick={() => setDialog("add")} data-testid="open-add" className="bg-slate-900 text-white hover:bg-slate-800">
@@ -211,7 +223,7 @@ export default function Playbook() {
             </button>
           ))}
           <span className="mx-1 h-4 w-px bg-slate-200" />
-          <select value={country} onChange={(e) => setCountry(e.target.value)} data-testid="filter-country" className="rounded-md border border-slate-300 bg-white px-2 py-1">
+          <select value={country} onChange={(e) => setCountry(e.target.value)} data-testid="filter-by-country" className="rounded-md border border-slate-300 bg-white px-2 py-1">
             <option value="">{t("playbook.allCountries")}</option>
             {countries.map((c) => (
               <option key={c.id} value={c.id}>
@@ -239,17 +251,17 @@ export default function Playbook() {
 
       <div className="flex min-h-0 flex-1" data-testid="playbook-body">
         <div className="relative min-w-0 flex-1">
-          {graph.nodes.length === 0 ? (
+          {empty ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
               <h2 className="font-display text-xl font-semibold text-slate-900">{t("playbook.empty.title")}</h2>
               <p className="max-w-md text-sm text-slate-600">
                 {t("playbook.empty.body")}
               </p>
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setDialog("seed")}>
+                <Button variant="outline" onClick={() => setDialog("seed")} data-testid="empty-add-zhihu">
                   <BookOpen className="mr-2 h-4 w-4" /> {t("playbook.empty.addZhihu")}
                 </Button>
-                <Button onClick={() => setDialog("add")} className="bg-slate-900 text-white hover:bg-slate-800">
+                <Button onClick={() => setDialog("add")} className="bg-slate-900 text-white hover:bg-slate-800" data-testid="empty-add-conversation">
                   <MessageSquarePlus className="mr-2 h-4 w-4" /> {t("playbook.addConversation")}
                 </Button>
               </div>

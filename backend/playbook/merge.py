@@ -78,9 +78,17 @@ async def _candidates(owner_id: str, scope: str, target: Optional[dict], vec: li
     return [dict(r) for r in rows]
 
 
+def _same_words(a: str, b: str) -> bool:
+    norm = lambda t: " ".join("".join(ch for ch in t.lower() if ch.isalnum() or ch.isspace()).split())  # noqa: E731
+    return norm(a) == norm(b)
+
+
 async def _judge(lesson: Lesson, candidates: list[dict]) -> tuple[Optional[dict], str]:
     if not candidates:
         return None, "different"
+    exact = next((c for c in candidates if _same_words(c["title"], lesson.text)), None)
+    if exact:  # word-for-word the same lesson (e.g. a re-seed from the cache): never a duplicate, no AI needed
+        return exact, "same"
     listing = "\n".join(f"{i}. {c['title']}" for i, c in enumerate(candidates))
     v = await ai.ask_json(JUDGE, f"NEW: {lesson.text}\n\nEXISTING:\n{listing}", _Verdict, model=ai.FAST_MODEL)
     if v.relation == "different" or not 0 <= v.best_match < len(candidates):
@@ -156,4 +164,6 @@ async def merge_learned(owner_id: str, it: Interaction, learned: Learned) -> dic
 
 async def learn_from(owner_id: str, it: Interaction) -> dict:
     """Write lessons for a conversation (Card 1.3) and merge them in."""
-    return await merge_learned(owner_id, it, await write_lessons(it))
+    from company_profile import get_profile
+    profile = await get_profile(owner_id)
+    return await merge_learned(owner_id, it, await write_lessons(it, profile.summary() if profile else ""))

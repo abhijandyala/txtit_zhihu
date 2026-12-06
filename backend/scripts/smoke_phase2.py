@@ -43,7 +43,7 @@ async def main() -> None:
     await init_db()
     await db().execute("DELETE FROM nodes WHERE owner_id = 'user_demo'")
     await db().execute("DELETE FROM discoveries WHERE owner_id = 'user_demo'")
-    await db().execute("DELETE FROM research_cache")  # a truly fresh first search
+    await db().execute("DELETE FROM research_cache WHERE kind IN ('web_search', 'page', 'fit', 'contacts', 'search_plan', 'lens', 'product_zh')")  # fresh searches; other caches (the demo's warm-up) stay
     await close_db()
 
     async with httpx.AsyncClient(base_url=BASE, timeout=120) as c:

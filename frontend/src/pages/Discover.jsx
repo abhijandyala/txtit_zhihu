@@ -19,14 +19,14 @@ const EXAMPLES = [
 const POLL_MS = 2000;
 
 function Progress({ job }) {
-  const { t, country } = useT();
+  const { t, country, pick } = useT();
   const p = job.progress || {};
   const pct = Math.round(((p.step || 0) / (p.total || 6)) * 100);
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6" data-testid="discover-progress">
       <div className="flex items-center gap-3">
         <Loader2 className="h-5 w-5 animate-spin text-teal-700" />
-        <p className="font-medium text-slate-900">{p.text || t("discover.starting")}…</p>
+        <p className="font-medium text-slate-900">{pick(p.text, p.text_zh) || t("discover.starting")}…</p>
         <span className="ml-auto text-sm text-slate-400">
           {t("discover.stepOf", { step: p.step || 0, total: p.total || 6 })}
         </span>
@@ -56,9 +56,9 @@ function Lens({ lens }) {
             <p className="text-slate-800">• {pick(pt.text, pt.zh)}</p>
             <p className="ml-3 flex flex-wrap gap-x-3">
               {pt.links.map((l) => (
-                <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-xs text-blue-700 hover:underline">
-                  {l.source === "zhihu" ? t("discover.zhihu") : t("discover.web")}: {l.title.slice(0, 28)}
-                  <ExternalLink className="h-3 w-3" />
+                <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-0.5 text-xs text-blue-700 hover:underline">
+                  <span className="truncate">{l.source === "zhihu" ? t("discover.zhihu") : t("discover.web")}: {l.title.slice(0, 28)}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
               ))}
             </p>
@@ -70,11 +70,12 @@ function Lens({ lens }) {
 }
 
 export default function Discover() {
-  const { t, lang, country } = useT();
+  const { t, lang, pick, country } = useT();
   const [params, setParams] = useSearchParams();
   const jobId = params.get("id");
   const [goal, setGoal] = useState("");
-  const [history, setHistory] = useState([]);
+  const [history, setHistory] = useState(null); // null while loading
+  const [historyErr, setHistoryErr] = useState(null);
   const [job, setJob] = useState(null);
   const [starting, setStarting] = useState(false);
   const [busy, setBusy] = useState({}); // candidate index -> "save" | "brief"
@@ -89,9 +90,10 @@ export default function Discover() {
     try {
       const { data } = await api.get("/discover");
       setHistory(data.discoveries);
+      setHistoryErr(null);
       return data.discoveries;
     } catch (e) {
-      toast.error(errMsg(e));
+      setHistoryErr(errMsg(e));
       return [];
     }
   }, []);
@@ -174,9 +176,15 @@ export default function Discover() {
     <div className="flex min-h-screen" data-testid="page-discover">
       <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white p-4 lg:block">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("discover.past")}</p>
-        {history.length === 0 && <p className="text-sm text-slate-400">{t("discover.none")}</p>}
+        {history === null && !historyErr && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
+        {historyErr && (
+          <p className="text-sm text-red-600" role="alert" data-testid="history-error">
+            {t("common.loadFailed")} <button onClick={loadHistory} className="underline">{t("common.retry")}</button>
+          </p>
+        )}
+        {history?.length === 0 && <p className="text-sm text-slate-400">{t("discover.none")}</p>}
         <ul className="space-y-1">
-          {history.map((h) => (
+          {(history || []).map((h) => (
             <li key={h.id}>
               <button
                 onClick={() => setParams({ id: h.id })}
@@ -192,7 +200,7 @@ export default function Discover() {
         </ul>
       </aside>
 
-      <div className="mx-auto w-full max-w-4xl space-y-6 px-8 py-8">
+      <div className="mx-auto w-full min-w-0 max-w-4xl space-y-6 px-4 py-8 sm:px-8">
         <header>
           <h1 className="font-display text-3xl font-bold text-slate-900">
             {t("discover.title")}
@@ -211,6 +219,7 @@ export default function Discover() {
         >
           <Input
             value={goal}
+            maxLength={300}
             onChange={(e) => setGoal(e.target.value)}
             placeholder={t("discover.placeholder")}
             className="h-11 text-base"
@@ -229,14 +238,14 @@ export default function Discover() {
               onClick={() => start(ex)}
               className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
-              {ex}
+              {t(key)}
             </button>
           ))}
         </div>
 
         {running && <Progress job={job} />}
         {job?.status === "failed" && (
-          <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{job.error || t("discover.searchFailed")} {t("discover.tryAgain")}</p>
+          <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{pick(job.error, job.progress?.error_zh) || t("discover.searchFailed")} {t("discover.tryAgain")}</p>
         )}
 
         {result && (
@@ -256,7 +265,7 @@ export default function Discover() {
           </>
         )}
 
-        {!job && history.length === 0 && (
+        {!job && history?.length === 0 && (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
             {t("discover.empty")}
           </div>

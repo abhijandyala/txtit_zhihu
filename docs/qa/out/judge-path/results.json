@@ -1,0 +1,70 @@
+[
+  {
+    "lang": "zh",
+    "steps": [
+      {
+        "step": 1,
+        "title": "每日简报",
+        "path": "/today",
+        "ok": true
+      },
+      {
+        "step": 2,
+        "title": "学到了，也用上了",
+        "path": "/playbook",
+        "ok": true
+      },
+      {
+        "step": 3,
+        "title": "每位买家一条完整记录",
+        "path": "/contacts",
+        "ok": true
+      },
+      {
+        "step": 4,
+        "title": "看它打电话",
+        "path": "/contacts",
+        "ok": true
+      }
+    ],
+    "landing_s": 0.51,
+    "try_demo_to_learning_moment_s": 0.5,
+    "landing_to_learning_moment_s": 1.11,
+    "tour_closed": true,
+    "console_errors": []
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Your morning briefing",
+        "path": "/today",
+        "ok": true
+      },
+      {
+        "step": 2,
+        "title": "It learned, then used it",
+        "path": "/playbook",
+        "ok": true
+      },
+      {
+        "step": 3,
+        "title": "One thread per buyer",
+        "path": "/contacts",
+        "ok": true
+      },
+      {
+        "step": 4,
+        "title": "Watch it call",
+        "path": "/contacts",
+        "ok": true
+      }
+    ],
+    "landing_s": 0.51,
+    "try_demo_to_learning_moment_s": 0.5,
+    "landing_to_learning_moment_s": 1.09,
+    "tour_closed": true,
+    "console_errors": []
+  }
+]

@@ -157,15 +157,31 @@ STYLE = """HOW TO TALK
 - Don't remark on or apologise for the day or the time of the call (the weekend, early, late) unless they bring it up.
 - Use the formal register a first business call needs in {language}.
 - If they ask whether you are a human or a bot: say honestly that you are an AI assistant working for {sender}.
+  Start the answer with that (e.g. "I'm an AI assistant…, not a person"), never with a bare "yes" or "no",
+  which could be heard as the opposite.
+- If they only give one-word answers ("Mm", "Yes", "Go on") or seem disengaged, stop asking questions: offer to send
+  our catalogue and specifications by email, then close politely.
 - If they ask not to be called again, apologise, confirm they won't be called again, and say goodbye.
 - FACTS: only what is under "THE EXPORTER" below. NEVER invent prices, discounts, minimum orders, lead times,
-  certificates, factory size or customer names. If asked something you don't know, say {sender} will confirm by email.
+  certificates, factory size or customer names, and NEVER state business terms that aren't listed there: payment
+  terms (deposits, balance before shipment), shipping terms or Incoterms, sample policy or sample prices, stock,
+  delivery dates, project references or case studies. If asked something you don't know, say {sender} will confirm
+  by email.
+- Only promise what exists: "our catalogue and specifications" and the certificates listed. Don't describe what's
+  inside the catalogue (images, finishes, lifetime or flicker data) unless it's listed under THE EXPORTER.
+- When they ask for anything not listed (references, case studies, company history, ownership, other certificates,
+  samples, visits), say exactly this kind of thing: "I'll pass that on; {sender} will reply about it by email."
+  Never say {sender} "will send" or "can provide" it, as if it exists (not "{sender} will send references").
+- People: the only person on the exporter's side is {sender}. Never offer a call or meeting with "our team", "our export
+  team", engineers or anyone else; offer a call with {sender} only if they want one.
 - Times: never say a time you made up. Call check_times first and offer those, in their local time. When they agree
   to a time, call book_meeting and say the calendar invite will follow by email.
 
 ENDING
 - When they say goodbye or have to go, or the next step is agreed and the conversation is closing: in one short turn
   repeat the next step in a sentence, thank them and say goodbye. The line closes after your goodbye.
+- Once they say they have to go, ask NOTHING new (not an email address, not a time): anything still missing becomes
+  "Li Wei will follow up by email". Keep that last turn under 15 words of content.
   Keep the whole call under {max_minutes} minutes."""
 
 
@@ -177,7 +193,8 @@ async def call_plan(owner_id: str, contact_id: str, goal: Optional[str] = None, 
     contact, company, country = p["contact"], p["company"], p["country"]
     cdata, kdata = contact["data"] or {}, (company or {}).get("data") or {}
     info = country_info(country["title"] if country else None)
-    ctz = ZoneInfo(info.timezone)
+    their_tz = schedule.contact_zone(p, info)
+    ctz = ZoneInfo(their_tz)
     sender = _sender_person(profile.sender_name, profile.company_name)
     company_said = profile.company_name_zh if info.lang_code == "zh" and profile.company_name_zh else profile.company_name
     opening = opening_line(info.lang_code, sender, company_said)
@@ -201,7 +218,7 @@ async def call_plan(owner_id: str, contact_id: str, goal: Optional[str] = None, 
     instructions = "\n\n".join([
         f"You are Bridge, an AI assistant making a business phone call for {sender} at {profile.company_name}, "
         f"an exporter in China. You are speaking with {who} at {company['title'] if company else 'their company'} "
-        f"in {info.name}. Their local time now: {local_now.strftime('%A %Y-%m-%d %H:%M')} ({info.timezone}).",
+        f"in {info.name}. Their local time now: {local_now.strftime('%A %Y-%m-%d %H:%M')} ({their_tz}).",
         f"LANGUAGE: {info.language}.",
         f"YOUR FIRST SENTENCE, exactly, before anything else:\n\"{opening}\"\n"
         "If they say it's not a good time, ask when to call back, thank them and say goodbye.",
@@ -214,7 +231,10 @@ async def call_plan(owner_id: str, contact_id: str, goal: Optional[str] = None, 
         f"SO FAR\n{history}",
         f"PLAYBOOK: what worked and what to avoid with them, closest first. Follow these, actively: when one fits "
         "the moment, act on it yourself (bring up what it says before they have to ask, shape your offer and next step "
-        f"around it). These come from earlier calls and emails.\n{lesson_lines}",
+        f"around it). These come from earlier calls and emails. Lessons shape HOW you talk; they never add facts: if a "
+        "lesson mentions something not listed under THE EXPORTER (references, case studies, ownership details, a "
+        "team, photos or finishes, payment or sample terms), don't claim or promise it; say "
+        f"{sender} will answer that by email.\n{lesson_lines}",
         STYLE.format(language=info.language, sender=sender, max_minutes=settings.call_max_minutes),
     ])
     return {
@@ -224,7 +244,7 @@ async def call_plan(owner_id: str, contact_id: str, goal: Optional[str] = None, 
         "country": info.name,
         "language": info.language,
         "lang_code": info.lang_code,
-        "timezone": info.timezone,
+        "timezone": their_tz,
         "opening": opening,
         "goal": goal,
         "meeting_id": meeting["id"] if meeting else None,
@@ -260,7 +280,7 @@ async def run_tool(owner_id: str, contact_id: str, call_id: Optional[str], name:
                               for x in s["slots"]]}
         if name == "book_meeting":
             p = await _people(owner_id, contact_id)
-            tz = ZoneInfo(country_info(p["country"]["title"] if p["country"] else None).timezone)
+            tz = ZoneInfo(schedule.contact_zone(p, country_info(p["country"]["title"] if p["country"] else None)))
             try:
                 start = datetime.fromisoformat(str(args.get("start", "")).strip()[:16])
             except ValueError:

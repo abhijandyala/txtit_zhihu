@@ -1,15 +1,18 @@
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, toast } from "sonner"
+import { useT } from "../../i18n"
 
 const Toaster = ({
   ...props
 }) => {
   const { theme = "system" } = useTheme()
+  const { t } = useT()
 
   return (
     <Sonner
       theme={theme}
       className="toaster group"
+      containerAriaLabel={t("common.notifications")}
       toastOptions={{
         classNames: {
           toast:

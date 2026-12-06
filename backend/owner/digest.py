@@ -98,13 +98,14 @@ def compose(t: dict, profile: Optional[Profile]) -> dict:
 
 async def last_sent(owner_id: str) -> Optional[dict]:
     r = await db().fetchrow("SELECT day, sent_at, to_email, how, dry_run FROM owner_digests WHERE owner_id = $1 "
-                            "ORDER BY day DESC LIMIT 1", owner_id)
+                            "AND how IN ('schedule', 'manual') ORDER BY day DESC LIMIT 1", owner_id)
     return dict(r) if r else None
 
 
 async def send_briefing(owner_id: str, how: str = "manual", transport: Optional[Transport] = None,
-                        skip_quiet: bool = False) -> dict:
-    """Sends today's briefing once. Manual sends always go (and count as today's); the schedule skips quiet days."""
+                        skip_quiet: bool = False, now: Optional[datetime] = None) -> dict:
+    """Sends today's briefing once. Manual sends always go (and count as today's); the schedule skips quiet days.
+    A scheduled send first claims the day in owner_digests, so two passes at the same moment send it once."""
     profile = await get_profile(owner_id)
     to, why = recipient(profile)
     import guard
@@ -114,24 +115,38 @@ async def send_briefing(owner_id: str, how: str = "manual", transport: Optional[
         raise SendRefused("No address to send the briefing to: " + (
             "set OUTREACH_TEST_TO in backend/.env (test mode)." if settings.outreach_test_mode
             else "add your email in Settings."))
-    t = await today(owner_id)
-    day = datetime.fromisoformat(t["date"]).date()
+    tz = ZoneInfo(profile.timezone if profile else "Asia/Shanghai")
+    day = (now or datetime.now(timezone.utc)).astimezone(tz).date()
+    claimed = False
     if how == "schedule":
-        if await db().fetchval("SELECT 1 FROM owner_digests WHERE owner_id = $1 AND day = $2", owner_id, day):
+        claimed = bool(await db().fetchval(
+            "INSERT INTO owner_digests (owner_id, day, to_email, how) VALUES ($1, $2, $3, 'sending') ON CONFLICT DO NOTHING RETURNING 1",
+            owner_id, day, to))
+        if not claimed:
             return {"sent": False, "reason": "already sent today"}
-        if skip_quiet and quiet(t):
-            await db().execute("INSERT INTO owner_digests (owner_id, day, to_email, how) VALUES ($1, $2, $3, 'quiet') "
-                               "ON CONFLICT DO NOTHING", owner_id, day, to)
+    try:
+        t = await today(owner_id, now=now)
+        if how == "schedule" and skip_quiet and quiet(t):
+            await db().execute("UPDATE owner_digests SET how = 'quiet' WHERE owner_id = $1 AND day = $2", owner_id, day)
             return {"sent": False, "reason": "quiet day: nothing to report"}
-    if not (t.get("briefing") or {}).get("zh"):
-        raise SendRefused("The briefing couldn't be written right now; try again in a minute.")
+        if not (t.get("briefing") or {}).get("zh"):
+            raise SendRefused("The briefing couldn't be written right now; try again in a minute.")
+    except BaseException:
+        if claimed:  # give the day back so the next pass can try again
+            await db().execute("DELETE FROM owner_digests WHERE owner_id = $1 AND day = $2 AND how = 'sending'", owner_id, day)
+        raise
     mail = compose(t, profile)
     import guard
     dry = settings.outreach_dry_run or guard.is_guest(owner_id)  # demo accounts never deliver
     transport = transport or (dry_run_transport if dry else resend_transport)
     payload = {"from": f"Bridge <{settings.email_from}>", "to": [to], "subject": mail["subject"],
                "text": mail["text"], "html": mail["html"]}
-    provider_id = await transport(payload)
+    try:
+        provider_id = await transport(payload)
+    except BaseException:
+        if claimed:
+            await db().execute("DELETE FROM owner_digests WHERE owner_id = $1 AND day = $2 AND how = 'sending'", owner_id, day)
+        raise
     await db().execute(
         """INSERT INTO owner_digests (owner_id, day, to_email, provider_id, how, dry_run) VALUES ($1, $2, $3, $4, $5, $6)
            ON CONFLICT (owner_id, day) DO UPDATE SET sent_at = now(), to_email = EXCLUDED.to_email,
@@ -170,19 +185,23 @@ async def status(owner_id: str) -> dict:
     to, why = recipient(profile)
     last = await last_sent(owner_id)
     today_local = datetime.now(ZoneInfo(profile.timezone if profile else "Asia/Shanghai")).date()
-    already = bool(last and last["day"] == today_local)
+    already = bool(await db().fetchval("SELECT 1 FROM owner_digests WHERE owner_id = $1 AND day = $2", owner_id, today_local))
+    quiet_today = bool(await db().fetchval("SELECT 1 FROM owner_digests WHERE owner_id = $1 AND day = $2 AND how = 'quiet'",
+                                           owner_id, today_local))
     return {"enabled": bool(profile and profile.daily_briefing), "to": to, "why": why, "test_mode": settings.outreach_test_mode,
             "dry_run": settings.outreach_dry_run, "work_start": profile.work_start if profile else "09:00",
             "timezone": profile.timezone if profile else "Asia/Shanghai",
             "last": {**last, "day": last["day"].isoformat(), "sent_at": last["sent_at"].isoformat()} if last else None,
-            "sent_today": already, "next": next_send(profile, already) if profile else None}
+            "sent_today": already and not quiet_today, "skipped_today_quiet": quiet_today,
+            "next": next_send(profile, already) if profile else None}
 
 
-async def run_due(now: Optional[datetime] = None, transport: Optional[Transport] = None) -> list[dict]:
-    """One pass of the schedule over every (non-demo) owner with the briefing on."""
+async def run_due(now: Optional[datetime] = None, transport: Optional[Transport] = None,
+                  only: Optional[list[str]] = None) -> list[dict]:
+    """One pass of the schedule over every (non-demo) owner with the briefing on (or just `only`, for tests)."""
     rows = await db().fetch(
         """SELECT p.owner_id FROM profiles p JOIN users u ON u.user_id = p.owner_id
-           WHERE p.daily_briefing AND NOT u.is_demo""")
+           WHERE p.daily_briefing AND NOT u.is_demo AND ($1::text[] IS NULL OR p.owner_id = ANY($1::text[]))""", only)
     done = []
     for r in rows:
         profile = await get_profile(r["owner_id"])
@@ -192,7 +211,7 @@ async def run_due(now: Optional[datetime] = None, transport: Optional[Transport]
         if not due(profile, already, now):
             continue
         try:
-            done.append({"owner_id": r["owner_id"], **await send_briefing(r["owner_id"], "schedule", transport, skip_quiet=True)})
+            done.append({"owner_id": r["owner_id"], **await send_briefing(r["owner_id"], "schedule", transport, skip_quiet=True, now=now)})
         except SendRefused as e:
             logger.info(f"daily briefing for {r['owner_id']} not sent: {e}")
         except Exception:

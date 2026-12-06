@@ -12,11 +12,15 @@ const host = (url) => {
 
 const scoreColor = (s) => (s >= 80 ? "#0F766E" : s >= 60 ? "#B45309" : "#94A3B8");
 
+// A space before the link lets it move to the next line instead of sticking out past the edge.
 const Source = ({ url }) => (
-  <a href={url} target="_blank" rel="noreferrer" className="ml-1 inline-flex items-center gap-0.5 text-xs text-blue-700 hover:underline">
-    {host(url)}
-    <ExternalLink className="h-3 w-3" />
+  <>
+  {" "}
+  <a href={url} target="_blank" rel="noreferrer" className="ml-1 inline-flex max-w-full items-center gap-0.5 align-bottom text-xs text-blue-700 hover:underline">
+    <span className="truncate">{host(url)}</span>
+    <ExternalLink className="h-3 w-3 shrink-0" />
   </a>
+  </>
 );
 
 // One ranked match: who they are, why they fit (with sources), how to reach them.
@@ -52,7 +56,7 @@ export default function MatchCard({ match, rank, busy, onSave, onBrief }) {
 
       {match.summary && <p className="mt-3 text-sm text-slate-700">{pick(match.summary, match.summary_zh)}</p>}
 
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="mt-3 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <section>
           <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("discover.whyFit")}</h4>
           <ul className="space-y-1.5 text-sm">
@@ -74,26 +78,26 @@ export default function MatchCard({ match, rank, busy, onSave, onBrief }) {
           {emails.slice(0, 3).map((e) => (
             <p key={e.value} className="flex flex-wrap items-center gap-1.5 text-slate-700">
               <Mail className="h-3.5 w-3.5 text-slate-400" /> {e.value}
-              {e.kind === "role" && <span className="rounded bg-slate-100 px-1.5 text-xs text-slate-500">{t("discover.teamInbox")}</span>}
+              {e.kind === "role" && <span className="rounded bg-slate-100 px-1.5 text-xs text-slate-600">{t("discover.teamInbox")}</span>}
               <Source url={e.source} />
             </p>
           ))}
           {(k.phones || []).slice(0, 2).map((p) => (
-            <p key={p.value} className="flex items-center gap-1.5 text-slate-700">
+            <p key={p.value} className="flex flex-wrap items-center gap-1.5 text-slate-700">
               <Phone className="h-3.5 w-3.5 text-slate-400" /> {p.value}
               <Source url={p.source} />
             </p>
           ))}
           {(k.people || []).map((p) => (
-            <p key={p.name} className="flex items-center gap-1.5 text-slate-700">
-              <UserRound className="h-3.5 w-3.5 text-slate-400" /> {p.name}, {p.role}
+            <p key={p.name} className="flex flex-wrap items-center gap-1.5 text-slate-700">
+              <UserRound className="h-3.5 w-3.5 text-slate-400" /> {p.name}{p.role && `, ${pick(p.role, p.role_zh)}`}
               <Source url={p.source} />
             </p>
           ))}
           {k.contact_page && (
-            <p className="flex items-center gap-1.5">
+            <p className="flex min-w-0 items-center gap-1.5">
               <Globe className="h-3.5 w-3.5 text-slate-400" />
-              <a href={k.contact_page} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">
+              <a href={k.contact_page} target="_blank" rel="noreferrer" className="min-w-0 break-all text-blue-700 hover:underline">
                 {t("discover.contactPage")}
               </a>
             </p>

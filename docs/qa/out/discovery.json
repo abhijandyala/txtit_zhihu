@@ -1,0 +1,1835 @@
+[
+ {
+  "country": "Spain",
+  "goal": "LED distributors in Spain for small hotels",
+  "status": "done",
+  "seconds": 30,
+  "matches": [
+   {
+    "name": "efectoLED (Prismica, S.L.)",
+    "country": "Spain",
+    "site": "https://www.efectoled.com/es/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+34960628102"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Grupo Electro Stocks (GES Lighting)",
+    "country": "Spain",
+    "site": "https://www.grupoelectrostocks.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "comercial@grupoelectrostocks.com",
+     "+34936036688"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Sonepar España",
+    "country": "Spain",
+    "site": "https://sonepar.es/es-es",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Il.lumina Cosmo, S.L.",
+    "country": "Spain",
+    "site": "https://www.il-lumina.com/en/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@il-lumina.com",
+     "+34965259105",
+     "+0034965259105"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Grupo Elektra",
+    "country": "Spain",
+    "site": "https://grupoelektra.es/en",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "contacto@elektra-sa.es",
+     "info@elektra-sa.es",
+     "lopd@holdelek.com",
+     "+34943445039"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Lamparas.es (Lámparas On Line, S. L.)",
+    "country": "Spain",
+    "site": "https://www.lamparas.es/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+34976587388"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Multiled Lighting Solutions",
+    "country": "Spain",
+    "site": "https://www.multiled.es/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 1,
+    "reason_pages": 1,
+    "verified_contacts": [
+     "admin@multiled.es",
+     "+34952000230"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Yupi Iluminación",
+    "country": "Spain",
+    "site": "https://yupi-iluminacion.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "ventas@yupi-iluminacion.com",
+     "+34965157607"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Ilumnia",
+    "country": "Spain",
+    "site": "https://www.ilumnia.es/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@ilumnia.es",
+     "+34872600010",
+     "+34692690124"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "DecoLED Valencia",
+    "country": "Spain",
+    "site": "https://decoledvalencia.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+34960013419"
+    ],
+    "unverified_contacts": [
+     "+34699650109"
+    ],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "ITEM Home",
+    "country": "Spain",
+    "site": "https://itemhome.es/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@itemhome.es",
+     "+34691874326"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Trelomé Iluminación",
+    "country": "Spain",
+    "site": "https://trelome.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 1,
+    "reason_pages": 1,
+    "verified_contacts": [
+     "info@trelome.com",
+     "lops@luzaldia.com"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   }
+  ],
+  "lens_points": [
+   {
+    "zh": "联系西班牙进口商前，先备好有效且可核验的CE文件，不要只口头承诺合规。",
+    "text": "Have current, verifiable CE documentation ready before approaching Spanish importers, rather than simply claiming that the panels are compliant.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2095829943041144167?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "灯饰出口做了20年,想跟外贸公司说几句实在话",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "报价时注明驱动品牌，并说明同时达到130 lm/W、Ra≥90和PF＞0.9对价格的影响。",
+    "text": "Name the driver brand in each quote and explain how asking for 130 lm/W, Ra ≥90 and PF >0.9 together affects price.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/1950955177101231203?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED 灯具知识--外贸业务员进阶版",
+      "votes": 1,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://www.zhihu.com/question/24289657/answer/2080950853301703269?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED面板灯和LED灯条中客户不得不问,但又极度难回答的问题?",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "用2026年西班牙照明进口商名录按申报HS编码、进口量和频次筛选，再确认对方是否采购商用面板灯。",
+    "text": "Use the 2026 Spanish lighting importer directory to shortlist buyers by declared HS code, shipment volume and import frequency, then confirm that they actually buy commercial panels.",
+    "links": [
+     {
+      "url": "https://lights.beiei.com/indoor-lighting/spain.html",
+      "title": "﻿﻿ 2025西班牙室内照明灯具进口商名录",
+      "votes": 0,
+      "source": "web"
+     },
+     {
+      "url": "https://lights.beiei.com/spain.html",
+      "title": "﻿﻿ 2026西班牙灯饰照明设备进口商名录",
+      "votes": 0,
+      "source": "web"
+     },
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2108605026637825413?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "一个外贸朋友跟进客户的开发信,外贸人学习",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "首封邮件从买家目录里的一款灯具切入，有类似出货案例就举例，并说明现在能提供什么。",
+    "text": "Make the first email about a fixture in the buyer’s catalog, using a comparable past shipment if you have one and stating what you can offer now.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2108605026637825413?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "一个外贸朋友跟进客户的开发信,外贸人学习",
+      "votes": 0,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2060748514444026563?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "外贸新人怎么通过oraagent开第一单",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "报价时别只报面板灯单价，也要说明如何保障交付和提供售后支持。",
+    "text": "Make delivery reliability and after-sales support part of the offer, not just the panel’s unit price.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2106346612180120705?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "怎么在跨境电商中提升灯具出口效率?",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "country": "Japan",
+  "goal": "LED lighting wholesalers in Japan that supply business hotels",
+  "status": "done",
+  "seconds": 115,
+  "matches": [
+   {
+    "name": "La Porta Co., Ltd. (ラ・ポルタ)",
+    "country": "Japan",
+    "site": "https://iimizu.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Kurita Denki (栗田電機)",
+    "country": "Japan",
+    "site": "https://www.kuritadenki.co.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "K PLANNING (株式会社K PLANNING)",
+    "country": "Japan",
+    "site": "https://www.kpla-grp.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Nihon Densetsu Shizai (日本電設資材)",
+    "country": "Japan",
+    "site": "https://n-ds.co.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Luminous Densosha (ルミナス電創社)",
+    "country": "Japan",
+    "site": "https://luminous-densosha.co.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+81764718379"
+    ],
+    "unverified_contacts": [
+     "contact@luminous-densosha.co.jp"
+    ],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Takeden Co., Ltd. (たけでん)",
+    "country": "Japan",
+    "site": "https://www.takeden.co.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Miyuki Co., ECO Junction division (御幸苑)",
+    "country": "Japan",
+    "site": "https://ecojunction.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+81368217755",
+     "+81368217758",
+     "+81792247107",
+     "+81792888114"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Hokkaido Sasaki Shokai Co., Ltd. (北海道佐々木商会)",
+    "country": "Japan",
+    "site": "https://www.hokkaido-sasaki.co.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+81118677770"
+    ],
+    "unverified_contacts": [
+     "info@hokkaido-sasaki.co.jp"
+    ],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "TOYO Facilities (TOYOファシリティーズ)",
+    "country": "Japan",
+    "site": "https://www.toyo-t.co.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 1,
+    "reason_pages": 1,
+    "verified_contacts": [
+     "+81665345887"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Densen Co., Ltd. (デンセン)",
+    "country": "Japan",
+    "site": "https://densen.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Shoji Denki Co., Ltd. (正二電気)",
+    "country": "Japan",
+    "site": "https://www.shojidenki.co.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Fukuoka Denzai Co., Ltd. (福岡電材)",
+    "country": "Japan",
+    "site": "https://www.fukuokadenzai.co.jp/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+81922811267"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   }
+  ],
+  "lens_points": [
+   {
+    "zh": "联系日本经销商前，逐款确认PSE类别（普通面板灯通常为圆形），蓝牙或Wi-Fi款另核实TELEC要求。",
+    "text": "Before contacting Japanese distributors, confirm the PSE classification for each model—ordinary LED panels typically use the circular mark—and check TELEC requirements for Bluetooth or Wi-Fi versions.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2065449670139290885?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "灯具产品出口,不同国家和认证怎么组合",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "报价前问清项目的非标尺寸、色温和安装方式，并确认工厂能否接单、开模费是否合理。",
+    "text": "Ask project buyers about nonstandard dimensions, color temperature and mounting method before quoting, and confirm whether your factory can handle the required batch size without disproportionate tooling costs.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2056051672565261706?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "做 LED 面板灯外贸 5 年,聊聊选代工厂最容易踩的几个坑",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "在规格书中说明SDCM≤3不等于零色差，并对同时要求130 lm/W、Ra≥90和PF＞0.9的方案单独核价。",
+    "text": "Use the spec sheet to explain that SDCM ≤3 means tight color consistency, not zero variation, and quote the cost trade-offs if buyers want 130 lm/W, Ra ≥90 and PF >0.9 together.",
+    "links": [
+     {
+      "url": "https://www.zhihu.com/question/24289657/answer/2080950853301703269?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED面板灯和LED灯条中客户不得不问,但又极度难回答的问题?",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "报价时注明LED驱动品牌，并确认灯具能否匹配买家指定的驱动。",
+    "text": "Name the LED driver brand in your quote and confirm whether the fixture can use the buyer’s preferred driver.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/1950955177101231203?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED 灯具知识--外贸业务员进阶版",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "country": "United Arab Emirates",
+  "goal": "Lighting importers in the UAE for hotel projects",
+  "status": "done",
+  "seconds": 371,
+  "matches": [
+   {
+    "name": "UB Emirates LLC",
+    "country": "United Arab Emirates",
+    "site": "https://www.ubemirates.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@ubemirates.com",
+     "rejindas@kedbrooke.com",
+     "robin@kedbrooke.com",
+     "+97125504949",
+     "+97142382249",
+     "+97167489394"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "MK Lighting Solutions",
+    "country": "United Arab Emirates",
+    "site": "https://mklighting.ae/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "info@mklighting.ae",
+     "+97125840581",
+     "+971564130640"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Venture Lite Electrical Trading LLC",
+    "country": "United Arab Emirates",
+    "site": "https://vle.ae/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "sales@vle.ae",
+     "+97142956979"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Energex International L.L.C.",
+    "country": "United Arab Emirates",
+    "site": "https://energex.ae/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 1,
+    "reason_pages": 1,
+    "verified_contacts": [
+     "info@energex.ae",
+     "+971521542334"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Alam Al Inara LLC (World of Lights)",
+    "country": "United Arab Emirates",
+    "site": "https://wol.ae/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@wol.ae",
+     "sales@wol.ae",
+     "+97142404701",
+     "+971527994181",
+     "+971527994212"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Bahri & Mazroei Trading Co. LLC (BMTC)",
+    "country": "United Arab Emirates",
+    "site": "https://www.bmtc.ae/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "info@bahrimazroei.ae",
+     "info@bmtc.ae",
+     "+97124485442",
+     "+97125506700",
+     "+97142239720",
+     "+97142665577"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Electrical Lighting Co. LLC (Elitco)",
+    "country": "United Arab Emirates",
+    "site": "https://elitco.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Green Earth Electrical Ware Trading",
+    "country": "United Arab Emirates",
+    "site": "https://greenearth-uae.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 1,
+    "reason_pages": 1,
+    "verified_contacts": [
+     "sales@greenearth-uae.com",
+     "+97165347391",
+     "+97165650322"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "DOMA Furniture Trading",
+    "country": "United Arab Emirates",
+    "site": "https://doma.ae/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+971504860619",
+     "+971585352102",
+     "+971585823044"
+    ],
+    "unverified_contacts": [
+     "mz@doma.ae.do"
+    ],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Abensal Lighting",
+    "country": "United Arab Emirates",
+    "site": "https://www.abensal.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+97143343931"
+    ],
+    "unverified_contacts": [
+     "info@abensal.com",
+     "reception@abensal.com",
+     "+97440164866",
+     "+966112078801"
+    ],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Gargash Lighting Systems L.L.C.",
+    "country": "United Arab Emirates",
+    "site": "https://glsuae.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "projects@glsuae.com",
+     "sales@glsuae.com",
+     "adam@awazigargash.com",
+     "alibasti@awazigargash.com",
+     "babarsaeed@awazigargash.com",
+     "+97142590600"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Tricircle General Trading LLC",
+    "country": "United Arab Emirates",
+    "site": "https://tricirclegroup.ae/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+97143328358",
+     "+971505781325"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   }
+  ],
+  "lens_points": [
+   {
+    "zh": "先用2025年11月版阿联酋照明进口商名录筛选买家，再查其室内灯具进口记录，判断询盘是否值得跟进。",
+    "text": "Use the November 2025 UAE lighting import directory to shortlist buyers, then check their shipment history for indoor fixtures before spending time on an inquiry.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/1992194865405126601?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "用了半年腾道海关数据,说说我的真实感受!",
+      "votes": 10,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://lights.beiei.com/unitedarabemirates.html",
+      "title": "﻿﻿ 2025阿拉伯联合酋长国灯饰照明设备进口商名录",
+      "votes": 0,
+      "source": "web"
+     }
+    ]
+   },
+   {
+    "zh": "利用通常在11月举办的迪拜Big 5 Global展会寻找工程和建筑照明买家，不要只靠普通贸易询盘。",
+    "text": "Use Dubai’s Big 5 Global, typically held in November, to find construction and architectural-lighting buyers rather than relying only on general trading leads.",
+    "links": [
+     {
+      "url": "https://www.zhihu.com/question/582999155/answer/2077712057638576626?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "眼镜外贸行业如何开发国外采购商国外市场?",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "先和买家确认阿联酋所需认证，发货前核验证书编号和有效期，不要只听工厂口头承诺。",
+    "text": "Confirm which UAE certificates the buyer needs and verify certificate numbers and expiry dates before shipping, rather than relying on a factory’s verbal assurance.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2095829943041144167?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "灯饰出口做了20年,想跟外贸公司说几句实在话",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "工程单报价前，先问清非标尺寸、色温和安装要求，再确认工厂能否做以及开模费用。",
+    "text": "Before quoting a project, ask about nonstandard dimensions, colour temperature and mounting, and confirm whether the factory can meet those specs and what tooling would cost.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2056051672565261706?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "做 LED 面板灯外贸 5 年,聊聊选代工厂最容易踩的几个坑",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "报价时注明LED驱动电源品牌，推荐替代方案前先问买家是否有指定品牌。",
+    "text": "Name the LED driver brand in the quote and ask whether the buyer has a preferred brand before proposing an alternative.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/1950955177101231203?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED 灯具知识--外贸业务员进阶版",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "country": "Brazil",
+  "goal": "Electrical wholesalers in Brazil that sell commercial LED panels",
+  "status": "done",
+  "seconds": 140,
+  "matches": [
+   {
+    "name": "JRC Distribuidora",
+    "country": "Brazil",
+    "site": "https://jrcdistribuidora.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 1,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Deletro Distribuidora",
+    "country": "Brazil",
+    "site": "https://deletrodistribuidora.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Electrasul Atacadista",
+    "country": "Brazil",
+    "site": "https://electrasul-atacadista.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "atendimento.electrasul@gmail.com"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Farol Distribuidora",
+    "country": "Brazil",
+    "site": "https://faroldistribuidora.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "contato@faroldistribuidora.com.br"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Distribuidora Sudestelux",
+    "country": "Brazil",
+    "site": "https://www.sudestelux.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "sudesteluxvendas@gmail.com",
+     "+5522992381125"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Santil Comercial Elétrica",
+    "country": "Brazil",
+    "site": "https://www.santil.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 1,
+    "reason_pages": 1,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Orca Distribuidora",
+    "country": "Brazil",
+    "site": "https://orcadistribuidora.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+556232690312"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Loja Elétrica",
+    "country": "Brazil",
+    "site": "https://www.lojaeletrica.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "LED & Companhia",
+    "country": "Brazil",
+    "site": "https://www.ledecompanhia.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+555135510163"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Martrone",
+    "country": "Brazil",
+    "site": "https://martrone.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 1,
+    "reason_pages": 1,
+    "verified_contacts": [
+     "contato@martrone.com.br"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Eletrosul Distribuidora",
+    "country": "Brazil",
+    "site": "https://www.eletrosul.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+5545999730222"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Tokled Materiais Elétricos",
+    "country": "Brazil",
+    "site": "https://www.tokled.com.br/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "compras@tokled.com.br",
+     "+554430460303"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   }
+  ],
+  "lens_points": [
+   {
+    "zh": "优先联系有中国采购经验的灯具经销商：一位巴西买家询购面板灯和灯管共1,000件、金额1万美元，愿用WhatsApp沟通并参加线上会议。",
+    "text": "Start with lighting distributors that already source from China: one Brazilian lead listed a 1,000-piece, US$10,000 inquiry covering LED panel lights and tubes and was open to WhatsApp and virtual meetings.",
+    "links": [
+     {
+      "url": "https://about.bossgoo.com/solution/meeting-id-24701.html",
+      "title": "LED灯-An******to-巴西 -全球贸易通",
+      "votes": 0,
+      "source": "web"
+     },
+     {
+      "url": "https://zhuanlan.zhihu.com/p/1992194865405126601?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "用了半年腾道海关数据,说说我的真实感受!",
+      "votes": 10,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "谈折扣前，先查巴西海关和提单记录，核实买家实际进口过什么、进口了多少。",
+    "text": "Before negotiating a discount, check Brazilian customs and bill-of-lading records to see what the buyer has actually imported and in what volumes.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/1992194865405126601?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "用了半年腾道海关数据,说说我的真实感受!",
+      "votes": 10,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://lights.beiei.com/brazil.html",
+      "title": "﻿﻿ 2025巴西灯饰照明设备进口商名录",
+      "votes": 0,
+      "source": "web"
+     }
+    ]
+   },
+   {
+    "zh": "承诺出货日期前，向工厂索取相关证书并核验编号和有效期，不要只听口头保证。",
+    "text": "Before promising a ship date, obtain the relevant certificates from your factory and verify their numbers and validity rather than relying on verbal assurances.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2095829943041144167?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "灯饰出口做了20年,想跟外贸公司说几句实在话",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "工程单报价前先确认非标尺寸、色温和安装方式，若买家要求不加价就同时达到130 lm/W、Ra≥90和PF>0.9，要说明成本取舍。",
+    "text": "For project quotes, ask about nonstandard dimensions, color temperature and mounting before pricing, and explain the cost trade-off if the buyer wants 130 lm/W, Ra ≥ 90 and PF > 0.9 at the same price.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2056051672565261706?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "做 LED 面板灯外贸 5 年,聊聊选代工厂最容易踩的几个坑",
+      "votes": 1,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://www.zhihu.com/question/24289657/answer/2080950853301703269?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED面板灯和LED灯条中客户不得不问,但又极度难回答的问题?",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "可在2028年圣保罗EXPOLUX照明展集中对接进口商、区域经销商和工程承包商。",
+    "text": "Use the 2028 EXPOLUX show in São Paulo to meet lighting importers, regional distributors and project contractors in one place.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2111494524203749764?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "光启南美,商聚圣保罗|2028年第20届巴西圣保罗国际照明展!",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "country": "Germany",
+  "goal": "Elektrogroßhändler in Deutschland für gewerbliche LED-Beleuchtung",
+  "status": "done",
+  "seconds": 120,
+  "matches": [
+   {
+    "name": "Adalbert Zajadacz GmbH & Co. KG",
+    "country": "Germany",
+    "site": "https://www.zajadacz.de/unternehmen/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@zajadacz.de",
+     "+4940700770",
+     "+49406370980"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "HageLux Licht- und Solargroßhandel GmbH",
+    "country": "Germany",
+    "site": "https://hagelux.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "info@hagelux.de",
+     "name@firma.de",
+     "+4951151526606"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "LICHTZENTRALE Lichtgroßhandel GmbH",
+    "country": "Germany",
+    "site": "https://www.lichtzentrale.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@lichtzentrale.de",
+     "+499818903333",
+     "+499818903334"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "KS Licht- und Elektrotechnik GmbH",
+    "country": "Germany",
+    "site": "https://www.ks-licht.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+4920189924",
+     "+49201899240"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "FEGA & Schmitt Elektrogroßhandel GmbH",
+    "country": "Germany",
+    "site": "https://www.fega-schmitt.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@fega-schmitt.de",
+     "+499818903",
+     "+4998189030"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "YESSS Elektrofachgroßhandlung GmbH",
+    "country": "Germany",
+    "site": "https://www.yessspro.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "UNI ELEKTRO Fachgroßhandel GmbH & Co. KG",
+    "country": "Germany",
+    "site": "https://www.unielektro.de/startseite",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@unielektro.de",
+     "support@unielektro.de",
+     "+000380294900"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "WWL World Wide Lighting GmbH (BeleuchtungDirekt)",
+    "country": "Germany",
+    "site": "https://www.beleuchtungdirekt.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "HARDY SCHMITZ GmbH",
+    "country": "Germany",
+    "site": "https://www.hardy-schmitz.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Licht Kraus GmbH",
+    "country": "Germany",
+    "site": "https://licht-kraus.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "info@licht-kraus.de",
+     "info@reniro.de",
+     "+49784127447"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Rexel Germany GmbH & Co. KG",
+    "country": "Germany",
+    "site": "https://www.rexel.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "bright concepts GmbH",
+    "country": "Germany",
+    "site": "https://www.brightconcepts.de/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "info@brightconcepts.de",
+     "buero@licht-hau.de",
+     "+492026287492690",
+     "+4926287255109",
+     "+4926287492690"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   }
+  ],
+  "lens_points": [
+   {
+    "zh": "联系德国买家时先提供CE文件和ErP能效资料，并在发出前核实文件是否有效。",
+    "text": "Lead with CE documentation and ErP energy-efficiency evidence, and verify that the paperwork is current before sending it to German buyers.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2095829943041144167?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "灯饰出口做了20年,想跟外贸公司说几句实在话",
+      "votes": 1,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://zhuanlan.zhihu.com/p/1989351638113219309?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "灯具出口欧盟必看!这些认证少一个都清不了关",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "在wlw.de搜索“LED lighting”，按批发商或零售商筛选，再分别准备开发话术。",
+    "text": "On wlw.de, search for “LED lighting” and filter for wholesalers or retailers so you can tailor your pitch to each channel.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/687124972?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "开发德国市场,销冠不会告诉你的宝藏网站",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "报价时注明LED驱动品牌，并说明面板灯能否适配买家指定的品牌。",
+    "text": "Name the LED driver brand in your quote and state whether the panel can use the buyer’s preferred brand.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/1950955177101231203?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED 灯具知识--外贸业务员进阶版",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "工程单报价前，先确认工厂能否满足非标尺寸、色温或安装方式要求，并核实开模费。",
+    "text": "Before quoting a project order, confirm that your factory can handle nonstandard dimensions, color temperatures, or mounting methods, and check any tooling charges.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2056051672565261706?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "做 LED 面板灯外贸 5 年,聊聊选代工厂最容易踩的几个坑",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "买家需要防水面板灯时，提供第三方防水测试报告和样品供验证。",
+    "text": "For buyers who need waterproof panels, provide a third-party waterproofing test report and offer a sample for evaluation.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2056051672565261706?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "做 LED 面板灯外贸 5 年,聊聊选代工厂最容易踩的几个坑",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "country": "United States",
+  "goal": "Commercial lighting distributors in the United States for hotel projects",
+  "status": "done",
+  "seconds": 266,
+  "matches": [
+   {
+    "name": "1000Bulbs.com",
+    "country": "United States",
+    "site": "https://www.1000bulbs.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+18006244488"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Facility Solutions Group (FSG)",
+    "country": "United States",
+    "site": "https://fsg.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "jason.zipprian@fsgi.com",
+     "jeremy.ripley@fsgi.com",
+     "ricky.tripodo@fsgi.com",
+     "+15128861258",
+     "+15126156615"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Brand Lighting",
+    "country": "United States",
+    "site": "https://www.brandlighting.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+19544561006"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Illuminage Group",
+    "country": "United States",
+    "site": "https://illuminagehawaii.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "contact@illuminagegroup.com"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Tarrant Lighting",
+    "country": "United States",
+    "site": "https://tarrantlighting.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "+16367360251",
+     "+16614272392",
+     "+18176260044"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Regency Supply",
+    "country": "United States",
+    "site": "https://www.regencysupply.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "hr@regancylighting.com",
+     "+18002842024",
+     "+16615686336",
+     "+18052458155",
+     "+18187150181"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "City Electric Supply",
+    "country": "United States",
+    "site": "https://www.cityelectricsupply.com/",
+    "http": 403,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [],
+    "unverified_contacts": [
+     "+18666349853"
+    ],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Stars and Stripes Lighting",
+    "country": "United States",
+    "site": "https://starsandstripeslighting.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "support@starsandstripeslighting.com",
+     "+18003576860"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Hahn Hospitality",
+    "country": "United States",
+    "site": "https://hahnhospitality.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 3,
+    "reason_pages": 3,
+    "verified_contacts": [
+     "sales@hahnhospitality.com"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "Weltmann Lighting, LLC",
+    "country": "United States",
+    "site": "https://weltmannlighting.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "info@weltmannlighting.com",
+     "+15165131030"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   },
+   {
+    "name": "LightStyle, Inc.",
+    "country": "United States",
+    "site": "https://www.lightstyleus.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 3,
+    "reason_pages_ok": 1,
+    "reason_pages": 1,
+    "verified_contacts": [],
+    "unverified_contacts": [
+     "info@lightstyleus.com",
+     "+18582688400"
+    ],
+    "personal_emails": [],
+    "has_contact": false
+   },
+   {
+    "name": "Standard Electric",
+    "country": "United States",
+    "site": "https://www.standardelectric.com/",
+    "http": 200,
+    "named": true,
+    "real": true,
+    "right_country": true,
+    "reasons": 2,
+    "reason_pages_ok": 2,
+    "reason_pages": 2,
+    "verified_contacts": [
+     "+19788833163",
+     "+9788833163",
+     "+17818861473",
+     "+19786585050"
+    ],
+    "unverified_contacts": [],
+    "personal_emails": [],
+    "has_contact": true
+   }
+  ],
+  "lens_points": [
+   {
+    "zh": "带电子驱动的面板灯先满足 FCC Part 15 要求，再取得 UL 或 ETL 等 NRTL 列名，以对接有列名要求的商用项目。",
+    "text": "Complete FCC Part 15 compliance for panels with electronic drivers, then obtain an NRTL listing such as UL or ETL before pitching commercial projects that require listed fixtures.",
+    "links": [
+     {
+      "url": "https://www.zhihu.com/question/632918050/answer/2112797719605659414?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "出口美国的LED灯具一定要过UL认证吗?",
+      "votes": 0,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2073435359279632552?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED商用灯具出口美国:2026年认证、关税与海运方案全攻略",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "面向看重电力公司补贴的买家，优先推荐列入 DLC 名录的型号，不要把 DLC 当作进口硬性要求。",
+    "text": "For buyers pursuing utility rebates, lead with DLC-listed panel models rather than treating DLC as an import requirement.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2073435359279632552?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED商用灯具出口美国:2026年认证、关税与海运方案全攻略",
+      "votes": 0,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://www.chineseinla.cn/tag/id_69448/%E7%85%A7%E6%98%8E.html",
+      "title": "照明 - 华人在美国",
+      "votes": 0,
+      "source": "web"
+     }
+    ]
+   },
+   {
+    "zh": "报价前核实海关归类，并在 FOB 或 DDP 条款中写清关税由谁承担、清关由谁负责。",
+    "text": "Verify the tariff classification before quoting and spell out who pays duties and handles customs clearance under FOB or DDP.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2073435359279632552?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "LED商用灯具出口美国:2026年认证、关税与海运方案全攻略",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "用美国海关数据优先筛选近期频繁从中国大批采购 LED 灯具的进口商，再按其采购周期联系。",
+    "text": "Use U.S. customs records to prioritize importers with recent, frequent, high-volume LED lighting purchases from China, then time outreach to their buying cycles.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2059999608475070773?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "开发北美市场,这7个获客渠道你一定不能错过",
+      "votes": 2,
+      "source": "zhihu"
+     },
+     {
+      "url": "https://www.zhihu.com/question/654277068/answer/2103909708637720742?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "资深的外贸高手是如何开发客户?",
+      "votes": 0,
+      "source": "zhihu"
+     }
+    ]
+   },
+   {
+    "zh": "商用项目报价时，先确认能提供哪些非标尺寸、色温和安装方式，并明确开模费用。",
+    "text": "When quoting commercial projects, confirm upfront which nonstandard sizes, color temperatures, and mounting options you can supply and what tooling will cost.",
+    "links": [
+     {
+      "url": "https://zhuanlan.zhihu.com/p/2056051672565261706?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "title": "做 LED 面板灯外贸 5 年,聊聊选代工厂最容易踩的几个坑",
+      "votes": 1,
+      "source": "zhihu"
+     }
+    ]
+   }
+  ]
+ }
+]

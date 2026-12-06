@@ -41,10 +41,20 @@ CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions(user_id);
 _pool: Optional[asyncpg.Pool] = None
 
 
+SLOW_QUERY_S = 0.2
+
+
+def _log_slow(record) -> None:
+    """Every query over 200 ms is logged (with its time), so a missing index shows up in the logs."""
+    if record.elapsed and record.elapsed > SLOW_QUERY_S:
+        logging.getLogger("bridge.db").warning(f"slow query {record.elapsed * 1000:.0f} ms: {' '.join(record.query.split())[:220]}")
+
+
 async def _setup_connection(conn: asyncpg.Connection) -> None:
     # Vectors (pgvector) and JSON columns come back as Python lists and dicts.
     await register_vector(conn)
     await conn.set_type_codec("jsonb", encoder=json.dumps, decoder=json.loads, schema="pg_catalog")
+    conn.add_query_logger(_log_slow)
 
 
 async def init_db() -> None:

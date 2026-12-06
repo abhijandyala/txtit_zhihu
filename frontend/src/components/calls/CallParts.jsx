@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarClock, FlaskConical, Mail, Sparkles } from "lucide-react";
+import { CalendarClock, FlaskConical, Mail, RotateCcw, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { api, errMsg } from "../../lib/api";
 import { clock } from "../../lib/callFeed";
 import { useT } from "../../i18n";
 
@@ -102,8 +105,22 @@ export function LessonList({ lessons, title, empty }) {
 }
 
 // What came out of a call: outcome, summary, next step, what to confirm, lessons learned, follow-up / meeting.
-export function CallSummary({ call }) {
-  const { t, pick, lang } = useT();
+export function CallSummary({ call: given }) {
+  const { t, pick, lang, language } = useT();
+  const [fresh, setFresh] = useState(null); // the call after "Try again", until the parent reloads it
+  const [retrying, setRetrying] = useState(false);
+  const call = fresh && fresh.id === given.id ? fresh : given;
+  const retry = async () => {
+    setRetrying(true);
+    try {
+      const { data } = await api.post(`/calls/${call.id}/retry-summary`);
+      setFresh(data);
+    } catch (e) {
+      toast.error(errMsg(e));
+    } finally {
+      setRetrying(false);
+    }
+  };
   const l = call.learned || {};
   const learned = [
     ...(l.created || []).map((n) => ({ ...n, tagKey: "calls.lessonTag.new" })),
@@ -121,7 +138,15 @@ export function CallSummary({ call }) {
         {call.duration_s != null && <span className="text-xs text-slate-500">{t("calls.summary.long", { time: clock(call.duration_s) })}</span>}
         {l.source === "practice" && <span className="text-xs text-violet-700">{t("calls.summary.practiceNote")}</span>}
       </div>
-      {call.after_error && <p className="text-sm text-red-600">{t("calls.summary.failed", { err: call.after_error })}</p>}
+      {call.after_error && (
+        <div className="flex flex-wrap items-center gap-2 text-sm text-red-600" data-testid="call-summary-failed">
+          <span>{t("calls.summary.failed", { err: call.after_error })}</span>
+          <button onClick={retry} disabled={retrying} data-testid="call-summary-retry"
+            className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2 py-0.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">
+            <RotateCcw className="h-3 w-3" /> {retrying ? t("calls.summary.retrying") : t("calls.summary.retry")}
+          </button>
+        </div>
+      )}
       {(call.summary || call.summary_zh) && <p className="text-sm text-slate-700">{pick(call.summary, call.summary_zh)}</p>}
       {call.next_step && call.next_step.toLowerCase() !== "none" && (
         <p className="text-sm">
@@ -132,7 +157,7 @@ export function CallSummary({ call }) {
       {call.to_confirm?.length > 0 && (
         <div className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
           <span className="font-medium">{t("calls.summary.toConfirm")}</span>
-          {call.to_confirm.join("; ")}
+          {(lang === "zh" && call.to_confirm_zh?.length ? call.to_confirm_zh : call.to_confirm).join(lang === "zh" ? "；" : "; ")}
         </div>
       )}
       {(call.applied_lessons || []).length > 0 && (
@@ -159,7 +184,7 @@ export function CallSummary({ call }) {
       )}
       {call.follow_up && (
         <p className="flex items-center gap-1.5 text-sm text-slate-700" data-testid="follow-up-note">
-          <Mail className="h-4 w-4 text-teal-700" /> {t("calls.summary.followUp", { lang: call.follow_up.language, subject: call.follow_up.subject })}
+          <Mail className="h-4 w-4 text-teal-700" /> {t("calls.summary.followUp", { lang: language(call.follow_up.language), subject: call.follow_up.subject })}
         </p>
       )}
       {!call.processed_at && (call.status === "completed" || call.status === "failed") && (

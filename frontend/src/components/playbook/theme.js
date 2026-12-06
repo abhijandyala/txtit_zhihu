@@ -31,3 +31,11 @@ export const radius = (n) => {
 };
 
 export const showsLabel = (n) => ["you", "country", "company", "contact"].includes(n.kind);
+
+// A node's title in the app language: conversations are named "Call / Email / Practice call with <who>" when saved.
+const CONV = { "Practice call": "practice", Call: "call", Email: "email" };
+export const nodeTitle = (n, t, pick, person = (x) => x) => {
+  const m = n?.kind === "interaction" && /^(Practice call|Call|Email) with (.+)$/.exec(n.title || "");
+  if (m) return t(`playbook.conv.${CONV[m[1]]}`, { who: person(m[2]) });
+  return n?.kind === "contact" ? person(n.title) : pick(n?.title, n?.data?.zh);
+};

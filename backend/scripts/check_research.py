@@ -28,7 +28,7 @@ async def main() -> None:
 
     await init_db()
     try:
-        await db().execute("DELETE FROM research_cache")  # first calls below are real
+        await db().execute("DELETE FROM research_cache WHERE kind IN ('web_search', 'page', 'fit', 'contacts', 'search_plan', 'lens', 'product_zh')")  # fresh searches; other caches (the demo's warm-up) stay
         question = "Name 3 lighting distributors based in Valencia, Spain, with their websites."
         (ws, t1), = [await timed(web_search(question))]
         print(f"\nweb_search: {t1:.1f}s, {len(ws['sources'])} sources")

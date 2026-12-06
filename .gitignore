@@ -99,3 +99,8 @@ credentials.json
 
 # demo video renders (Card 6.8): big, rebuilt by scripts/make_video.sh
 docs/video/out/
+
+# Phase 7 QA run logs (screenshots and samples in docs/qa/out/ are kept)
+docs/qa/out/*.log
+docs/qa/out/runs/
+docs/qa/out/prod/visitor.json

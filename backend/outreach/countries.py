@@ -39,6 +39,8 @@ COUNTRIES = [
     Country("Qatar", "Asia/Qatar", "English", "en", FRI_SAT),
     Country("Egypt", "Africa/Cairo", "Arabic", "ar", FRI_SAT),
     Country("India", "Asia/Kolkata", "English", "en", SAT_SUN),
+    # Nepal (UTC+5:45) works Sunday-Friday; Saturday is the weekly holiday.
+    Country("Nepal", "Asia/Kathmandu", "English", "en", (5,)),
     Country("South Korea", "Asia/Seoul", "Korean", "ko", SAT_SUN),
     Country("Vietnam", "Asia/Ho_Chi_Minh", "Vietnamese", "vi", SAT_SUN),
     Country("Thailand", "Asia/Bangkok", "Thai", "th", SAT_SUN),

@@ -67,7 +67,7 @@ class Profile(BaseModel):
     @classmethod
     def _email(cls, v):
         v = (v or "").strip()
-        if v and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", v):
+        if v and not re.match(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,24}$", v):  # plain addresses only
             raise ValueError("That doesn't look like an email address")
         return v
 

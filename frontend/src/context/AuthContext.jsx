@@ -6,12 +6,19 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   // undefined = still checking, null = signed out, object = signed in
   const [user, setUser] = useState(undefined);
+  const [serverDown, setServerDown] = useState(false); // no answer at all (not "signed out")
 
   const checkAuth = useCallback(async () => {
     try {
       const { data } = await api.get("/auth/me");
       setUser(data);
-    } catch {
+      setServerDown(false);
+    } catch (e) {
+      if (!e?.response) {
+        setServerDown(true); // keep the user as unknown: they are not signed out, the server is unreachable
+        return;
+      }
+      setServerDown(false);
       setUser(null);
     }
   }, []);
@@ -34,6 +41,9 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (email, password, name) => {
     const { data } = await api.post("/auth/register", { email, password, name });
+    // a language picked before signing up (on the landing page) becomes the account's, for every browser
+    const lang = localStorage.getItem("bridge.lang");
+    if (lang === "en" || lang === "zh") await api.put("/profile/language", { ui_language: lang }).catch(() => {});
     setUser(data);
     return data;
   };
@@ -47,7 +57,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, tryDemo, login, register, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, serverDown, checkAuth, tryDemo, login, register, logout }}>{children}</AuthContext.Provider>
   );
 };
 

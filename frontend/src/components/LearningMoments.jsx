@@ -49,9 +49,14 @@ export default function LearningMoments({ moments, compact = false }) {
                     {fromZhihu ? t("playbook.moments.fromZhihu") : t("playbook.moments.taught", { who: m.taught.company || m.taught.contact || "" })}
                     <span className="font-normal normal-case text-slate-400">· {fmt.dayTime(m.taught.at)}</span>
                   </p>
-                  <p className="text-sm text-slate-600">
-                    {fromZhihu ? (m.taught.links?.[0]?.title ? `“${m.taught.links[0].title}”` : m.taught.quote) : `“${m.taught.quote}”`}
+                  <p className="text-sm text-slate-600" data-testid="moment-taught-quote">
+                    {fromZhihu
+                      ? m.taught.links?.[0]?.title ? `“${m.taught.links[0].title}”` : m.taught.quote
+                      : `“${pick(m.taught.quote_en || m.taught.quote, m.taught.quote_zh) || m.taught.quote}”`}
                   </p>
+                  {!fromZhihu && m.taught.quote && m.taught.quote !== pick(m.taught.quote_en || m.taught.quote, m.taught.quote_zh) && (
+                    <p className="mt-1 text-xs text-slate-400">{m.taught.quote}</p>
+                  )}
                 </div>
                 <ArrowRight className="hidden h-5 w-5 self-center text-violet-400 md:block" />
                 <div className="rounded-lg border border-teal-200 bg-white p-3">
@@ -59,7 +64,7 @@ export default function LearningMoments({ moments, compact = false }) {
                     <CheckCircle2 className="h-3.5 w-3.5" /> {t("playbook.moments.applied", { who: m.applied.company || m.applied.contact || "" })}
                     <span className="font-normal normal-case text-slate-400">· {fmt.dayTime(m.applied.at)}</span>
                   </p>
-                  <p className="text-sm text-slate-800">“{pick(m.applied.quote_en, m.applied.quote_zh)}”</p>
+                  <p className="text-sm text-slate-800" data-testid="moment-applied-quote">“{pick(m.applied.quote_en, m.applied.quote_zh)}”</p>
                   {m.applied.quote && m.applied.quote !== m.applied.quote_en && (
                     <p className="mt-1 text-xs text-slate-400">{m.applied.quote}</p>
                   )}

@@ -120,7 +120,7 @@ def _with_code(raw: str, country: str) -> Optional[str]:
     """Digits with the country code in front, or None."""
     raw = raw.strip()
     digits = re.sub(r"\D", "", raw)
-    if raw.startswith("+"):
+    if re.match(r"^\D*\+", raw):  # "+34 …", "(+34) …"
         pass
     elif digits.startswith("00"):
         digits = digits[2:]
@@ -128,9 +128,14 @@ def _with_code(raw: str, country: str) -> Optional[str]:
         code = CALLING_CODES.get((country or "").strip().lower())
         if not code:
             return None
-        digits = code + digits.lstrip("0") if code != "34" else code + digits
+        if code == "1" and len(digits) == 11 and digits.startswith("1"):
+            pass  # "1-800-555-0100": the 1 is already the country code
+        elif code in ("34", "39"):
+            digits = code + digits  # Spain has no trunk 0; Italy keeps its 0 (+39 02 …)
+        else:
+            digits = code + digits.lstrip("0")
     code, national = _split_code(digits)
-    if code and national.startswith("0"):  # "+971 (0)55 ..." style trunk zero
+    if code and code != "39" and national.startswith("0"):  # "+971 (0)55 ..." style trunk zero (Italy keeps it)
         digits = code + national.lstrip("0")
     return digits
 
@@ -166,9 +171,58 @@ def normalize_phone(raw: str, country: str) -> Optional[str]:
     return None
 
 
+# common endings; a text-glued address ("info@x.aefastest", "info@x.comwrite") ends with one of these plus letters
+TLDS = ("com", "net", "org", "info", "biz", "es", "jp", "ae", "br", "de", "us", "uk", "co", "fr", "it", "pt", "nl", "mx",
+        "cn", "sa", "qa", "in", "kr", "vn", "th", "id", "my", "sg", "ph", "au", "za", "ng", "ru", "cl", "ar", "pl", "tr", "eg",
+        "ca", "be", "ch", "at", "se", "dk", "no", "fi", "ie", "gr", "cz", "hu", "ro", "il", "tw", "hk", "nz")
+
+
+def clean_emails(found: set[str], mailto: set[str], site: str) -> set[str]:
+    """Undo text gluing: page text can run straight into an address ('70077-0info@x.de', 'info@x.deanfahrt')."""
+    out = set()
+    for e in found:
+        local, _, host = e.partition("@")
+        local = re.sub(r"^[\d-]+(?=[a-z])", "", local)  # phone digits stuck in front
+        if site and host != site and host.startswith(site) and host[len(site):len(site) + 1].isalpha():
+            host = site  # the company's own domain with a word stuck after it
+        else:
+            labels = host.split(".")
+            last = labels[-1]
+            if last not in TLDS and len(last) > 3:
+                tld = next((t for t in sorted(TLDS, key=len, reverse=True) if last.startswith(t)), None)
+                if tld:
+                    labels[-1] = tld
+                    host = ".".join(labels)
+        e = f"{local}@{host}"
+        if EMAIL.fullmatch(e):
+            out.add(e)
+    # an address that only differs from a mailto: link by extra letters in front is glued text ("enquiryinfo@")
+    out = {e for e in out if e in mailto or not any(e != m and e.endswith(m) and e.split("@")[1] == m.split("@")[1] for m in mailto)}
+    return out
+
+
+def email_kind(e: str, site: str) -> str:
+    """role (sales@, info@…) / personal (a named person at the company's domain) / other-domain / privacy."""
+    local, _, host = e.partition("@")
+    if PRIVACY_LOCALS.match(local):
+        return "privacy"  # data-protection inboxes: never for sales outreach
+    if ROLE_LOCALS.match(local):
+        return "role"
+    return "personal" if host.endswith(site) else "other-domain"
+
+
+AT = re.compile(r"\s*[\[\(\{<]\s*(?:at|arroba|ät|chez)\s*[\]\)\}>]\s*", re.I)
+DOT = re.compile(r"\s*[\[\(\{<]\s*(?:dot|punto|punkt|point|ponto)\s*[\]\)\}>]\s*", re.I)
+
+
+def deobfuscate(text: str) -> str:
+    """Anti-spam spellings back to plain addresses: 'info [at] x [dot] de', 'info(at)x.de', 'info＠x.co.jp'."""
+    return DOT.sub(".", AT.sub("@", text.replace("＠", "@")))
+
+
 def _emails(page: dict) -> set[str]:
     found = {l["url"][7:].split("?")[0] for l in page.get("links", []) if l["url"].lower().startswith("mailto:")}
-    found |= set(EMAIL.findall(page.get("text", "")))
+    found |= set(EMAIL.findall(deobfuscate(page.get("text", ""))))
     return {e.strip(".").lower() for e in found if EMAIL.fullmatch(e.strip(".")) and not JUNK_EMAIL.search(e)}
 
 
@@ -195,22 +249,20 @@ async def find_contacts(c: dict) -> dict:
     site = c["domain"]
 
     emails, phones = {}, {}
+    mailto = {l["url"][7:].split("?")[0].strip(".").lower() for p in pages for l in p.get("links", [])
+              if l["url"].lower().startswith("mailto:")}
     for p in pages:
         src = p.get("final_url") or p["url"]
-        for e in sorted(_emails(p)):
+        for e in sorted(clean_emails(_emails(p), mailto, c["domain"])):
             emails.setdefault(e, src)
         for ph in sorted(_phones(p, c.get("country", ""))):
             phones.setdefault(ph, src)
 
     def kind(e: str) -> str:
-        local, _, host = e.partition("@")
-        if PRIVACY_LOCALS.match(local):
-            return "privacy"  # data-protection inboxes: never for sales outreach
-        if ROLE_LOCALS.match(local):
-            return "role"
-        return "personal" if host.endswith(site) else "other-domain"
+        return email_kind(e, site)
 
-    email_list = sorted(({"value": e, "kind": kind(e), "source": s} for e, s in emails.items()),
+    # personal addresses (a named employee's own inbox) are never kept: Bridge writes to business inboxes only
+    email_list = sorted(({"value": e, "kind": kind(e), "source": s} for e, s in emails.items() if kind(e) != "personal"),
                         key=lambda x: ({"role": 0, "personal": 1, "other-domain": 2, "privacy": 3}[x["kind"]], x["value"]))
     contact_page = next(((p.get("final_url") or p["url"]).split("#")[0] for p in extra
                          if re.search(CONTACT_WORDS[0][0], (p.get("final_url") or p["url"]).lower())), None)

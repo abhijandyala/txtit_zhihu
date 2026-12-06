@@ -91,6 +91,8 @@ export function LangProvider({ children }) {
       language: (name) => (name && DICT[lang][`language.${name}`]) || name || "",
       zone: (tz) => (tz && DICT[lang][`tz.${tz}`]) || (tz ? tz.split("/").pop().replace(/_/g, " ") : ""),
       mood: (m) => (m && DICT[lang][`playbook.mood.${m}`]) || m || "",
+      // a contact's name: "<company> team" (a team inbox Bridge named) reads "<company> 团队" in 中文
+      person: (name) => (lang === "zh" && name ? name.replace(/ team$/i, " 团队") : name || ""),
       fmt: makeFmt(lang),
     }),
     [lang, setLang],

@@ -65,6 +65,7 @@ class CallBridge:
                  opening: Optional[str] = None, speak_first: bool = True, transcribe: bool = True):
         self.owner_id, self.contact_id, self.side, self.call_id = owner_id, contact_id, side, call_id
         self.plan, self.on_event = plan, on_event
+        self.usage: dict[str, int] = {}  # summed token usage OpenAI reports (response.done), for the spend record
         self.model = model or settings.call_model
         self.voice = voice or settings.call_voice
         self.max_s = 60 * (max_minutes if max_minutes is not None else settings.call_max_minutes)
@@ -148,9 +149,16 @@ class CallBridge:
 
     async def _ask_goodbye(self) -> None:
         self._closing = "goodbye_sent"
+        # we are the ones ending (turn or time limit): leave them with a clear next step, not an open thread
+        ours = getattr(self, "end_reason_hint", "") in ("max_turns", "time_limit")
+        step = ("repeat the agreed next step in one sentence; if none was agreed yet, propose sending the catalogue and "
+                "specifications by email. Promise nothing else: for anything you couldn't answer say only that it will be "
+                "answered by email, never that references, samples, prices or a team will be sent or offered") if ours \
+            else "repeat the agreed next step in one sentence (if there is one)"
         await self._send({"type": "response.create", "response": {"tool_choice": "none", "instructions":
-            "Close the call now in one short turn, in the language you are speaking: repeat the agreed next step in one "
-            "sentence (if there is one), thank them, and say goodbye. Nothing else."}})
+            f"Close the call now in one short turn, in the language the BUYER is speaking (normally "
+            f"{(self.plan or {}).get('language') or 'the language of this call'}; never drift into English unless they "
+            f"speak English): {step}, thank them, and say goodbye. Nothing else."}})
 
     async def _check_ending(self, text: str) -> None:
         """After a buyer turn: are they wrapping up? (fast yes/no; the call goes on if unsure)"""
@@ -169,6 +177,27 @@ class CallBridge:
         if ending:
             logger.info(f"call {self.call_id}: the buyer is wrapping up")
             await self.wrap_up("goodbye")
+
+    async def _check_agent_goodbye(self) -> None:
+        """The agent closed the call itself (no goodbye from the buyer, no wrap-up): hang up after it finishes
+        speaking, instead of leaving the line open for another round."""
+        if self._closing or self.done.is_set():
+            return
+        last = next((l for l in reversed(self.transcript) if l["who"] == "agent"), None)
+        if not last:
+            return
+        try:
+            import ai
+            bye = await ai.quick_yes_no(
+                "Does this line END the phone call with a farewell (goodbye, adiós, 失礼いたします, tschüss…)? "
+                "Thanks, a recap or a next step WITHOUT a farewell is NOT an ending.", last.get("en") or last["text"])
+        except Exception:
+            return  # unsure: keep the line open (never hang up on a failed check)
+        if bye and not self._closing and not self.done.is_set():
+            self._closing = "goodbye_sent"
+            logger.info(f"call {self.call_id}: the agent said goodbye; closing the line")
+            await asyncio.sleep(self._audio_left_s() + GOODBYE_GRACE_S)
+            self._finish("goodbye")
 
     async def _was_goodbye(self) -> bool:
         last = next((l for l in reversed(self.transcript) if l["who"] == "agent"), None)
@@ -314,6 +343,10 @@ class CallBridge:
             item = ev.get("item_id")
             await self._line("agent", ev.get("transcript", ""), self._agent_started,
                              interrupted=item in self._truncated, item_id=item)
+            if self.speak_first and not self._closing and item not in self._truncated:
+                task = asyncio.create_task(self._check_agent_goodbye())  # the agent said goodbye on its own?
+                self._translations.add(task)
+                task.add_done_callback(self._translations.discard)
         elif kind == "conversation.item.input_audio_transcription.completed":
             await self._line("them", ev.get("transcript", ""), self._speech_at.get(ev.get("item_id", ""), self.now()))
             if self.speak_first:  # the agent's call: is the buyer wrapping up?
@@ -323,6 +356,7 @@ class CallBridge:
         elif kind == "response.done":
             self._responding = False
             r = ev.get("response", {})
+            self._add_usage(r.get("usage") or {})
             if r.get("status") == "failed":
                 logger.warning(f"response failed: {json.dumps(r.get('status_details'))[:300]}")
             await self._tools(r)
@@ -335,6 +369,15 @@ class CallBridge:
                 logger.warning(f"realtime error: {err}")
                 await self._emit({"type": "error", "message": err.get("message", "")})
 
+    def _add_usage(self, u: dict) -> None:
+        i, o = u.get("input_token_details") or {}, u.get("output_token_details") or {}
+        c = i.get("cached_tokens_details") or {}
+        cached_audio, cached_text = c.get("audio_tokens", 0) or 0, c.get("text_tokens", 0) or 0
+        for k, v in {"audio_in": (i.get("audio_tokens") or 0) - cached_audio, "audio_in_cached": cached_audio,
+                     "text_in": (i.get("text_tokens") or 0) - cached_text, "text_in_cached": cached_text,
+                     "audio_out": o.get("audio_tokens") or 0, "text_out": o.get("text_tokens") or 0}.items():
+            self.usage[k] = self.usage.get(k, 0) + max(0, v)
+
     async def _reader(self) -> None:
         try:
             async for raw in self.ws:
@@ -343,18 +386,26 @@ class CallBridge:
                     return
         except websockets.ConnectionClosed as e:
             if not self.done.is_set():
-                self.error = f"OpenAI closed the connection ({e.code})"
+                self.error = f"The AI voice connection dropped ({e.code})"
+                self.dropped = True
+        if not self.done.is_set():  # say why, so an early end can be told apart from a normal one
+            ws = self.ws
+            logger.warning(f"call {self.call_id}: OpenAI ended the session after {self.now():.0f}s "
+                           f"(code {getattr(ws, 'close_code', None)}, reason {getattr(ws, 'close_reason', None)!r}, "
+                           f"closing={self._closing!r}, speak_first={self.speak_first})")
         self._finish("openai_closed")
 
     async def _clock(self) -> None:
-        warn = max(0.0, self.max_s - 45)
+        # 45 s before the end say goodbye; a short call (e.g. a demo visitor's last minute of browser time) wraps up
+        # halfway instead, so it's never cut off mid-sentence
+        warn = self.max_s - 45 if self.max_s > 90 else self.max_s * 0.5
         try:
             await asyncio.wait_for(self.done.wait(), timeout=warn)
             return
         except asyncio.TimeoutError:
             pass
-        if self.max_s > 60 and self.speak_first:
-            await self.wrap_up("time_limit")  # 45 s left: say goodbye
+        if self.speak_first:
+            await self.wrap_up("time_limit")
         try:
             await asyncio.wait_for(self.done.wait(), timeout=self.max_s - warn)
         except asyncio.TimeoutError:
@@ -373,7 +424,8 @@ class CallBridge:
         tasks = []
         try:
             self.ws = await websockets.connect(
-                URL.format(model=self.model), ssl=SSL, open_timeout=20, max_size=None,
+                f"{settings.openai_realtime_url}?model={self.model}", ssl=SSL if settings.openai_realtime_url.startswith("wss") else None,
+                open_timeout=20, max_size=None,
                 additional_headers={"Authorization": f"Bearer {settings.openai_api_key}"})
             self.t0 = time.monotonic()
             await self._send({"type": "session.update", "session": self._session()})
@@ -407,7 +459,8 @@ class CallBridge:
             "interruptions": self.interruptions, "tool_calls": self.tool_calls,
             "language": self.plan["language"], "lesson_ids": self.plan.get("lesson_ids", []),
         }
-        status = "failed" if self.error and not any(l["who"] == "them" for l in self.transcript) else "completed"
+        # failed: nothing said, or the voice connection dropped mid-call (what was said is kept and still summarised)
+        status = "failed" if self.error and (getattr(self, "dropped", False) or not any(l["who"] == "them" for l in self.transcript)) else "completed"
         await self._db("""UPDATE calls SET status = $2, ended_at = $3, duration_s = $4, transcript = $5, error = $6,
                           outcome = COALESCE(NULLIF(outcome, ''), $7) WHERE id = $1""",
                        status, ended, result["duration_s"], self.transcript, self.error, self.outcome or "")
@@ -417,7 +470,11 @@ class CallBridge:
         except Exception:
             pass
         import guard  # live voice minutes count toward the demo's daily budget
-        await guard.note_spend(guard.REALTIME_USD_PER_MIN * result["duration_s"] / 60, self.owner_id)
+        by_minute = guard.REALTIME_USD_PER_MIN * result["duration_s"] / 60
+        by_tokens = guard.realtime_cost(self.usage)
+        logger.info(f"ai.realtime model={self.model} call={self.call_id} seconds={result['duration_s']} usage={json.dumps(self.usage)} "
+                    f"usd_tokens={by_tokens:.4f} usd_minutes={by_minute:.4f}")
+        await guard.note_spend(max(by_minute, by_tokens), self.owner_id)  # whichever is higher: the cap never under-counts
         if self.call_id and self.speak_first:  # the agent's call (not the AI buyer's session): summary + learning
             from calls.after import schedule_after_call
             schedule_after_call(self.owner_id, self.call_id)

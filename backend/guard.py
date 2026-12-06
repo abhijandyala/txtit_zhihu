@@ -27,6 +27,14 @@ PRICES = {"gpt-6.2-sol": (5.0, 20.0), "gpt-6-luna": (0.5, 2.0), "text-embedding-
 DEFAULT_PRICE = (5.0, 20.0)
 WEB_SEARCH_USD = 0.03          # per web search request
 REALTIME_USD_PER_MIN = 0.30    # per live voice session minute (a rehearsal runs two sessions)
+# Live voice, from the usage OpenAI reports at the end of each response (USD per 1M tokens). Conservative.
+REALTIME_PRICES = {"audio_in": 32.0, "audio_in_cached": 0.4, "audio_out": 64.0, "text_in": 4.0, "text_in_cached": 0.4,
+                   "text_out": 16.0}
+
+
+def realtime_cost(u: dict) -> float:
+    """USD for one voice session's summed usage {audio_in, audio_in_cached, audio_out, text_in, text_in_cached, text_out}."""
+    return sum(u.get(k, 0) * p for k, p in REALTIME_PRICES.items()) / 1_000_000
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS demo_usage (
@@ -58,7 +66,8 @@ MESSAGES = {
 
 class Limited(HTTPException):
     def __init__(self, kind: str):
-        super().__init__(status_code=429, detail=MESSAGES[kind])
+        # English text for API users; the page shows its own translated text for X-Limit-Kind (demo.limit.<kind>)
+        super().__init__(status_code=429, detail=MESSAGES[kind], headers={"X-Limit-Kind": kind})
         self.kind = kind
 
 
@@ -103,9 +112,32 @@ async def add(owner_id: str, kind: str, amount: float = 1) -> None:
 
 
 async def take(owner_id: str, kind: str, amount: float = 1) -> None:
-    """check() then add(): use one of today's allowance."""
-    await check(owner_id, kind, amount)
-    await add(owner_id, kind, amount)
+    """Use part of today's allowance, or raise Limited. Checking and counting happen in ONE statement, so requests
+    fired in parallel can't all pass the check before any of them is counted."""
+    if not is_guest(owner_id):
+        return
+    if await over_budget():
+        raise Limited("budget")
+    limit = LIMITS.get(kind)
+    if limit is None:
+        await add(owner_id, kind, amount)
+        return
+    took = await db().fetchval(
+        """INSERT INTO demo_usage (owner_id, day, kind, amount) SELECT $1, $2::date, $3, $4::float8 WHERE $4::float8 <= $5::float8
+           ON CONFLICT (owner_id, day, kind) DO UPDATE SET amount = demo_usage.amount + EXCLUDED.amount
+           WHERE demo_usage.amount + EXCLUDED.amount <= $5::float8
+           RETURNING amount""",
+        owner_id, _today(), kind, float(amount), float(limit))
+    if took is None:
+        raise Limited(kind)
+
+
+async def give_back(owner_id: str, kind: str, amount: float = 1) -> None:
+    """Undo a take() when the action couldn't start (so a failed attempt doesn't cost the visitor)."""
+    if not is_guest(owner_id):
+        return
+    await db().execute("UPDATE demo_usage SET amount = GREATEST(0, amount - $4::float8) WHERE owner_id = $1 AND day = $2 AND kind = $3",
+                       owner_id, _today(), kind, float(amount))
 
 
 async def remaining(owner_id: str) -> dict:

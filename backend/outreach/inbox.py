@@ -155,7 +155,7 @@ async def ingest(email: dict) -> Optional[dict]:
 async def _resend_get(path: str = "", params: Optional[dict] = None) -> dict:
     settings.require("RESEND_API_KEY")
     async with httpx.AsyncClient(timeout=30) as c:
-        r = await c.get(f"{RESEND_RECEIVING}{path}", params=params,
+        r = await c.get(f"{settings.resend_api_base}/emails/receiving{path}", params=params,
                         headers={"Authorization": f"Bearer {settings.resend_api_key}"})
     r.raise_for_status()
     return r.json()
@@ -184,18 +184,28 @@ async def check_inbox(list_fn=None, get_fn=None) -> list[dict]:
     return stored
 
 
+MAX_BACKOFF_S = 600
+
+
 async def poll_forever() -> None:
-    """Background loop: check every POLL_SECONDS while Resend is configured."""
+    """Background loop: check every POLL_SECONDS while Resend is configured. When Resend fails it waits longer each
+    time (30 s, 60 s, 2 min … up to 10 min) instead of hammering it, and says so once; it never stops."""
+    failures = 0
     while True:
-        await asyncio.sleep(POLL_SECONDS)
+        await asyncio.sleep(min(POLL_SECONDS * 2 ** failures, MAX_BACKOFF_S))
         if not (settings.resend_api_key and settings.resend_inbound_domain):
             continue
         try:
             new = await check_inbox()
+            if failures:
+                logger.info(f"inbox: Resend answering again after {failures} failed checks")
+            failures = 0
             if new:
                 logger.info(f"inbox: {len(new)} new repl{'y' if len(new) == 1 else 'ies'}")
         except Exception as e:
-            logger.warning(f"inbox check failed: {e}")
+            failures = min(failures + 1, 6)
+            logger.warning(f"inbox check failed ({failures} in a row; next try in "
+                           f"{min(POLL_SECONDS * 2 ** failures, MAX_BACKOFF_S)} s): {type(e).__name__}: {str(e)[:160]}")
 
 
 async def simulate_reply(owner_id: str, message_id: str, text: str, sender: Optional[str] = None) -> dict:

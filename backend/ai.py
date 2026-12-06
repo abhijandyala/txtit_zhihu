@@ -22,8 +22,8 @@ BRAIN_MODEL = "gpt-6.2-sol"
 FAST_MODEL = "gpt-6-luna"
 EMBED_MODEL = "text-embedding-3-small"
 EMBED_DIM = 1536
-TIMEOUT_S = 60
-MAX_RETRIES = 3
+TIMEOUT_S = 40   # per attempt; with the retries a dead or stuck service gives up in about 2 minutes, never hangs
+MAX_RETRIES = 2
 EMBED_BATCH = 100
 
 T = TypeVar("T", bound=BaseModel)
@@ -35,12 +35,31 @@ class AIError(RuntimeError):
     """The model could not give a usable answer (refusal, cut off, or unreadable)."""
 
 
+class AIUnavailable(AIError):
+    """OpenAI is down, too slow or rate-limiting us: the user sees a friendly message, nothing is left half done."""
+
+
+UNAVAILABLE = "The AI service is busy or unreachable right now. Please try again in a minute."
+_client_key: tuple = ()
+
+
 def client() -> AsyncOpenAI:
-    global _client
-    if _client is None:
+    global _client, _client_key
+    key = (settings.openai_api_key, settings.openai_base_url)
+    if _client is None or key != _client_key:
         settings.require("OPENAI_API_KEY")
-        _client = AsyncOpenAI(api_key=settings.openai_api_key, timeout=TIMEOUT_S, max_retries=MAX_RETRIES)
+        _client = AsyncOpenAI(api_key=settings.openai_api_key, base_url=settings.openai_base_url or None,
+                              timeout=TIMEOUT_S, max_retries=MAX_RETRIES)
+        _client_key = key
     return _client
+
+
+def _unavailable(e: Exception) -> AIUnavailable:
+    import openai
+    kind = ("rate limited" if isinstance(e, openai.RateLimitError) else "timed out" if isinstance(e, openai.APITimeoutError)
+            else "unreachable" if isinstance(e, openai.APIConnectionError) else f"error {getattr(e, 'status_code', '')}")
+    logger.warning(f"OpenAI {kind}: {type(e).__name__}: {str(e)[:160]}")
+    return AIUnavailable(UNAVAILABLE)
 
 
 def _log(kind: str, model: str, started: float, usage) -> None:
@@ -59,11 +78,15 @@ async def ask_json(system: str, user: str, schema: Type[T], *, model: str = BRAI
     import guard
     await guard.before_ai()
     started = time.monotonic()
-    resp = await client().chat.completions.parse(
-        model=model,
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        response_format=schema,
-    )
+    import openai
+    try:
+        resp = await client().chat.completions.parse(
+            model=model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            response_format=schema,
+        )
+    except (openai.APIConnectionError, openai.APITimeoutError, openai.RateLimitError, openai.InternalServerError) as e:
+        raise _unavailable(e) from e
     _log("ask_json", model, started, resp.usage)
     if resp.usage:
         await guard.note_spend(guard.token_cost(model, resp.usage.prompt_tokens or 0, resp.usage.completion_tokens or 0))
@@ -72,7 +95,24 @@ async def ask_json(system: str, user: str, schema: Type[T], *, model: str = BRAI
         raise AIError(f"The model refused: {msg.refusal}")
     if msg.parsed is None:
         raise AIError("The model's answer could not be read as the expected JSON")
-    return msg.parsed
+    return _clean(msg.parsed, schema)
+
+
+def _no_nul(v):
+    if isinstance(v, str):
+        return v.replace("\x00", "")
+    if isinstance(v, list):
+        return [_no_nul(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _no_nul(x) for k, x in v.items()}
+    return v
+
+
+def _clean(parsed: T, schema: Type[T]) -> T:
+    """Answers can echo odd characters from web pages or emails; NUL can't be stored in Postgres, so it goes."""
+    dumped = parsed.model_dump()
+    cleaned = _no_nul(dumped)
+    return parsed if cleaned == dumped else schema.model_validate(cleaned)
 
 
 async def embed(texts: Sequence[str]) -> list[list[float]]:
@@ -83,7 +123,11 @@ async def embed(texts: Sequence[str]) -> list[list[float]]:
     out: list[list[float]] = []
     for i in range(0, len(items), EMBED_BATCH):
         started = time.monotonic()
-        resp = await client().embeddings.create(model=EMBED_MODEL, input=items[i:i + EMBED_BATCH])
+        import openai
+        try:
+            resp = await client().embeddings.create(model=EMBED_MODEL, input=items[i:i + EMBED_BATCH])
+        except (openai.APIConnectionError, openai.APITimeoutError, openai.RateLimitError, openai.InternalServerError) as e:
+            raise _unavailable(e) from e
         _log("embed", EMBED_MODEL, started, resp.usage)
         if resp.usage:
             await guard.note_spend(guard.token_cost(EMBED_MODEL, resp.usage.prompt_tokens or 0, 0))

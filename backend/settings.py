@@ -61,6 +61,24 @@ class Settings:
     def resend_api_key(self) -> str:
         return _get("RESEND_API_KEY")
 
+    # Where each service lives. Unset = the real service. Tests point them at a dead or slow address to rehearse
+    # outages (QA card 7.32); production never sets them.
+    @property
+    def openai_base_url(self) -> str:
+        return _get("OPENAI_BASE_URL").rstrip("/")
+
+    @property
+    def openai_realtime_url(self) -> str:
+        return _get("OPENAI_REALTIME_URL", "wss://api.openai.com/v1/realtime").rstrip("/")
+
+    @property
+    def resend_api_base(self) -> str:
+        return _get("RESEND_API_BASE", "https://api.resend.com").rstrip("/")
+
+    @property
+    def twilio_api_base(self) -> str:
+        return _get("TWILIO_API_BASE", "https://api.twilio.com").rstrip("/")
+
     @property
     def email_from(self) -> str:
         return _get("EMAIL_FROM")

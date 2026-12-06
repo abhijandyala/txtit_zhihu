@@ -14,7 +14,7 @@ const ACTION_ICON = { reply: MessageSquareReply, invite: CalendarClock, rehearse
 
 function Section({ title, count, children, testid }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5" data-testid={testid}>
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5" data-testid={testid}>
       <h2 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-slate-900">
         {title}
         {count != null && <span className="rounded-full bg-slate-100 px-2 text-xs text-slate-600">{count}</span>}
@@ -109,7 +109,7 @@ export default function Today() {
           </div>
         </div>
         {b.error ? (
-          <p className="text-sm text-red-600">{t("today.briefingError", { error: b.error })}</p>
+          <p className="text-sm text-red-600">{t("today.briefingError", { error: pick(b.error, b.error_zh) })}</p>
         ) : (
           <ul className="space-y-1.5" data-testid={`briefing-${lang}`}>
             {lines.map((l, i) => (

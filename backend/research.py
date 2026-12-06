@@ -7,6 +7,7 @@
 """
 import asyncio
 import hashlib
+import ipaddress
 import json
 import logging
 import re
@@ -94,6 +95,10 @@ async def cache_put(kind: str, request: str, response) -> None:
 
 # ---------- web search ----------
 
+WEB_SEARCHES_AT_ONCE = 4  # OpenAI's rate limit is per organisation: many searches at once get 429s
+_web_slots = asyncio.Semaphore(WEB_SEARCHES_AT_ONCE)
+
+
 async def web_search(question: str, model: str = ai.BRAIN_MODEL) -> dict:
     """{answer, sources: [{title, url}]} from OpenAI web search, cached."""
     request = json.dumps({"q": question.strip(), "m": model}, ensure_ascii=False)
@@ -103,8 +108,18 @@ async def web_search(question: str, model: str = ai.BRAIN_MODEL) -> dict:
     started = time.monotonic()
     import guard
     await guard.before_ai()
-    resp = await ai.client().with_options(timeout=WEB_SEARCH_TIMEOUT_S, max_retries=1).responses.create(
-        model=model, tools=[{"type": "web_search"}], input=question)
+    import openai
+    async with _web_slots:
+        for attempt in range(4):  # rate limited: wait and try again (5, 10, 20 s), then give up
+            try:
+                resp = await ai.client().with_options(timeout=WEB_SEARCH_TIMEOUT_S, max_retries=1).responses.create(
+                    model=model, tools=[{"type": "web_search"}], input=question)
+                break
+            except openai.RateLimitError:
+                if attempt == 3:
+                    raise
+                logger.info(f"web_search rate limited; retrying in {5 * 2 ** attempt} s")
+                await asyncio.sleep(5 * 2 ** attempt)
     sources, seen = [], set()
     for item in resp.output:
         for part in getattr(item, "content", None) or []:
@@ -117,7 +132,8 @@ async def web_search(question: str, model: str = ai.BRAIN_MODEL) -> dict:
     usage = getattr(resp, "usage", None)
     await guard.note_spend(guard.WEB_SEARCH_USD + guard.token_cost(ai.BRAIN_MODEL, getattr(usage, "input_tokens", 0) or 0,
                                                                    getattr(usage, "output_tokens", 0) or 0))
-    logger.info(f"web_search {len(sources)} sources, tokens={getattr(usage, 'total_tokens', None)}, "
+    logger.info(f"web_search model={model} tokens_in={getattr(usage, 'input_tokens', 0)} tokens_out={getattr(usage, 'output_tokens', 0)} "
+                f"{len(sources)} sources, tokens={getattr(usage, 'total_tokens', None)}, "
                 f"{int((time.monotonic() - started) * 1000)}ms: {question[:80]}")
     result = {"answer": answer, "sources": sources}
     await cache_put("web_search", request, result)
@@ -151,6 +167,8 @@ class _Reader(HTMLParser):
     def handle_endtag(self, tag):
         if tag in SKIP_TAGS and self._skip:
             self._skip -= 1
+        if tag in ("a", "span", "strong", "b", "em", "i", "label", "td", "th", "button", "small"):
+            self.text.append(" ")  # "info@x.ae</a><span>Contact" must not read as "info@x.aeContact"
         if tag == "title":
             self._in_title = False
         if tag == "a" and self._href:
@@ -184,6 +202,28 @@ def _readable(html: str, base: str) -> dict:
     return {"title": " ".join(r.title.split())[:200], "text": text[:PAGE_MAX_TEXT], "links": links[:PAGE_MAX_LINKS]}
 
 
+async def public_address(url: str) -> bool:
+    """http(s) to a public internet address only: never localhost, a private network or a cloud metadata address
+    (a search result or a redirect pointing there would make the server read its own internals)."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return False
+    try:
+        addrs = [ipaddress.ip_address(parts.hostname)]
+    except ValueError:
+        try:
+            infos = await asyncio.get_running_loop().getaddrinfo(parts.hostname, parts.port or None)
+        except OSError:
+            return True  # unknown name: the request will fail on its own
+        addrs = [ipaddress.ip_address(i[4][0].split("%")[0]) for i in infos]
+    return all(a.is_global for a in addrs)
+
+
+async def _only_public(request: httpx.Request) -> None:
+    if not await public_address(str(request.url)):
+        raise httpx.RequestError("not a public web address", request=request)
+
+
 async def fetch_page(url: str, use_cache: bool = True) -> dict:
     """{url, final_url, status, title, text, links} or {url, error}. Cached, including failures."""
     url = clean_url(url)
@@ -191,7 +231,7 @@ async def fetch_page(url: str, use_cache: bool = True) -> dict:
         return hit
     started = time.monotonic()
     try:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=PAGE_TIMEOUT_S,
+        async with httpx.AsyncClient(follow_redirects=True, timeout=PAGE_TIMEOUT_S, event_hooks={"request": [_only_public]},
                                      headers={"User-Agent": USER_AGENT, "Accept-Language": "en,es;q=0.8,*;q=0.5"}) as c:
             async with c.stream("GET", url) as r:
                 ctype = r.headers.get("content-type", "")

@@ -10,6 +10,7 @@ moments(owner) finds the best examples: a lesson taught in one conversation and 
 """
 import json
 import logging
+import re
 from typing import Optional
 
 from pydantic import BaseModel
@@ -169,6 +170,125 @@ async def timeline(owner_id: str, lesson: dict) -> list[dict]:
     return events
 
 
+LABEL = re.compile(r"^\s*([A-Za-z][\w .()'-]{0,40}|[^\s:：]{1,12})\s*[:：]\s*(.*)$")
+AGENTISH = re.compile(r"^\s*(agent|bridge|us\b|caller|ai\b|assistant)", re.I)
+NOTES = re.compile(r"\n\s*Notes taken:", re.I)
+
+
+def buyer_lines(transcript: str) -> list[str]:
+    """What the other side actually said: transcript lines not by the agent / us, without the notes appended after
+    a call. A line with no speaker label belongs to the last speaker (email bodies)."""
+    text = NOTES.split(transcript or "", maxsplit=1)[0]
+    out, agent = [], False
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        m = LABEL.match(line)
+        if m and (m.group(2) or line.rstrip().endswith((":", "："))):
+            agent = bool(AGENTISH.match(m.group(1)))
+            line = m.group(2)
+        if not agent and line.strip():
+            out.append(line.strip())
+    return out
+
+
+class _Pick(BaseModel):
+    n: int  # the sentence number, or -1
+
+
+PICK = """A sales agent learned a LESSON from a conversation; WHY says what happened. Pick the one numbered sentence the
+buyer actually said that shows it best (the moment that taught the lesson). If none of the buyer's sentences shows it
+(the reason only appears in notes or in the agent's words), answer -1. Greetings and small talk never count."""
+
+
+def sentences(text: str) -> list[str]:
+    out = []
+    for line in (text or "").splitlines():
+        out += [p.strip() for p in re.split(r"(?<=[。！？])|(?<=[.!?])\s+", line) if len(p.strip()) > 2]
+    return list(dict.fromkeys(out))[:80]
+
+
+PICK_APPLIED = """A sales agent APPLIED a playbook LESSON in one of its lines on a call. Pick the numbered sentence of that line
+that shows it best (the words that follow the lesson). Answer -1 if none of them does."""
+
+
+async def best_sentence(pieces: list[str], lesson: str, why: str = "") -> Optional[str]:
+    """For an applied line made of several sentences: the one that shows the lesson (cached)."""
+    from research import cache_get, cache_put
+    if len(pieces) < 2:
+        return pieces[0] if pieces else None
+    listing = "\n".join(f"{i}. {p}" for i, p in enumerate(pieces))
+    request = f"LESSON: {lesson}\nWHY: {why}\n\nSENTENCES:\n{listing}"
+    n = await cache_get("applied_quote", request)
+    if n is None:
+        try:
+            n = (await ai.ask_json(PICK_APPLIED, request, _Pick, model=ai.FAST_MODEL)).n
+        except Exception:  # noqa: BLE001
+            return None
+        await cache_put("applied_quote", request, n)
+    n = int(n)
+    return pieces[n] if 0 <= n < len(pieces) else None
+
+
+async def exact_quote(transcript: str, why: str, lesson: str = "") -> Optional[str]:
+    """The buyer's own words that taught a lesson: the exact text if the 'why' quotes them, else the buyer sentence
+    that shows it (picked by the fast model, cached). None when nothing the buyer said shows it: the story must
+    quote what was really said."""
+    from research import cache_get, cache_put
+    want = why.strip().strip('"“”\'').strip()
+    lines = buyer_lines(transcript)
+    if not lines or not want:
+        return None
+    for line in lines:
+        hit = line.lower().find(want.lower())
+        if hit >= 0:
+            return line[hit:hit + len(want)]
+    pieces = sentences("\n".join(lines))
+    if not pieces:
+        return None
+    listing = "\n".join(f"{i}. {p}" for i, p in enumerate(pieces))
+    request = f"LESSON: {lesson}\nWHY: {want}\n\nBUYER SENTENCES:\n{listing}"
+    n = await cache_get("taught_quote", request)
+    if n is None:
+        try:
+            n = (await ai.ask_json(PICK, request, _Pick, model=ai.FAST_MODEL)).n
+        except Exception:  # noqa: BLE001
+            logger.exception("picking the taught quote failed")
+            return None
+        await cache_put("taught_quote", request, n)
+    n = int(n)
+    return pieces[n][:240] if 0 <= n < len(pieces) else None
+
+
+class _Both(BaseModel):
+    en: str
+    zh: str
+
+
+async def bilingual(text: str, context: str = "") -> dict:
+    """English and Simplified Chinese for a short quote (cached); the original stays the quote itself. The context
+    (the lesson it illustrates) keeps short replies from being mistranslated."""
+    from research import cache_get, cache_put
+    if not text.strip():
+        return {"en": "", "zh": ""}
+    key = f"{text}\n--\n{context}"
+    hit = await cache_get("quote_bilingual_v2", key)
+    if hit:
+        return json.loads(hit) if isinstance(hit, str) else hit
+    try:
+        r = await ai.ask_json("Translate this short QUOTE from a sales phone call or email. en: natural English (the same "
+                              "text if it is already English). zh: natural Simplified Chinese (the same text if already "
+                              "Chinese). Keep names and numbers. The CONTEXT (the lesson it illustrates) is only there to "
+                              "get the meaning right; translate the quote alone.",
+                              f"QUOTE: {text}\nCONTEXT: {context or '(none)'}", _Both, model=ai.FAST_MODEL)
+    except Exception:  # noqa: BLE001  the story still shows the original words
+        logger.exception("quote translation failed")
+        return {"en": "", "zh": ""}
+    out = {"en": r.en.strip(), "zh": r.zh.strip()}
+    await cache_put("quote_bilingual_v2", key, out)
+    return out
+
+
 async def moments(owner_id: str, limit: int = 3) -> list[dict]:
     """Lessons taught in one conversation and applied in a later one, newest application first."""
     rows = await db().fetch(
@@ -189,6 +309,11 @@ async def moments(owner_id: str, limit: int = 3) -> list[dict]:
             t_info = await _interaction_info(owner_id, taught["interaction"])
             if not t_info or t_info["at"] >= r["used_at"].isoformat():
                 continue
+            t_node = await store.get_node(owner_id, taught["interaction"])
+            quote = await exact_quote(t_node["body"] or "", taught.get("why", ""), r["title"])
+            if not quote:  # nothing the buyer said shows it: not a story we can tell honestly
+                continue
+            taught = {"why": quote}
         elif d.get("source") == "zhihu":  # learned from Chinese exporters on Zhihu, applied on a call
             node = await store.get_node(owner_id, r["lesson_id"])
             t_info = {"source": "zhihu", "at": node["created_at"].isoformat(), "links": (d.get("links") or [])[:2]}
@@ -197,6 +322,8 @@ async def moments(owner_id: str, limit: int = 3) -> list[dict]:
             continue
         seen.add(r["lesson_id"])
         w = await _where(owner_id, r["contact_id"])
+        if sum(1 for m in out if m["taught"].get("source") != "zhihu") >= limit:
+            break  # enough conversation-taught moments (they come first); stop before more quote picking
         out.append({
             "lesson": {"id": r["lesson_id"], "text": r["title"], "zh": (r["data"] or {}).get("zh"), "scope": r["scope"],
                        "type": r["lesson_type"], "source": (r["data"] or {}).get("source", "conversation")},
@@ -204,7 +331,24 @@ async def moments(owner_id: str, limit: int = 3) -> list[dict]:
             "applied": {"call_id": r["ref_id"], "contact_id": r["contact_id"], "at": r["used_at"].isoformat(), "quote": r["quote"], "quote_en": r["quote_en"], "quote_zh": r["quote_zh"],
                         "why": r["why"], "contact": w.get("contact"), "company": w.get("company")},
         })
-    # conversation-taught first (the loop closing on our own calls), then Zhihu-taught
-    out.sort(key=lambda m: (m["taught"].get("source") == "zhihu", m["applied"]["at"]), reverse=False)
-    out = sorted(out, key=lambda m: m["taught"].get("source") == "zhihu")
-    return out[:limit]
+    # conversation-taught first (the loop closing on our own calls), then Zhihu-taught; newest application first in each
+    # (the rows came newest first; the sort is stable)
+    out = sorted(out, key=lambda m: m["taught"].get("source") == "zhihu")[:limit]
+    for m in out:  # both quotes in English and Chinese, whatever language was spoken
+        lesson = m["lesson"]["text"]
+        if m["taught"].get("source") != "zhihu" or not re.search(r"[一-鿿]", m["taught"]["quote"]):
+            m["taught"].update({f"quote_{k}": v for k, v in (await bilingual(m["taught"]["quote"], lesson)).items()})
+        else:
+            m["taught"].update({"quote_en": "", "quote_zh": m["taught"]["quote"]})
+        a = m["applied"]
+        part = await best_sentence(sentences(a["quote"]), lesson, a.get("why", ""))
+        if part and part != a["quote"].strip():  # a long agent line: quote the sentence that applied the lesson
+            a["quote"] = part
+            a["quote_en"] = a["quote_zh"] = ""
+        if not a["quote_zh"] or not a["quote_en"]:
+            both = await bilingual(a["quote"], lesson)
+            a["quote_en"] = a["quote_en"] or both["en"]
+            a["quote_zh"] = a["quote_zh"] or both["zh"]
+        if not m["lesson"]["zh"]:
+            m["lesson"]["zh"] = (await bilingual(lesson))["zh"]
+    return out

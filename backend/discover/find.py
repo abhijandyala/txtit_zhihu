@@ -39,6 +39,15 @@ class SearchPlan(BaseModel):
     country: str
     buyer_types: list[str]
     queries: list[str]
+    problem: str = ""     # set when the goal can't become a buyer search (nonsense, a place with no market)
+    problem_zh: str = ""
+
+
+class GoalProblem(ValueError):
+    """The goal can't become a search (nonsense, a place with no market): fail fast with this message."""
+    def __init__(self, message: str, message_zh: str = ""):
+        super().__init__(message)
+        self.message_zh = message_zh
 
 
 class FoundCompany(BaseModel):
@@ -64,7 +73,12 @@ Given the owner's profile and their goal, return:
   trade words in the country's main language, and one aimed at a niche from the goal (e.g. contract or
   hotel lighting DISTRIBUTORS and installers). Always ask for companies that resell or install products
   (distributors, wholesalers, importers, installers), not brands or manufacturers.
-  Ask for companies' own websites, not directories or marketplaces."""
+  Ask for companies' own websites, not directories or marketplaces.
+- problem: "" normally. If the goal is not understandable as a request for buyers (random letters, unrelated
+  text), or names a place where no businesses could buy (e.g. Antarctica, the Moon), write one short sentence
+  saying so and suggesting how to phrase it, leave queries empty, and give problem_zh in Simplified Chinese.
+  NEVER replace a country the goal names with a different one. If the goal names no country at all, use the
+  owner's first target country and say which in buyer_types' first item ("(country from your profile)")."""
 
 EXTRACT = """From these web search answers, list every real company that could BUY from the owner
 (distributors, wholesalers, importers, retailers, installers, contractors). For each:
@@ -91,7 +105,7 @@ def _homepage(url: str) -> str:
 
 async def plan_searches(goal: str, profile: Profile) -> SearchPlan:
     # Cached per goal + profile, so running the same goal again reuses the same (cached) web searches.
-    request = f"{goal.strip().lower()}\n{profile.summary()}"
+    request = f"plan-v2\n{goal.strip().lower()}\n{profile.summary()}"  # v2: plans can now report a problem
     if (hit := await cache_get("search_plan", request)) is not None:
         return SearchPlan(**hit)
     plan = await ai.ask_json(PLAN, f"{profile.summary()}\n\nGoal: {goal}", SearchPlan)
@@ -108,6 +122,10 @@ async def find_candidates(goal: str, profile: Profile, on_progress=None) -> dict
 
     await progress("Planning searches")
     plan = await plan_searches(goal, profile)
+    if plan.problem or not plan.queries:
+        raise GoalProblem(plan.problem or "This doesn't look like a search for buyers. Try e.g. "
+                          "'LED distributors in Spain for small hotels'.", plan.problem_zh or "看起来不像是在找买家。可以试试："
+                          "“西班牙面向小型酒店的 LED 经销商”。")
     await progress(f"Searching the web ({len(plan.queries)} searches)")
     results = await asyncio.gather(*(web_search(q) for q in plan.queries), return_exceptions=True)
     searches = [{"query": q, **r} for q, r in zip(plan.queries, results) if isinstance(r, dict)]

@@ -9,6 +9,8 @@ seed_country(owner, "Japan"):
      lesson is strengthened (Zhihu confirms it); otherwise it is added as a new country lesson.
 Seeding the same country again does nothing unless force=True (Zhihu answers are also cached).
 """
+import hashlib
+import logging
 from datetime import datetime, timezone
 from typing import Literal
 
@@ -18,6 +20,8 @@ import ai
 import zhihu
 from playbook import store
 from playbook.merge import _candidates, _judge, _record
+
+logger = logging.getLogger("bridge.playbook")
 
 # Chinese names give much better Zhihu results than English ones.
 ZH_NAMES = {
@@ -66,18 +70,38 @@ async def seed_country(owner_id: str, country: str, force: bool = False) -> dict
         return {"country": node["title"], "skipped": True, "created": [], "strengthened": []}
 
     zh = zh_name(country)
-    answer = await zhihu.zhida(f"做外贸时，和{zh}客户沟通、谈判和跟进有哪些常见注意事项？请列出5点，尽量具体。")
+    # Zhihu may be down or Zhida's 100-a-day quota used up: use whatever answers, fail only if nothing does
+    try:
+        answer = await zhihu.zhida(f"做外贸时，和{zh}客户沟通、谈判和跟进有哪些常见注意事项？请列出5点，尽量具体。")
+    except zhihu.ZhihuError as e:
+        logger.warning(f"seed {country}: Zhida unavailable ({e}); using Zhihu posts only")
+        answer = ""
     posts, seen = [], set()
     for q in (f"{zh}客户 外贸 沟通 注意事项", f"{zh}客户 谈判 文化 禁忌"):
-        for p in await zhihu.search(q, count=8):
+        try:
+            found = await zhihu.search(q, count=8)
+        except zhihu.ZhihuError as e:
+            logger.warning(f"seed {country}: Zhihu search unavailable ({e})")
+            found = []
+        for p in found:
             if p["url"] not in seen:
                 seen.add(p["url"])
                 posts.append(p)
     posts = posts[:12]
+    if not answer and not posts:
+        raise zhihu.ZhihuError("Zhihu isn't answering right now, so no starter notes for this country yet. Try again later.")
+    degraded = not answer or not posts
     listing = "\n".join(f"[{i}] {p['title']} (👍{p['votes']}): {p['snippet'][:300]}" for i, p in enumerate(posts))
 
-    result = await ai.ask_json(
-        SYSTEM, f"Country: {country} ({zh})\n\nZhida answer:\n{answer}\n\nZhihu posts:\n{listing}", _SeedLessons)
+    prompt = f"Country: {country} ({zh})\n\nZhida answer:\n{answer or '(unavailable)'}\n\nZhihu posts:\n{listing or '(unavailable)'}"
+    # the same Zhihu material always gives the same lessons, so a forced re-seed confirms instead of adding near-copies
+    from research import cache_get, cache_put
+    key = hashlib.sha256(prompt.encode()).hexdigest()
+    if (hit := await cache_get("seed_lessons", key)) is not None:
+        result = _SeedLessons(**hit)
+    else:
+        result = await ai.ask_json(SYSTEM, prompt, _SeedLessons)
+        await cache_put("seed_lessons", key, result.model_dump())
     lessons = result.lessons[:5]
     vectors = await ai.embed([l.text for l in lessons])
 
@@ -108,11 +132,12 @@ async def seed_country(owner_id: str, country: str, force: bool = False) -> dict
         created.append(saved)
 
     data = dict(node["data"] or {})
-    data.update({"zh": zh, "zhihu_seeded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                 "zhida_answer": answer})
+    data.update({"zh": zh, "zhida_answer": answer})
+    if not degraded:  # seeded from partial Zhihu data: leave it unmarked so the next seed fills it in
+        data["zhihu_seeded_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     await store.update_node(owner_id, node["id"], data=data)
     return {"country": node["title"], "skipped": False, "created": created, "strengthened": strengthened,
-            "posts": len(posts)}
+            "posts": len(posts), **({"note": "Zhihu was partly unavailable; seeded from what answered"} if degraded else {})}
 
 
 def _as_lesson(l: _SeedLesson):

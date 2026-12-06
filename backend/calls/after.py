@@ -46,6 +46,7 @@ class _Summary(BaseModel):
     next_step_zh: str
     to_confirm: list[str]  # things we promised to check or they asked that the profile doesn't answer (English)
     facts: list[str]       # useful facts the buyer gave: volumes, needs, projects, who decides, timing, objections
+    opted_out: bool = False  # they clearly asked not to be called or contacted again
 
 
 SUMMARY = """You summarise a sales phone call made by Bridge (an AI assistant) for a Chinese exporter, for the exporter's
@@ -53,7 +54,8 @@ owner. Be factual: only what was said. summary_en / summary_zh: 2-4 sentences (w
 went, their mood). outcome: the best fit. next_step: the one agreed next step (or "none"). to_confirm: anything we
 promised to check, or that they asked and we couldn't answer (e.g. a certificate, a price), as short English items.
 facts: the useful facts the buyer gave (volumes, needs, projects, who decides, timing, objections), short English items,
-only what they actually said."""
+only what they actually said. opted_out: true only if they clearly asked not to be called or contacted again
+("don't call me again", "remove us from your list", "stop calling"); a plain "not interested" is not enough."""
 
 
 class _FollowUp(BaseModel):
@@ -86,6 +88,9 @@ async def _follow_up(owner_id: str, call: dict, people: dict, s: _Summary, text:
         return None
     if email and await is_blocked(owner_id, email):
         return None
+    from calls.rules import blocked
+    if await blocked(owner_id, contact):  # by phone number, or a "stop" from another address
+        return None
     profile = await get_profile(owner_id)
     info = country_info(people["country"]["title"] if people["country"] else None)
     lang = call.get("language") or info.language
@@ -109,6 +114,22 @@ async def _follow_up(owner_id: str, call: dict, people: dict, s: _Summary, text:
         f.subject_en.strip(), f.subject_zh.strip(), email, call.get("briefing_lesson_ids") or [],
         {"follow_up_of_call": call["id"], "attach": f.attach, "to_confirm": s.to_confirm})
     return msg_id
+
+
+async def apply_opt_out(owner_id: str, call: dict, contact: dict) -> str:
+    """The buyer asked on the call not to be contacted again. On a real phone call: block their email and number (the
+    do-not-contact list stops every email, invite and call). Practice calls (rehearsal / browser) only note it."""
+    from calls.rules import phone_key
+    from outreach.send import block
+    d = contact.get("data") or {}
+    if call["channel"] != "phone":
+        return "practice call: noted, nothing blocked"
+    reason = f"Asked on a call ({call['id']}) not to be contacted again"
+    if d.get("email"):
+        await block(owner_id, d["email"], reason)
+    if d.get("phone"):
+        await block(owner_id, phone_key(d["phone"]), reason)
+    return "blocked: " + ", ".join(x for x in (d.get("email"), d.get("phone")) if x)
 
 
 async def after_call(owner_id: str, call_id: str) -> dict:
@@ -148,6 +169,14 @@ async def after_call(owner_id: str, call_id: str) -> dict:
         outcome = call["outcome"] if call["outcome"] in OUTCOMES else s.outcome
         if call.get("meeting_id"):
             outcome = "meeting_booked"
+        if s.opted_out:
+            outcome = s.outcome = "not_interested"  # no follow-up email either
+            done = await apply_opt_out(owner_id, call, people["contact"])
+            s.facts = [f"Asked not to be contacted again ({done})", *s.facts]
+            if call.get("notes"):  # the facts list below only fills empty notes: add this one explicitly
+                call["notes"] = [{"fact": s.facts[0], "at": datetime.now(timezone.utc).isoformat()}, *call["notes"]]
+                await db().execute("UPDATE calls SET notes = $2 WHERE id = $1", call_id, call["notes"])
+            logger.info(f"call {call_id}: the buyer opted out; {done}")
         s.outcome = outcome
         if not call.get("notes") and s.facts:  # the facts the agent no longer notes during the call
             now_iso = datetime.now(timezone.utc).isoformat()
@@ -185,6 +214,17 @@ async def after_call(owner_id: str, call_id: str) -> dict:
 _running: set[asyncio.Task] = set()
 
 
+async def retry(owner_id: str, call_id: str) -> Optional[dict]:
+    """Run the after-call step again for a call whose processing failed (after_error set). None if not yours."""
+    row = await db().fetchrow("SELECT after_error FROM calls WHERE owner_id = $1 AND id = $2", owner_id, call_id)
+    if not row:
+        return None
+    if not row["after_error"]:
+        raise ValueError("This call was processed without an error; nothing to retry.")
+    await db().execute("UPDATE calls SET processed_at = NULL, after_error = NULL WHERE id = $1", call_id)
+    return await after_call(owner_id, call_id)
+
+
 def schedule_after_call(owner_id: str, call_id: str) -> None:
     """Runs after_call in the background (the call's own task has finished)."""
     task = asyncio.create_task(after_call(owner_id, call_id))
@@ -192,7 +232,7 @@ def schedule_after_call(owner_id: str, call_id: str) -> None:
     task.add_done_callback(_running.discard)
 
 
-async def detail(owner_id: str, call: dict) -> dict:
+async def detail(owner_id: str, call: dict, zh_mode: bool = False) -> dict:
     """A call plus its follow-up draft and meeting, for the API."""
     from outreach.schedule import get_meeting
     from outreach.send import get_message
@@ -206,4 +246,14 @@ async def detail(owner_id: str, call: dict) -> dict:
     by_id = {r["id"]: r for r in rows}
     out["used_lessons"] = [{"id": i, "text": by_id[i]["title"], "type": by_id[i]["lesson_type"], "scope": by_id[i]["scope"],
                             "source": by_id[i]["source"] or "conversation", "zh": by_id[i]["zh"]} for i in ids if i in by_id]
+    if not zh_mode:
+        return out
+    from zh import zh_many  # AI-written English for 中文 mode: what to confirm, the practice buyer, the notes (cached)
+    confirm = [x for x in out.get("to_confirm") or [] if isinstance(x, str)]
+    notes = [n.get("fact", "") for n in out.get("notes") or [] if isinstance(n, dict)]
+    zh = await zh_many(confirm + notes + ([out["persona"]] if out.get("persona") else []))
+    out["to_confirm_zh"] = [zh.get(x.strip(), x) for x in confirm]
+    if out.get("persona"):
+        out["persona_zh"] = zh.get(out["persona"].strip(), "")
+    out["notes"] = [{**n, "fact_zh": zh.get((n.get("fact") or "").strip(), "")} if isinstance(n, dict) else n for n in out.get("notes") or []]
     return out

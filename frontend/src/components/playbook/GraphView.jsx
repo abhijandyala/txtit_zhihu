@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D from "react-force-graph-2d";
 import { useT } from "../../i18n";
-import { KIND, moodColor, radius, showsLabel, visualKind } from "./theme";
+import { KIND, moodColor, nodeTitle, radius, showsLabel, visualKind } from "./theme";
 
 // The Obsidian-style web. `highlight` is a set of node ids to pulse (new, strengthened, or used in a briefing).
 export default function GraphView({ data, selectedId, highlight, onSelect }) {
-  const { t, pick, country } = useT();
+  const { t, pick, country, person } = useT();
   const box = useRef(null);
   const fg = useRef(null);
   const [size, setSize] = useState({ width: 600, height: 500 });
@@ -30,6 +30,11 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
     prev.current = new Map(nodes.map((n) => [n.id, n]));
     return { nodes, links: data.links.map((l) => ({ ...l })) };
   }, [data]);
+
+  // Development only: lets the QA browser test read positions and zoom (stripped from production builds).
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") window.__playbookGraph = { fg: fg.current, data: graphData, highlight: [...(highlight || [])] };
+  }, [graphData, highlight]);
 
   useEffect(() => {
     const g = fg.current;
@@ -63,10 +68,29 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
     g.centerAt((bb.x[0] + bb.x[1]) / 2, (bb.y[0] + bb.y[1]) / 2, 300);
     g.zoom(Math.max(z, 0.2), 300);
   };
+  // Frame the whole web on the first layout and when nodes are added; after that the user's zoom is theirs: a side
+  // panel opening (the box resizes) keeps the zoom and centres the selected node instead of jumping back out.
+  const fitted = useRef(false);
+  const nodeCount = data.nodes.length;
   useEffect(() => {
-    const t = setTimeout(fit, 250);
+    fitted.current = false;
+  }, [nodeCount]);
+  const selRef = useRef(selectedId);
+  selRef.current = selectedId;
+  const settle = () => {
+    if (fitted.current) return;
+    fit();
+    fitted.current = true;
+  };
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const g = fg.current;
+      const n = selRef.current && graphData.nodes.find((x) => x.id === selRef.current);
+      if (!fitted.current || !g) fit();
+      else if (n) g.centerAt(n.x, n.y, 300);
+    }, 250);
     return () => clearTimeout(t);
-    // Re-fit only when the box changes size; `fit` reads the latest size itself.
+    // Only when the box changes size; the helpers read the latest values themselves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size.width, size.height]);
 
@@ -126,7 +150,7 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
         nodeId="id"
         linkSource="src"
         linkTarget="dst"
-        nodeLabel={(n) => `${t(`playbook.kind.${visualKind(n)}`)}: ${pick(n.title, n.data?.zh)}`}
+        nodeLabel={(n) => `${t(`playbook.kind.${visualKind(n)}`)}: ${nodeTitle(n, t, pick, person)}`}
         nodeCanvasObject={draw}
         nodePointerAreaPaint={(n, color, ctx) => {
           ctx.fillStyle = color;
@@ -150,7 +174,7 @@ export default function GraphView({ data, selectedId, highlight, onSelect }) {
         autoPauseRedraw={!pulsing}
         warmupTicks={80}
         cooldownTicks={120}
-        onEngineStop={fit}
+        onEngineStop={settle}
         backgroundColor="rgba(0,0,0,0)"
       />
     </div>

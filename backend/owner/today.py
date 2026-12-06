@@ -21,6 +21,7 @@ import ai
 from company_profile import get_profile
 from core import db
 from outreach.schedule import fmt
+from playbook import store
 
 logger = logging.getLogger("bridge.owner")
 
@@ -90,7 +91,7 @@ async def facts(owner_id: str, now: Optional[datetime] = None) -> dict:
         owner_id)
     pending = await db().fetch(
         """SELECT id, contact_id, start_utc, contact_tz, outside_hours FROM meetings
-           WHERE owner_id = $1 AND status = 'pending' AND start_utc > now() ORDER BY start_utc""", owner_id)
+           WHERE owner_id = $1 AND status = 'pending' AND start_utc > $2 ORDER BY start_utc""", owner_id, now)
     upcoming = await db().fetch(
         """SELECT id, contact_id, start_utc, end_utc, contact_tz, status, title FROM meetings
            WHERE owner_id = $1 AND status IN ('pending', 'invited') AND start_utc >= $2 AND start_utc < $3
@@ -122,12 +123,23 @@ async def facts(owner_id: str, now: Optional[datetime] = None) -> dict:
     never_emailed = await db().fetch(
         """SELECT n.id FROM nodes n WHERE n.owner_id = $1 AND n.kind = 'contact' AND n.data ? 'email'
              AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.contact_id = n.id)
-           ORDER BY n.created_at DESC LIMIT 3""", owner_id)
+           ORDER BY n.created_at DESC LIMIT 12""", owner_id)
 
     ids = ({r["contact_id"] for r in replies} | {r["contact_id"] for r in drafts} | {r["contact_id"] for r in pending}
            | {r["contact_id"] for r in upcoming} | {r["contact_id"] for r in calls} | {r["contact_id"] for r in asked_call}
            | {r["id"] for r in never_emailed})
     people = await _people(owner_id, ids)
+    from calls.rules import blocked as is_dnc  # never ask the owner to write to, invite or call someone on the list
+    dnc = set()
+    for cid in ids:
+        node = await store.get_node(owner_id, cid)
+        if node and await is_dnc(owner_id, node):
+            dnc.add(cid)
+    replies = [r for r in replies if r["contact_id"] not in dnc]
+    drafts = [d for d in drafts if d["contact_id"] not in dnc]
+    pending = [m for m in pending if m["contact_id"] not in dnc]
+    asked_call = [r for r in asked_call if r["contact_id"] not in dnc]
+    never_emailed = [r for r in never_emailed if r["id"] not in dnc][:3]
 
     def when(r) -> dict:
         start = r["start_utc"]
@@ -175,7 +187,7 @@ async def facts(owner_id: str, now: Optional[datetime] = None) -> dict:
                         "en": f"Approve the invite for {w['ours']} with {_who(p)}",
                         "zh": f"批准与{_who(p)}的会议邀请：{w['ours_zh']}"})
     for m in upcoming:
-        if m["start_utc"] - datetime.now(timezone.utc) < timedelta(hours=48):
+        if m["start_utc"] - now < timedelta(hours=48):
             p, w = people.get(m["contact_id"]), when(m)
             actions.append({"kind": "rehearse", "contact": p, "link": _link(m["contact_id"], call="rehearsal"),
                             "en": f"Rehearse before the {w['ours']} call with {_who(p)}",
@@ -195,6 +207,7 @@ async def facts(owner_id: str, now: Optional[datetime] = None) -> dict:
         p = people.get(r["id"])
         actions.append({"kind": "first_email", "contact": p, "link": _link(r["id"]),
                         "en": f"Write the first email to {_who(p)}", "zh": f"给{_who(p)}写第一封邮件"})
+    actions = [a for a in actions if (a["contact"] or {}).get("id") not in dnc]
     seen, best = set(), []
     for a in actions:  # one action per contact, most urgent kept
         cid = (a["contact"] or {}).get("id")
@@ -296,8 +309,8 @@ NEW_ACCOUNT = {
 }
 
 
-async def today(owner_id: str, refresh: bool = False) -> dict:
-    f = await facts(owner_id)
+async def today(owner_id: str, refresh: bool = False, now: Optional[datetime] = None) -> dict:
+    f = await facts(owner_id, now)
     if not f["setup"]["contacts"] and not f["setup"]["calls"]:  # a brand-new account: no AI call for an empty day
         f["briefing"] = {**NEW_ACCOUNT, "new_account": True}
         f["moments"] = []
@@ -307,6 +320,11 @@ async def today(owner_id: str, refresh: bool = False) -> dict:
     try:
         f["briefing"] = await briefing(owner_id, f, refresh)
     except Exception as e:
-        logger.exception("briefing failed")
-        f["briefing"] = {"zh": [], "en": [], "error": f"{type(e).__name__}: {str(e)[:200]}"}
+        import ai
+        busy = isinstance(e, ai.AIUnavailable)
+        if not busy:
+            logger.exception("briefing failed")
+        f["briefing"] = {"zh": [], "en": [],  # the rest of Today still shows; only the AI summary is missing
+                         "error": ai.UNAVAILABLE if busy else "Something went wrong. Try refreshing in a minute.",
+                         "error_zh": "AI 服务繁忙或无法连接，请稍后再试。" if busy else "出了点问题，请稍后刷新。"}
     return f

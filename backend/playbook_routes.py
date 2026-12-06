@@ -1,7 +1,7 @@
 """HTTP routes for the playbook. Every route needs a signed-in owner and only touches their own data."""
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Request, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
@@ -34,24 +34,44 @@ def _lesson_out(n: dict) -> dict:
 
 
 @router.get("/graph", summary="All nodes and links for the web view")
-async def get_graph(user=Depends(get_current_user)):
+async def get_graph(request: Request, user=Depends(get_current_user)):
     from playbook.hub import ensure_hub
     await ensure_hub(user["user_id"])  # the "Your company" node in the middle of the web
     g = await store.graph(user["user_id"])
-    return {"nodes": [_brief_node(n) for n in g["nodes"]], "links": g["links"]}
+    nodes = [_brief_node(n) for n in g["nodes"]]
+    from zh import wants_zh, zh_many  # contacts' roles in Chinese (the Contacts list and the web's labels)
+    roles = {} if not wants_zh(request) else await zh_many([(n["data"] or {}).get("role", "") or n.get("body", "") for n in nodes if n["kind"] == "contact"])
+    for n in nodes:
+        r = ((n["data"] or {}).get("role", "") or (n.get("body") or "")) if n["kind"] == "contact" else ""
+        if r and r.strip() in roles:
+            n["data"]["role_zh"] = roles[r.strip()]
+    return {"nodes": nodes, "links": g["links"]}
 
 
 @router.get("/nodes/{node_id}", summary="One node with its neighbours and links")
-async def get_node(node_id: str, user=Depends(get_current_user)):
+async def get_node(node_id: str, request: Request, user=Depends(get_current_user)):
     node = await store.get_node(user["user_id"], node_id)
     if not node:
         raise HTTPException(status_code=404, detail="Not found")
     neighbours = await store.neighbours(user["user_id"], node_id)
     from playbook.todo import names, todo_reason
+    from zh import wants_zh, zh_many
+    timeline = await usage.timeline(user["user_id"], node) if node["kind"] == "lesson" else []
+    d = node.get("data") or {}
+    fields = {"why": d.get("why") or (node.get("body") if node["kind"] == "lesson" else ""), "summary": d.get("summary"),
+              "outcome": d.get("outcome")}
+    want = [v for v in fields.values() if isinstance(v, str)] + [e.get("quote", "") for e in timeline if e["type"] != "used"]
+    zh = await zh_many(want) if wants_zh(request) else {}  # AI-written English, in Chinese for 中文 mode (cached)
+    node["data"] = {**d, **{f"{k}_zh": zh[v.strip()] for k, v in fields.items() if isinstance(v, str) and v.strip() in zh}}
+    if node["kind"] == "country" and d.get("zhida_answer") and not wants_zh(request):  # Zhida's Chinese, in English
+        from zh import en_one
+        node["data"]["zhida_answer_en"] = await en_one(d["zhida_answer"])
+    for e in timeline:
+        if e["type"] != "used" and (e.get("quote") or "").strip() in zh:
+            e["quote_zh"] = zh[e["quote"].strip()]
     return {"node": node, "neighbours": [_brief_node(n) for n in neighbours],
             "links": await store.links_of(user["user_id"], node_id),
-            "todo": todo_reason(node, await names(user["user_id"])),
-            "timeline": await usage.timeline(user["user_id"], node) if node["kind"] == "lesson" else []}
+            "todo": todo_reason(node, await names(user["user_id"])), "timeline": timeline}
 
 
 @router.get("/moments", summary="Learning moments: lessons taught in one conversation and applied in a later one")

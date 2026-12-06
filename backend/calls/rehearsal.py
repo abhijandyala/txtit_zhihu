@@ -77,7 +77,7 @@ def persona_names() -> list[str]:
     return list(PERSONAS)
 
 
-def buyer_plan(country: str, company: str, persona: Optional[str] = None) -> dict:
+def buyer_plan(country: str, company: str, persona: Optional[str] = None, brief: Optional[str] = None) -> dict:
     info = country_info(persona or country)
     p = PERSONAS.get(info.name, GENERIC)
     instructions = f"""You are {p['name']}, {p['role']} at {company} in {p['city']}, {info.name}. Your phone rings and you answer it.
@@ -93,6 +93,8 @@ WHAT YOU KNOW
 
 Let the caller speak first. When the conversation has reached a natural end, or after about five of your turns,
 close it politely in your own way and say goodbye."""
+    if brief:  # a practice scenario: a tougher or unusual buyer (also used by QA)
+        instructions += f"\n\nTHIS CALL'S SCENARIO (follow it; it overrides the character above where they differ)\n{brief.strip()}"
     return {"instructions": instructions, "tools": [], "language": info.language, "opening": None, "lesson_ids": [],
             "persona": f"{p['name']}, {p['role']} ({info.name})"}
 
@@ -145,12 +147,12 @@ class PipeSide:
 
 async def run_rehearsal(owner_id: str, contact_id: str, call_id: str, persona: Optional[str] = None,
                         max_turns: int = MAX_TURNS, max_minutes: float = MAX_MINUTES,
-                        on_event: Optional[Callable[[dict], Awaitable[None]]] = None) -> dict:
+                        on_event: Optional[Callable[[dict], Awaitable[None]]] = None, brief: Optional[str] = None) -> dict:
     contact = await store.get_node(owner_id, contact_id)
     company = (await store.neighbours(owner_id, contact_id, link_kind="works_at", node_kind="company") or [None])[0]
     countries = await store.neighbours(owner_id, contact_id, link_kind="in_country", node_kind="country")
     country = countries[0]["title"] if countries else ""
-    plan_b = buyer_plan(country, company["title"] if company else contact["title"], persona)
+    plan_b = buyer_plan(country, company["title"] if company else contact["title"], persona, brief)
 
     to_buyer, to_agent = Pipe(), Pipe()
     turns = {"them": 0, "nudged": False}
@@ -193,7 +195,7 @@ _running: set[asyncio.Task] = set()
 
 
 async def start_rehearsal(owner_id: str, contact_id: str, persona: Optional[str] = None,
-                          max_turns: int = MAX_TURNS) -> dict:
+                          max_turns: int = MAX_TURNS, brief: Optional[str] = None) -> dict:
     """Records the call and runs the rehearsal in the background. Poll GET /api/calls/{id}."""
     decision = await may_call(owner_id, contact_id, "rehearsal")
     if not decision.allowed:
@@ -206,7 +208,7 @@ async def start_rehearsal(owner_id: str, contact_id: str, persona: Optional[str]
 
     async def go():
         try:
-            await run_rehearsal(owner_id, contact_id, call_id, persona, max_turns)
+            await run_rehearsal(owner_id, contact_id, call_id, persona, max_turns, brief=brief)
         except Exception as e:
             logger.exception("rehearsal failed")
             await db().execute("UPDATE calls SET status = 'failed', error = $2 WHERE id = $1", call_id, str(e)[:300])

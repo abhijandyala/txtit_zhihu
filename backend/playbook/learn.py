@@ -58,20 +58,31 @@ Each lesson has a scope, the widest group it honestly applies to:
 - "country": about the business culture of this country, phrased so it helps with ANY contact there.
   Use it when the behaviour fits a well-known business-culture pattern of that country, for example
   group decision-making and slow consensus in Japan, relationship and trust before price in the Gulf,
-  the Friday-to-Saturday weekend in the UAE, or long lunches and late working hours in Spain.
+  the Friday-to-Saturday weekend in Saudi Arabia, or long lunches and late working hours in Spain.
   Do not use it for one person's private habits (their own schedule, their family).
 - "everyone": a selling lesson that would help with any contact anywhere.
 
 When a moment teaches both something about this person or company AND something cultural,
 prefer one lesson for each: the culture lesson is what helps the next contact in that country.
-If a country is given and the contact's behaviour fits a business-culture or market pattern of that country
-(how decisions are made, what they ask for before a meeting, required local certifications, pace, formality),
-include at least one "country" lesson that generalises it, without naming this company or person.
+If a country is given and the contact's behaviour fits a WELL-KNOWN business-culture or market pattern of that
+country (how decisions are made, documents expected before a meeting, required local certifications or labels,
+working hours and calendar, language, formality), include a "country" lesson that generalises it, without naming
+this company or person. Do NOT make a country lesson out of something any buyer anywhere might want: asking for
+references, a project deadline or client presentation, wanting terms in writing, price pressure. Those are
+"company" lessons (this buyer's process) or "everyone" lessons (good practice with any buyer). Ask yourself: would
+a seasoned exporter say "that's how they do it in <country>"? If not, it is not a country lesson.
 
 Lessons are advice for future conversations, NOT a to-do list for this one. "Send Ishigaki Denzai the catalogue"
 is a to-do (wrong); "Offer to email a catalogue, specifications and test reports before asking a Japanese buyer
 for a meeting" is a lesson (right). Never put a company name, person name or email address in a "country" or
 "everyone" lesson.
+
+Every lesson must be something the agent can actually do on its next call. The agent only knows what is in the
+exporter's company profile and never invents facts (prices, stock, lead times, certifications). So when the buyer
+asked for a fact the agent may not have, the lesson is about handling that topic, not about already knowing the
+answer: "Lead with verified PSE status" is wrong (the agent may not know it); "Bring up the product's PSE mark
+status with Japanese lighting buyers: state it if the profile confirms it, otherwise say the owner will confirm it
+by email" is right.
 
 Writing rules:
 - One sentence per lesson, starting with the action: "Offer...", "Send...", "Avoid...", "Ask...".
@@ -79,17 +90,30 @@ Writing rules:
   Bad: "Be polite." Bad: "Build rapport."
 - "why" quotes or closely paraphrases the moment in the conversation that taught the lesson.
 - Write in English. Keep any Chinese terms the owner used. Also give "zh": the same lesson as one short, natural
-  sentence in Simplified Chinese for the owner.
-- Never invent facts that are not in the conversation."""
+  sentence in Simplified Chinese for the owner, in business vocabulary: a meeting is 会面 / 开会 / 通话 (never 约会,
+  which means a date), the buyer is 买家 / 客户, the owner is 负责人.
+- Never invent facts that are not in the conversation.
+
+You also get the EXPORTER PROFILE: what the exporter sells and can show. A lesson may tell the agent to offer or send
+only what that profile lists (plus a catalogue and specifications). When the buyer wanted something the profile does
+not list (customer references, samples, price lists, a factory visit, a meeting with "the team"), the lesson is
+about handling that request honestly: "Tell buyers who ask for hotel references that the owner will reply about
+them by email", never "Send hotel references". Never describe the buyer's own prospects as the exporter's customers.
+
+No plans for one contact in any scope: no dates, deadlines or "this distributor's January review". A person or
+company lesson still reads as advice to remember about how they like to work ("Write to her in Spanish", "Contact them a
+few weeks before their yearly supplier review"), never a task tied to one item ("Confirm the catalogue language with
+her", "Send them X", "Use Spanish when emailing her the catalogue")."""
 
 
-def _prompt(it: Interaction) -> str:
+def _prompt(it: Interaction, profile: str = "") -> str:
     who = ", ".join(x for x in [
         f"contact: {it.contact}" if it.contact else "",
         f"company: {it.company}" if it.company else "",
         f"country: {it.country}" if it.country else "",
     ] if x) or "unknown"
-    lines = [f"Channel: {it.channel}", f"With: {who}"]
+    shown = profile.strip() or "(not filled in: only a catalogue and specifications may be offered)"
+    lines = [f"EXPORTER PROFILE:\n{shown}", "", f"Channel: {it.channel}", f"With: {who}"]
     if it.outcome:
         lines.append(f"Outcome noted by the owner: {it.outcome}")
     lines.append("")
@@ -98,8 +122,8 @@ def _prompt(it: Interaction) -> str:
     return "\n".join(lines)
 
 
-async def write_lessons(it: Interaction) -> Learned:
-    learned = await ai.ask_json(SYSTEM, _prompt(it), Learned)
+async def write_lessons(it: Interaction, profile: str = "") -> Learned:
+    learned = await ai.ask_json(SYSTEM, _prompt(it, profile), Learned)
     lessons = [l for l in learned.lessons if l.text.strip()][:MAX_LESSONS]
     if not lessons:
         raise ai.AIError("No lessons came back for this conversation")

@@ -1,7 +1,7 @@
 """The owner's company profile. Owner-only."""
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from company_profile import Profile, get_profile, save_profile
@@ -17,6 +17,9 @@ async def read_profile(user=Depends(get_current_user)):
 
 @router.put("", response_model=Profile, summary="Save your company profile")
 async def write_profile(body: Profile, user=Depends(get_current_user)):
+    if not body.company_name:  # spaces only count as empty: every draft, call and briefing needs the name
+        raise HTTPException(status_code=422, detail=[{"loc": ["body", "company_name"], "msg": "Company name is required",
+                                                      "type": "missing"}])
     saved = await save_profile(user["user_id"], body)
     from playbook.hub import ensure_hub
     await ensure_hub(user["user_id"])  # keep the "Your company" node's name and products current

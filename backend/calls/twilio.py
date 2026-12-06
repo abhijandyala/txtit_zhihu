@@ -10,6 +10,7 @@ and arrive in the stream's "start" message.)
 import base64
 import hashlib
 import hmac
+from urllib.parse import urlencode
 from typing import Iterable
 from xml.sax.saxutils import quoteattr
 
@@ -42,8 +43,13 @@ async def place_call(to: str, twiml: str, status_url: str, time_limit_s: int) ->
         ("StatusCallback", status_url), ("StatusCallbackMethod", "POST"),
         ("Timeout", "30"), ("TimeLimit", str(time_limit_s)),
     ] + [("StatusCallbackEvent", e) for e in ("initiated", "ringing", "answered", "completed")]
-    async with httpx.AsyncClient(timeout=20) as c:
-        r = await c.post(f"{API.format(sid=sid)}/Calls.json", data=data, auth=(sid, token))
+    try:
+        async with httpx.AsyncClient(timeout=20) as c:
+            # encoded by hand: the form repeats StatusCallbackEvent, and this httpx can't send a list of pairs as data=
+            r = await c.post(f"{settings.twilio_api_base}/2010-04-01/Accounts/{sid}/Calls.json", content=urlencode(data),
+                             headers={"Content-Type": "application/x-www-form-urlencoded"}, auth=(sid, token))
+    except httpx.HTTPError as e:  # Twilio down or unreachable: a clear failure, never an unhandled error
+        raise TwilioError(f"Twilio couldn't be reached ({type(e).__name__}). Try again in a few minutes.") from e
     if r.status_code >= 300:
         try:
             msg = r.json().get("message", r.text)
@@ -56,7 +62,7 @@ async def place_call(to: str, twiml: str, status_url: str, time_limit_s: int) ->
 async def hang_up(call_sid: str) -> None:
     sid, token = _auth()
     async with httpx.AsyncClient(timeout=15) as c:
-        await c.post(f"{API.format(sid=sid)}/Calls/{call_sid}.json", data={"Status": "completed"}, auth=(sid, token))
+        await c.post(f"{settings.twilio_api_base}/2010-04-01/Accounts/{sid}/Calls/{call_sid}.json", data={"Status": "completed"}, auth=(sid, token))
 
 
 def signature(url: str, params: Iterable[tuple[str, str]], auth_token: str) -> str:

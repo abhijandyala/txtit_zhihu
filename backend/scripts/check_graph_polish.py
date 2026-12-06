@@ -46,7 +46,8 @@ async def main() -> None:
         await store.update_node(OWNER, p["contact"]["id"], data={"is_team": True, "phone": "+97120551064732", "check": "polish",
                                                                  "email": "info@masaood.example"})
         await store.update_node(OWNER, p["company"]["id"], data={"check": "polish"})
-        japan = await store.find_by_title(OWNER, "country", "Japan")
+        japan = await store.find_by_title(OWNER, "country", "Japan") or \
+            (await store.ensure_people(OWNER, country="Japan"))["country"]  # a fresh database has no Japan yet
         vec = (await ai.embed([TODO]))[0]
         todo = await store.create_node(OWNER, "lesson", TODO, body="Sato asked for documents for internal review.", scope="country",
                                        lesson_type="rule", embedding=vec, data={"check": "polish", "source": "practice",
@@ -90,10 +91,15 @@ async def main() -> None:
         assert n1 == "Masaood Lights team" and n2 == "Masaood Lights Electrical Supplies team"
 
         print("\n[4] to-do lessons")
+        await store.ensure_people(OWNER, country="Japan", company="Ishigaki Denzai", contact="Sato")  # the company the to-do names
         known = await names(OWNER)
         flagged = todo_reason(await store.get_node(OWNER, todo["id"]), known)
         normal = await db().fetchrow("SELECT * FROM nodes WHERE owner_id = $1 AND kind = 'lesson' AND scope = 'country' AND id <> $2 "
                                      "AND data->>'source' = 'zhihu' LIMIT 1", OWNER, todo["id"])
+        if normal is None:  # a fresh database has no seeded country yet: make one ordinary country lesson to compare
+            made = await store.create_node(OWNER, "lesson", "Send the catalogue and specifications before asking for a meeting.",
+                                           scope="country", lesson_type="rule", data={"source": "zhihu", "zh": "先发目录和规格书，再约会面。"})
+            normal = await db().fetchrow("SELECT * FROM nodes WHERE id = $1", made["id"])
         print(f"    to-do lesson: {flagged!r}; a Zhihu country lesson: {todo_reason(dict(normal), known)!r}")
         assert flagged and "Ishigaki" in flagged and todo_reason(dict(normal), known) is None
 

@@ -90,7 +90,7 @@ async def main() -> None:
         db_draft = await out.create_draft(OWNER, b)
         await out.block(OWNER, "INFO@brillo.es", "said stop")
         print("7.", await refused(out.send(OWNER, db_draft["id"], fake_transport), "asked not to be contacted"))
-        print("8.", await refused(out.create_draft(OWNER, b, regenerate=True), "asked not to be contacted"))
+        print("8.", await refused(out.create_draft(OWNER, b, regenerate=True), "do-not-contact list"))
 
         c = await contact("Sinmail", "")
         nm = await out.create_draft(OWNER, c)

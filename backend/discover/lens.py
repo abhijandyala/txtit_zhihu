@@ -64,12 +64,23 @@ async def market_lens(country: str, product: str) -> dict:
 
     c_zh = zh_name(country)
     p_zh = await product_in_chinese(product)
+    # each Zhihu source may fail on its own (outage, Zhida's daily quota): use whatever answers
     posts, web = await asyncio.gather(
         zhihu.search(f"{c_zh} {p_zh} 出口 客户 经验", count=8),
         zhihu.global_search(f"{c_zh} {p_zh} 市场 经销商 进口", count=8),
+        return_exceptions=True,
     )
-    answer = await zhihu.zhida(
-        f"中国企业向{c_zh}出口{p_zh}，开发当地经销商和进口商客户时要注意什么？市场情况如何？请列出5点，尽量具体。")
+    posts = [] if isinstance(posts, Exception) else posts
+    web = [] if isinstance(web, Exception) else web
+    try:
+        answer = await zhihu.zhida(
+            f"中国企业向{c_zh}出口{p_zh}，开发当地经销商和进口商客户时要注意什么？市场情况如何？请列出5点，尽量具体。")
+    except zhihu.ZhihuError as e:
+        logger.warning(f"lens {country}: Zhida unavailable ({e})")
+        answer = ""
+    if not posts and not web and not answer:
+        raise zhihu.ZhihuError("Zhihu isn't answering right now")
+    degraded = not posts or not answer
 
     sources = [{**p, "kind": "zhihu"} for p in posts] + [{**w, "kind": "web"} for w in web]
     seen, uniq = set(), []
@@ -94,11 +105,14 @@ async def market_lens(country: str, product: str) -> dict:
         if not any(r["kind"] == "zhihu" for r in refs) and posts:
             refs.append(next(s for s in sources if s["kind"] == "zhihu"))
         points.append({"text": p.text, "zh": p.zh, "links": [link(r) for r in refs[:3]]})
+    if not points:  # nothing usable came back: no lens (the page hides it) rather than an empty box
+        raise zhihu.ZhihuError("Zhihu had nothing usable for this market right now")
     result = {
         "country": country, "country_zh": c_zh, "product": product, "product_zh": p_zh,
         "headline": lens.headline, "points": points, "zhida_answer": answer,
         "links": [link(s) for s in sources if s["kind"] == "zhihu"][:5],
     }
     logger.info(f"market_lens {country}/{product}: {len(points)} points from {len(posts)} posts + {len(web)} web")
-    await cache_put("lens", key, result)
+    if not degraded:  # a partial lens isn't kept: the next search asks Zhihu again
+        await cache_put("lens", key, result)
     return result

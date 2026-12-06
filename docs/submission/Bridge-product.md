@@ -46,7 +46,7 @@ This is from the demo data, which came from real runs of the product (AI-played 
 **Applied.** On the next Japanese call, with **中村亮佑 of Nakamura Corporation (株式会社ナカムラ・コーポレーション)**, a different buyer at a different company, the agent closed with:
 
 > 次のステップとして、カタログや仕様書、試験報告書と日本向けのPSEマークの取得状況の確認を、社内でご検討いただけるようメールでお送りします。
-> *"As a next step, I'll email you the catalog, specifications, test reports, and the status of the PSE mark for Japan so you can review them internally."*
+> *"As a next step, I'll email you the catalog, specifications, test reports, and information on the status of obtaining the PSE mark for Japan so you can review them internally."*
 
 Bridge's check after the call: *"Bridge offered to email the catalog, test reports, and PSE marking status together for internal review."* The lesson's strength went up, and in the playbook web the lesson now links the two calls (taught → used).
 
@@ -84,14 +84,14 @@ Zhihu answers are cached (Zhida allows 100 calls a day), so the demo stays fast.
 - **Mainland-China friendly:** the browser only talks to our domain. No Google fonts, no outside CDN, no third-party scripts (checked automatically: `scripts/check_no_external.sh`). First load is about 0.5 MB.
 - **Playbook** = a graph in Postgres: nodes (you, countries, companies, contacts, calls, emails, lessons) and typed links (`about`, `taught`, `used_in`…), plus embeddings for "find lessons like this". It exports to Markdown with [[links]] and opens in Obsidian.
 - **Calls:** Twilio streams phone audio to our server, which relays it to a realtime voice model. Browser calls use the same agent over a secure WebSocket. Afterwards the transcript is summarised, lessons are written and merged, and applied lessons are checked.
-- Frontend: React + Tailwind, fully bilingual (about 560 translated strings, checked by a script).
+- Frontend: React + Tailwind, fully bilingual (about 640 translated strings, checked by a script).
 
 ## 8. Safety and compliance
 
 | Rule | How it's enforced |
 |---|---|
 | **AI disclosure** | The first sentence of every call says it's an AI assistant calling for the owner, and that the call is transcribed. Checked in tests. |
-| **Consent before phoning** | Outside test mode, Bridge only phones a buyer who asked for a call, accepted a meeting or replied positively. |
+| **Consent before phoning** | Outside test mode, Bridge only phones a buyer who asked for a call, proposed a time, or has a meeting booked. A cold contact is never phoned. |
 | **Working hours only** | Live calls only on the buyer's weekdays, 09:00–18:00 *their* time; otherwise Bridge says the next good time. |
 | **Do-not-contact list** | A "no thanks" reply (e.g. *"No gracias, ya trabajamos con un proveedor"*) puts the address on the list, and Bridge never emails or calls it again. |
 | **Approval before anything is sent** | Every email and invite waits for the owner's click. A draft that still has a `[confirm …]` placeholder can't be sent. |
@@ -106,7 +106,7 @@ Estimated with the same conservative price table Bridge uses to cap demo spendin
 
 | Step | What it uses | Est. cost |
 |---|---|---|
-| Find | 1 search = 3 web searches + reasoning, returns about 6–10 buyers | ~$0.25 per search, so **~$0.03 per buyer** |
+| Find | 1 search = 3 web searches + reasoning, returns about 10–12 buyers | ~$0.25 per search, so **~$0.02–0.03 per buyer** |
 | Email + translations | One draft in their language + Chinese/English | **~$0.04** |
 | Sending + reply sorting | Resend email; a small model sorts the reply | **< $0.01** |
 | A 5-minute call | Realtime voice (~$0.30/min) + phone minutes (country dependent) + after-call summary and lessons | **~$1.60–2.50** |

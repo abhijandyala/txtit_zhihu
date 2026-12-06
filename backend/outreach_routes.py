@@ -50,7 +50,11 @@ async def make_draft(body: DraftIn, user=Depends(get_current_user)):
     except DraftError as e:
         raise HTTPException(status_code=404 if "not found" in str(e).lower() else 422, detail=str(e))
     except outreach.SendRefused as e:
+        await guard.give_back(user["user_id"], "ai_draft")  # refused before any AI work: no cost to the visitor
         raise _refused(e)
+    except Exception:  # the AI was down or the draft failed: this attempt doesn't count against the demo allowance
+        await guard.give_back(user["user_id"], "ai_draft")
+        raise
 
 
 @router.put("/messages/{message_id}", summary="Edit an unsent draft")
@@ -76,7 +80,13 @@ async def approve_and_send(message_id: str, user=Depends(get_current_user)):
 
 @router.get("/threads/{contact_id}", summary="Every email with one contact, oldest first")
 async def get_thread(contact_id: str, user=Depends(get_current_user)):
-    return {"messages": await outreach.thread(user["user_id"], contact_id)}
+    from playbook import store
+    node = await store.get_node(user["user_id"], contact_id)
+    if not node:
+        raise HTTPException(status_code=404, detail="No such contact")  # same answer whether it exists for someone else or not
+    reason = await outreach.block_reason(user["user_id"], node)
+    return {"messages": await outreach.thread(user["user_id"], contact_id), "blocked": reason is not None,
+            "blocked_reason": reason, "blocked_by_owner": reason == "Blocked by the owner"}
 
 
 class SimulateIn(BaseModel):
@@ -110,6 +120,22 @@ class BookIn(BaseModel):
     minutes: int = Field(30, ge=15, le=120)
 
 
+@router.post("/contacts/{contact_id}/block", summary="The owner puts a contact on the do-not-contact list")
+async def block_contact(contact_id: str, user=Depends(get_current_user)):
+    r = await outreach.block_contact(user["user_id"], contact_id)
+    if r is None:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    return r
+
+
+@router.delete("/contacts/{contact_id}/block", summary="Take a contact off the do-not-contact list")
+async def unblock_contact(contact_id: str, user=Depends(get_current_user)):
+    r = await outreach.unblock_contact(user["user_id"], contact_id)
+    if r is None:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    return r
+
+
 @router.get("/slots", summary="The next call times that work in both time zones (and the lessons applied)")
 async def slots(contact_id: str, user=Depends(get_current_user)):
     try:
@@ -126,6 +152,8 @@ async def book_meeting(body: BookIn, user=Depends(get_current_user)):
         return await schedule.book(user["user_id"], body.contact_id, body.start_utc, body.minutes)
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
+    except outreach.SendRefused as e:
+        raise _refused(e)
 
 
 @router.get("/meetings", summary="Meetings with one contact")

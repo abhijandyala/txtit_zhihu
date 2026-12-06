@@ -48,7 +48,8 @@ async def main() -> None:
     async with httpx.AsyncClient(base_url=BASE, timeout=600) as c:
         r = await c.post("/auth/demo", params={"shared": 1})
         assert r.status_code == 200, r.text
-        assert (await c.get("/playbook/graph")).json()["nodes"] == [], "demo playbook should start empty"
+        start = (await c.get("/playbook/graph")).json()["nodes"]
+        assert [n["kind"] for n in start] in ([], ["you"]), "demo playbook should start empty (only the 'Your company' hub)"
 
         step(1, "Seed 4 countries from Zhihu")
         r = (await c.post("/playbook/seed-countries",

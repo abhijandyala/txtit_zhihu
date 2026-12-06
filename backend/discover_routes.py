@@ -23,12 +23,12 @@ class SaveIn(BaseModel):
 @router.post("", summary="Start a discovery (runs in the background, 1-3 minutes the first time)")
 async def start(body: DiscoverIn, user=Depends(get_current_user)):
     import guard
-    await guard.check(user["user_id"], "discovery")  # demo accounts: 3 searches a day
+    await guard.take(user["user_id"], "discovery")  # demo accounts: 3 searches a day (counted atomically)
     try:
         job_id = await jobs.start(user["user_id"], body.goal)
-        await guard.add(user["user_id"], "discovery")
         return {"id": job_id}
     except jobs.DiscoveryError as e:
+        await guard.give_back(user["user_id"], "discovery")  # it never started: don't charge the visitor
         raise HTTPException(status_code=409 if "already running" in str(e) else 422, detail=str(e))
 
 
@@ -45,6 +45,12 @@ async def get_discovery(job_id: str, lang: str = "en", user=Depends(get_current_
     if lang == "zh" and job["status"] == "done":  # Chinese for the matches, made once and saved
         from discover.translate import add_chinese
         job["result"] = await add_chinese(user["user_id"], job)
+        from zh import zh_many  # people's job titles from the websites (not saved: cached per title)
+        people = [x for c in (job["result"] or {}).get("candidates", []) for x in ((c.get("contacts") or {}).get("people") or [])]
+        roles = await zh_many([x.get("role", "") for x in people])
+        for x in people:
+            if x.get("role") in roles:
+                x["role_zh"] = roles[x["role"]]
     return {k: job[k] for k in ("id", "goal", "status", "progress", "result", "error", "created_at", "updated_at")}
 
 

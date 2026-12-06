@@ -55,7 +55,8 @@ class Rewrite(BaseModel):
 
 SYSTEM = """A sales playbook lesson was written as a one-off to-do for one buyer. Rewrite it as reusable advice for
 ANY buyer the lesson is filed under ({scope}). Keep what was learned (the behaviour, the documents, the timing),
-drop company names, people's names and email addresses. One sentence starting with the action ("Offer…", "Send…",
+drop company names, people's names, email addresses, and dates or deadlines that belong to that one buyer (their
+"January review", "the 20th"). One sentence starting with the action ("Offer…", "Send…",
 "Ask…", "Avoid…"). Also give zh: the same advice as one short sentence in Simplified Chinese, and why: one short
 sentence on what you changed."""
 

@@ -34,7 +34,9 @@ CALL_COLS = """id, owner_id, contact_id, channel, status, test_mode, to_number, 
 
 
 class CallRefused(RuntimeError):
-    pass
+    def __init__(self, message: str, decision=None):
+        super().__init__(message)
+        self.decision = decision  # the CallDecision behind it (rule code + params for the page's own text)
 
 
 async def get_call(owner_id: str, call_id: str) -> Optional[dict]:
@@ -66,7 +68,7 @@ def public_urls() -> tuple[str, str]:
 async def start_phone_call(owner_id: str, contact_id: str, dial: Dial = twilio.place_call) -> dict:
     decision = await may_call(owner_id, contact_id, "phone")
     if not decision.allowed:
-        raise CallRefused(decision.reason)
+        raise CallRefused(decision.reason, decision)
     ws_url, status_url = public_urls()
     call_id = f"call_{uuid.uuid4().hex[:12]}"
     token = secrets.token_urlsafe(24)
@@ -179,7 +181,9 @@ async def handle_status(call_id: str, form: dict[str, str]) -> Optional[str]:
     if not new or not row:
         return None
     current = row["status"]
-    if current in ("completed", "failed", "no_answer") or ORDER.index(new) <= ORDER.index(current):
+    if current in ("completed", "failed", "no_answer"):
+        return current  # finished: a late or replayed callback changes nothing
+    if ORDER.index(new) <= ORDER.index(current):
         new = current
     if new == "completed" and not row["transcript"] and form.get("CallDuration", "0") == "0":
         new = "no_answer"

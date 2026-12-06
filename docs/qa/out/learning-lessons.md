@@ -1,0 +1,94 @@
+# Lessons from 12 conversations (card 7.24)
+
+- ✅ **[everyone, strength 2]** Acknowledge exactly what references the buyer wants and, if the exporter profile does not verify them, say the owner will follow up by email on what can be shared rather than making a broad claim.
+  - 中文：明确客户需要哪些案例；如果公司资料无法核实，就说明负责人会通过邮件回复哪些案例可以提供，不要笼统声称已有很多客户。
+  - from: call with Marta Gil (Electro Valencia, Spain)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. This is reusable advice for any buyer. It calls for an honest email follow-up without promising unverified references. The Chinese is clear, though “回复哪些案例可以提供” would read more naturally as “通过邮件说明可以分享哪些案例”。
+- ✅ **[company, strength 1]** Ask early what named Spanish hotel projects would meet Electro Valencia’s reference requirement before it introduces a new lighting supplier to its hotel clients.
+  - 中文：尽早问清楚，电材经销商向酒店客户推荐新的照明供应商前，需要看到哪些具名的西班牙酒店项目案例。
+  - from: call with Marta Gil (Electro Valencia, Spain)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. The English lesson captures Electro Valencia’s supplier review process. The agent can clarify what would count as a reference without claiming to have any. The Chinese is clear, but “电材经销商” makes the lesson sound broader than this company, and “具名的西班牙酒店项目案例” is a little stiff.
+- ✅ **[company, strength 1]** Ask how far ahead of the company's supplier review they prefer to receive product materials so they have time for internal evaluation.
+  - 中文：询问客户希望在供应商评审前多久收到产品资料，以便留出内部评估时间。
+  - from: email with Yamada Taro (Tokai Shomei Co., Ltd., Japan)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable advice for dealing with this company’s supplier review process. Asking about timing requires no additional exporter facts and does not promise to provide test reports.
+- ✅ **[company, strength 1]** Ask which specifications the designer needs to show the client, and offer to email those specifications while the owner checks the sample request.
+  - 中文：询问设计师需要向客户展示哪些产品参数，并提出在负责人核实样品需求期间先邮件提供相关规格资料。
+  - from: call with Fatima Al Mansoori (Abu Dhabi Hospitality Interiors, United Arab Emirates)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. Reusable guidance for this company's designer-to-client workflow. The agent can offer specifications without promising samples or a shipping date. The Chinese is clear, though “先通过邮件发送相关规格资料” would sound more natural.
+- ✅ **[country, strength 1]** Bring up PSE mark status with Japanese lighting buyers, state it only if the exporter profile confirms it, and otherwise say the owner will confirm it by email.
+  - 中文：与日本照明买家沟通时主动说明PSE标志情况，仅在企业资料明确记载时直接答复，否则告知买家将由负责人邮件确认。
+  - from: call with Tanaka Kenji (Osaka Lumina Trading, Japan)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. This is reusable advice for the Japanese lighting market. The profile does not confirm PSE status, so the agent should say the owner will follow up by email rather than imply compliance. The Chinese is clear, though “PSE标志情况” sounds slightly stiff.
+- ✅ **[person, strength 1]** Contact Klaus by email rather than calling him without an appointment, and let him decide when to reply.
+  - 中文：联系 Klaus 时先发邮件，不要未经预约就打电话，让他在方便时回复。
+  - from: call with Klaus Hoffmann (Elektro Hoffmann KG, Germany)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is a standing communication preference for Klaus, not a one-time task or a rule about German buyers. The agent can follow it without any additional exporter facts.
+- ✅ **[everyone, strength 1]** Flag urgent quote requests to the owner with the buyer’s exact cutoff and time zone, and avoid promising a reply by that time without confirmation.
+  - 中文：遇到紧急报价，向负责人注明客户的确切截止时间和时区，未获确认前不要承诺按时回复。
+  - from: email with Procurement team (Al Noor Electrical Trading, United Arab Emirates)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable advice for any buyer. The agent can pass the buyer’s exact cutoff and time zone to the owner without knowing the price or promising a reply. The Chinese is natural and faithful to the English.
+- ✅ **[company, strength 1]** Highlight slim LED panels with a warm 2700K option when discussing the company's boutique-hotel projects.
+  - 中文：与这家公司谈精品酒店项目时，重点介绍可选2700K暖光的超薄LED面板灯。
+  - from: call with Lucía Martín (Iluminación Levante SL, Spain)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable advice for conversations with this company. The buyer said its boutique-hotel customers ask for 2700K, and the exporter profile lists slim LED panels with that warm-light option.
+- ✅ **[everyone, strength 1]** Highlight the confirmed warranty length when a price-focused buyer compares you with an incumbent supplier.
+  - 中文：当重视价格的买家拿现有供应商做比较时，主动强调已确认的质保年限。
+  - from: call with Stefan Bauer (Münchner Lichtvertrieb, Germany)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. This is reusable advice for buyers in any market, and the profile confirms a five-year warranty. The Chinese is clear, though “拿现有供应商做比较” is slightly awkward; “将你方与现有供应商进行比较” makes the comparison clearer.
+- ✅ **[company, strength 1]** Highlight the warm 2700K LED panels when discussing Gulf Fitout Contracting’s hotel fit-out work.
+  - 中文：与 Gulf Fitout Contracting 聊酒店装修项目时，可重点介绍 2700K 暖光 LED 面板灯。
+  - from: call with Omar Haddad (Gulf Fitout Contracting, United Arab Emirates)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable advice for conversations about the company’s hotel fit-out projects. The 2700K warm-light panels are listed in the exporter profile, and company names are allowed in company-scoped lessons.
+- ✅ **[person, strength 1]** Keep emails to Javier to a few lines and lead with hotel lighting options, such as slim LED panels available in warm 2700K, rather than company history or the full product range.
+  - 中文：给哈维尔的邮件控制在几行以内，先介绍酒店适用的产品，例如可选 2700K 暖光的超薄 LED 面板灯，不必展开公司历史或完整产品线。
+  - from: email with Javier Ruiz (Distribuciones Eléctricas Sur, Spain)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable advice about Javier’s stated preferences, and the profile lists slim LED panels with a warm 2700K option. Names are allowed at person scope. The Chinese is natural and faithful. The lesson could also capture Javier’s explicit request to write in Spanish.
+- ✅ **[company, strength 1]** Keep tender replies to the requested FOB price when procurement asks for the number only, and say the owner will confirm it if the profile does not list it.
+  - 中文：客户要求投标只报FOB价格时，不附宣传册；若资料里没有报价，就说明将由负责人确认。
+  - from: email with Procurement team (Al Noor Electrical Trading, United Arab Emirates)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable guidance for this company’s procurement requests. The agent can keep the reply brief, omit the brochure, and say the owner will confirm the FOB price rather than inventing a quote.
+- ✅ **[country, strength 1]** Make time for a coffee or an introductory chat with UAE buyers who want to get to know you before moving into a sales discussion.
+  - 中文：阿联酋客户希望先认识彼此时，先留出时间喝杯咖啡或聊一聊，再谈业务。
+  - from: call with Omar Haddad (Gulf Fitout Contracting, United Arab Emirates)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. This is reusable advice for UAE buyers who signal that they want to build rapport first. It does not assume the owner will attend the fair. The Chinese is clear, though “想先互相了解” is more idiomatic than “希望先认识彼此.”
+- ✅ **[country, strength 3]** Offer a catalogue and specifications for internal review before asking Japanese buyers to schedule a meeting, and give their team time to reach consensus.
+  - 中文：邀请日本买家开会前，先提供产品目录和规格资料供内部评估，并预留团队达成共识的时间。
+  - from: call with Tanaka Kenji (Osaka Lumina Trading, Japan)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable guidance for conversations with Japanese buyers, not a task for this contact. The agent can offer a catalogue and specifications without promising test reports or claiming PSE certification.
+- ✅ **[company, strength 1]** Offer the catalogue for this company's internal review and tell them the owner will confirm by email whether the requested test reports are available.
+  - 中文：向这家公司提供产品目录供内部评估，并说明所需检测报告能否提供将由负责人邮件确认。
+  - from: call with Tanaka Kenji (Osaka Lumina Trading, Japan)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. This is reusable advice for conversations with this company: it reviews materials internally before deciding whether to proceed. The agent can offer the catalogue and say the owner will confirm report availability by email without promising the reports or claiming PSE certification. The Chinese is clear, though “将由负责人邮件确认” would read more naturally as “负责人会通过邮件确认是否能提供所需的检测报告”。
+- ✅ **[company, strength 1]** Offer the technical specifications up front and explain that the owner will follow up by email about the CE Declaration of Conformity and EPREL registration number if those details are not verified in the profile.
+  - 中文：先提供技术规格；若资料中未核实CE符合性声明或EPREL注册编号，就说明负责人会通过邮件跟进。
+  - from: email with Anna Weber (Lichttechnik Weber GmbH, Germany)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. The lesson captures this company's preference for documents before a call. Technical specifications can be offered up front. The profile confirms CE certification, but not the declaration itself or the EPREL registration number, so email follow-up avoids claiming either has been verified.
+- ✅ **[everyone, strength 1]** Repeat back the requested sample quantity, destination, and arrival window, then say the owner will confirm availability and delivery timing by email without promising shipment.
+  - 中文：复述客户所需的样品数量、收货地点和到货时间，再说明负责人会邮件确认能否提供样品及预计到货时间，不要直接承诺发货。
+  - from: call with Fatima Al Mansoori (Abu Dhabi Hospitality Interiors, United Arab Emirates)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable advice for any buyer. The agent can recap the buyer’s request and defer confirmation to the owner by email without claiming samples are available or promising shipment.
+- ✅ **[country, strength 1]** Schedule calls with Spanish buyers in the local morning to avoid the extended lunch break, often around 2–4 p.m.
+  - 中文：给西班牙买家打电话时，优先选当地上午，避开通常在下午两点到四点的午休时段。
+  - from: call with Lucía Martín (Iluminación Levante SL, Spain)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable scheduling advice, not a follow-up task for Lucía. She describes the lunch break as a local norm rather than a personal habit, and the lesson frames it as a tendency. No additional exporter facts are needed. The Chinese is natural and faithful.
+- ❌ **[company, strength 1]** State the confirmed warranty length and tell the buyer the owner will follow up by email about detailed terms that are not in the profile.
+  - 中文：说明已确认的质保年限，并告知买家，资料中未列明的具体条款将由负责人通过邮件回复。
+  - from: call with Stefan Bauer (Münchner Lichtvertrieb, Germany)
+  - review: advice True, actionable True, scope False, no names True, Chinese 5/5. The profile confirms a five-year warranty, and referring unlisted terms to the owner is actionable. The lesson is a general response strategy, not a description of how this buyer’s company works, so it fits everyone scope.
+- ✅ **[country, strength 2]** Use a formal, concise first email with German lighting buyers and offer technical specifications before proposing a call.
+  - 中文：首次给德国照明买家发邮件时，措辞正式简洁，先提供技术规格，再提议通话。
+  - from: email with Anna Weber (Lichttechnik Weber GmbH, Germany)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. This is reusable market guidance for German lighting buyers, not a follow-up task for Anna. Technical specifications can always be offered. The Chinese is clear; “德国照明行业的买家” sounds more natural than “德国照明买家.”
+- ✅ **[person, strength 1]** Use Spanish for Lucía's written follow-ups and confirm with the owner whether a Spanish catalogue is available before promising one.
+  - 中文：给Lucía的书面跟进用西班牙语，承诺提供西语版产品目录前，先向负责人确认是否有该版本。
+  - from: call with Lucía Martín (Iluminación Levante SL, Spain)
+  - review: advice True, actionable True, scope True, no names True, Chinese 4/5. This is reusable advice for future follow-ups with Lucía and reflects her stated language preference. The agent can check with the owner without assuming that a Spanish catalogue exists. The Chinese is clear, though “给Lucía的书面跟进用西班牙语” is slightly stiff.
+- ✅ **[person, strength 1]** When Omar asks to meet the owner at a trade show, say the owner will confirm attendance rather than promising a meeting.
+  - 中文：奥马尔提出在展会上与负责人见面时，说明将由负责人确认是否参展，不要先承诺会面。
+  - from: call with Omar Haddad (Gulf Fitout Contracting, United Arab Emirates)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is reusable advice for handling Omar’s request, not a one-off follow-up or a claim about all UAE buyers. The agent can defer to the owner without promising attendance or a meeting. The Chinese reads naturally; “是否到场” would be more precise if the owner might attend without exhibiting.
+- ✅ **[country, strength 1]** Write first outreach to Spanish distributors in Spanish unless the buyer has indicated another language preference.
+  - 中文：首次联系西班牙经销商时，除非客户明确偏好其他语言，否则用西班牙语。
+  - from: email with Javier Ruiz (Distribuciones Eléctricas Sur, Spain)
+  - review: advice True, actionable True, scope True, no names True, Chinese 5/5. This is forward-looking advice for outreach to distributors in Spain, not a follow-up task for Javier. It requires no additional exporter facts. The Chinese is natural and faithful.

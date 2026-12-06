@@ -7,6 +7,7 @@ import BriefingModal from "../components/BriefingModal";
 import ContactPanel from "../components/outreach/ContactPanel";
 import { api, errMsg } from "../lib/api";
 import { useT } from "../i18n";
+import LoadError from "../components/LoadError";
 
 // Where the conversation stands, in a few words.
 function OutreachLabel({ s }) {
@@ -23,7 +24,7 @@ function OutreachLabel({ s }) {
 
 // Everyone in the playbook you could contact, with their company, country and how to reach them.
 export default function Contacts() {
-  const { t, country: countryName } = useT();
+  const { t, pick, person, country: countryName } = useT();
   const [graph, setGraph] = useState(null);
   const [briefFor, setBriefFor] = useState(null);
   const [open, setOpen] = useState(null); // contact id with the panel open
@@ -34,16 +35,18 @@ export default function Contacts() {
   const loadSummary = () =>
     api.get("/outreach/summary").then(({ data }) => setSummary(data)).catch(() => {});
 
-  useEffect(() => {
+  const [loadErr, setLoadErr] = useState(null);
+  const loadGraph = () => {
+    setLoadErr(null);
     api
       .get("/playbook/graph")
       .then(({ data }) => setGraph(data))
-      .catch((e) => {
-        toast.error(errMsg(e));
-        setGraph({ nodes: [], links: [] });
-      });
+      .catch((e) => setLoadErr(errMsg(e)));
+  };
+  useEffect(() => {
+    loadGraph();
     loadSummary();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = useMemo(() => {
     if (!graph) return [];
@@ -71,6 +74,7 @@ export default function Contacts() {
     setParams({}, { replace: true });
   }, [graph]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (loadErr) return <LoadError error={loadErr} onRetry={loadGraph} />;
   if (!graph)
     return (
       <div className="flex h-screen items-center justify-center">
@@ -118,11 +122,15 @@ export default function Contacts() {
                     <td className="px-4 py-3">
                       <p className="flex items-center gap-1.5 font-medium text-slate-900">
                         {summary.contacts[c.id]?.needs_reply && <span className="h-2 w-2 rounded-full bg-teal-600" title={t("contacts.newReply")} data-testid="reply-dot" />}
-                        {c.title}
+                        {person(c.title)}
+                        {((d.email && (summary.blocked || []).includes(d.email.trim().toLowerCase())) ||
+                          (d.phone && (summary.blocked || []).includes("tel:" + d.phone.replace(/[^\d+]/g, "")))) && (
+                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700" data-testid="dnc-row-chip">{t("contacts.dncChip")}</span>
+                        )}
                       </p>
                       <OutreachLabel s={summary.contacts[c.id]} />
                       <p className="text-xs text-slate-500">
-                        {d.role || c.body || ""}
+                        {pick(d.role || c.body || "", d.role_zh)}
                         {talked && <span className="ml-1 rounded bg-teal-50 px-1.5 text-teal-700">{t("contacts.talked")}</span>}
                       </p>
                     </td>

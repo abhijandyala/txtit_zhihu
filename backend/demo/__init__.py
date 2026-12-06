@@ -39,10 +39,12 @@ ROLE = re.compile(r"^(info|sales|ventas|comercial|contact|contacto|hello|hola|of
 _types: dict[str, dict[str, str]] = {}
 
 
-async def _column_types(table: str) -> dict[str, str]:
+async def _column_types(table: str, conn=None) -> dict[str, str]:
+    """A table's column types. Inside a transaction pass its connection: asking the pool for a second one while
+    holding the first deadlocks when many visitors load at once (every pooled connection waiting for another)."""
     if table not in _types:
-        rows = await db().fetch("SELECT column_name, udt_name FROM information_schema.columns WHERE table_name = $1 "
-                                "ORDER BY ordinal_position", table)
+        rows = await (conn or db()).fetch("SELECT column_name, udt_name FROM information_schema.columns WHERE table_name = $1 "
+                                          "ORDER BY ordinal_position", table)
         _types[table] = {r["column_name"]: r["udt_name"] for r in rows}
     return _types[table]
 
@@ -147,9 +149,20 @@ def _shifted(v: Optional[str], delta: timedelta) -> Optional[datetime]:
     return None if v is None else datetime.fromisoformat(v) + delta
 
 
+_snap_cache: dict = {}
+
+
+def _snapshot() -> dict:
+    """The parsed snapshot, read once (re-read only if the file changes): every visitor used to parse it again."""
+    mtime = SNAPSHOT.stat().st_mtime
+    if _snap_cache.get("mtime") != mtime:
+        _snap_cache.update(mtime=mtime, data=json.loads(SNAPSHOT.read_text()))
+    return _snap_cache["data"]
+
+
 async def load(owner_id: str, snap: Optional[dict] = None) -> dict:
     t0 = time.monotonic()
-    snap = snap or json.loads(SNAPSHOT.read_text())
+    snap = snap or _snapshot()
     tables = snap["tables"]
     built = datetime.fromisoformat(snap["built_at"])
     delta = datetime.now(timezone.utc) - built
@@ -173,7 +186,7 @@ async def load(owner_id: str, snap: Optional[dict] = None) -> dict:
                     rows = sorted(rows, key=lambda r: r["created_at"])
                 if not rows:
                     continue
-                types = await _column_types(t)
+                types = await _column_types(t, conn)
                 cols = [c for c in rows[0] if c in types]
                 values = []
                 for r in rows:
@@ -220,3 +233,22 @@ async def sweep_guests() -> int:
     if n:
         logger.info(f"removed {n} demo guest account(s) older than {GUEST_HOURS} h")
     return n
+
+
+async def warm_up() -> None:
+    """After a start: open the demo story once in the background so its one-time AI work (picking and translating the
+    learning moments' quotes) is cached before the first visitor arrives. A temporary guest, deleted afterwards."""
+    if not SNAPSHOT.exists():
+        return
+    uid = None
+    try:
+        uid = await new_guest()
+        from owner.today import today
+        t0 = time.monotonic()
+        await today(uid)
+        logger.info(f"demo warm-up done in {time.monotonic() - t0:.1f} s")
+    except Exception:
+        logger.exception("demo warm-up failed (the first visitor will just wait a little longer)")
+    finally:
+        if uid:
+            await db().execute("DELETE FROM users WHERE user_id = $1", uid)

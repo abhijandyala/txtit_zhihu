@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { api, errMsg } from "../../lib/api";
 import { useT } from "../../i18n";
-import { KIND, moodColor, visualKind } from "./theme";
+import { KIND, moodColor, visualKind, nodeTitle } from "./theme";
 
 const Badge = ({ color, children }) => (
   <span className="rounded-md px-2 py-0.5 text-xs font-medium" style={{ background: `${color}22`, color }}>
@@ -115,7 +115,7 @@ function Timeline({ events, onSelect }) {
                 </a>
               )
             ) : (
-              e.quote && e.type !== "used" && <p className="mt-0.5 text-xs text-slate-500">{e.quote}</p>
+              e.quote && e.type !== "used" && <p className="mt-0.5 text-xs text-slate-500">{pick(e.quote, e.quote_zh)}</p>
             )}
           </li>
         ))}
@@ -125,7 +125,7 @@ function Timeline({ events, onSelect }) {
 }
 
 export default function NodePanel({ nodeId, version, onSelect, onClose, onChanged }) {
-  const { t, lang, pick } = useT();
+  const { t, lang, pick, person } = useT();
   const [state, setState] = useState({ loading: true });
 
   useEffect(() => {
@@ -174,8 +174,7 @@ export default function NodePanel({ nodeId, version, onSelect, onClose, onChange
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4 text-sm">
         <div>
-          <h2 className="font-display text-lg font-semibold leading-snug text-slate-900">{node.kind === "you" ? pick(node.title, d.company_name_zh) : pick(node.title, d.zh)}</h2>
-          {d.zh && <p className="mt-1 text-slate-500">{lang === "zh" ? node.title : d.zh}</p>}
+          <h2 className="font-display text-lg font-semibold leading-snug text-slate-900">{node.kind === "you" ? pick(node.title, d.company_name_zh) : nodeTitle(node, t, pick, person)}</h2>
         </div>
 
         {todo && <RewriteAsAdvice node={node} reason={todo} onDone={onChanged} />}
@@ -205,14 +204,14 @@ export default function NodePanel({ nodeId, version, onSelect, onClose, onChange
         {node.kind === "lesson" && (d.why || node.body) && (
           <section>
             <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("playbook.panel.why")}</h3>
-            <p className="text-slate-700">{d.why || node.body}</p>
+            <p className="text-slate-700">{pick(d.why || node.body, d.why_zh)}</p>
           </section>
         )}
 
         {node.kind === "interaction" && (
           <section className="space-y-2">
-            {d.summary && <p className="text-slate-700">{d.summary}</p>}
-            {d.outcome && <p className="text-slate-500">{t("playbook.panel.outcome", { outcome: d.outcome })}</p>}
+            {d.summary && <p className="text-slate-700">{pick(d.summary, d.summary_zh)}</p>}
+            {d.outcome && <p className="text-slate-500">{t("playbook.panel.outcome", { outcome: pick(d.outcome, d.outcome_zh) })}</p>}
             <details>
               <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-400">
                 {t("playbook.panel.transcript")}
@@ -229,7 +228,7 @@ export default function NodePanel({ nodeId, version, onSelect, onClose, onChange
             <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-400">
               {t("playbook.panel.zhida", { country: pick(node.title, d.zh) })}
             </summary>
-            <p className="mt-2 whitespace-pre-wrap text-xs text-slate-600">{d.zhida_answer}</p>
+            <p className="mt-2 whitespace-pre-wrap text-xs text-slate-600">{lang === "en" && d.zhida_answer_en ? d.zhida_answer_en : d.zhida_answer}</p>
           </details>
         )}
 
@@ -265,7 +264,7 @@ export default function NodePanel({ nodeId, version, onSelect, onClose, onChange
                 return (
                   <li key={n.id}>
                     <button onClick={() => onSelect(n.id)} className="text-left text-slate-700 hover:text-slate-950 hover:underline">
-                      {pick(n.title, n.data?.zh)}
+                      {nodeTitle(n, t, pick, person)}
                       {ev && ev.effect !== "taught" && <span className="ml-1 text-xs text-slate-400">({t(`playbook.effect.${ev.effect}`)})</span>}
                     </button>
                   </li>
@@ -283,7 +282,7 @@ export default function NodePanel({ nodeId, version, onSelect, onClose, onChange
                 <li key={`${n.id}-${n.link_kind}`} className="flex items-start gap-2">
                   <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: KIND[visualKind(n)]?.color }} />
                   <button onClick={() => onSelect(n.id)} className="text-left text-slate-700 hover:text-slate-950 hover:underline">
-                    {pick(n.title, n.data?.zh)}
+                    {nodeTitle(n, t, pick, person)}
                   </button>
                 </li>
               ))}

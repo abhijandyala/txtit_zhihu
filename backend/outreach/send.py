@@ -20,12 +20,14 @@ import httpx
 from company_profile import get_profile
 from core import db
 from outreach.write import draft_first_email
+from playbook import store
 from settings import settings
 
 logger = logging.getLogger("bridge.outreach")
 
 RESEND_URL = "https://api.resend.com/emails"
-EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# a plain address only: no quotes, brackets, spaces or HTML (what a person types, or what a website lists)
+EMAIL = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$")
 PLACEHOLDER = re.compile(r"\[confirm[^\]]*\]", re.I)  # left for the owner to fill in (follow-up drafts)
 MSG_COLS = ("id, contact_id, direction, status, kind, language, subject, body, subject_en, body_en, subject_zh, "
             "body_zh, to_email, real_to_email, from_email, provider_id, in_reply_to, classification, lesson_ids, "
@@ -48,7 +50,7 @@ async def dry_run_transport(payload: dict) -> str:
 async def resend_transport(payload: dict) -> str:
     settings.require("RESEND_API_KEY")
     async with httpx.AsyncClient(timeout=30) as c:
-        r = await c.post(RESEND_URL, json=payload, headers={"Authorization": f"Bearer {settings.resend_api_key}"})
+        r = await c.post(f"{settings.resend_api_base}/emails", json=payload, headers={"Authorization": f"Bearer {settings.resend_api_key}"})
     body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
     if r.status_code >= 300 or "id" not in body:
         raise SendRefused(f"Resend refused the email ({r.status_code}): {body.get('message') or r.text[:200]}")
@@ -75,6 +77,44 @@ async def is_blocked(owner_id: str, email: str) -> bool:
                                     owner_id, email.strip()))
 
 
+async def block_contact(owner_id: str, contact_id: str, reason: str = "Blocked by the owner") -> Optional[dict]:
+    """The owner puts a contact on the do-not-contact list by hand: their email and phone number."""
+    from calls.rules import phone_key
+    contact = await store.get_node(owner_id, contact_id)
+    if not contact or contact["kind"] != "contact":
+        return None
+    d = contact.get("data") or {}
+    keys = [x for x in ((d.get("email") or "").strip(), phone_key(d["phone"]) if d.get("phone") else "") if x]
+    for k in keys:
+        await block(owner_id, k, reason)
+    return {"contact_id": contact_id, "blocked": keys}
+
+
+async def unblock_contact(owner_id: str, contact_id: str) -> Optional[dict]:
+    """Take a contact off the list again (the owner's own block; a buyer's 'stop' reply should stay)."""
+    from calls.rules import phone_key
+    contact = await store.get_node(owner_id, contact_id)
+    if not contact or contact["kind"] != "contact":
+        return None
+    d = contact.get("data") or {}
+    keys = [x.lower() for x in ((d.get("email") or "").strip(), phone_key(d["phone"]) if d.get("phone") else "") if x]
+    await db().execute("""DELETE FROM do_not_contact WHERE owner_id = $1 AND email = ANY($2::text[])
+                          AND reason = 'Blocked by the owner'""", owner_id, keys)
+    return {"contact_id": contact_id, "unblocked": keys}
+
+
+async def block_reason(owner_id: str, contact: dict) -> Optional[str]:
+    """Why a contact is on the do-not-contact list (their address, number, or a 'stop' they sent from elsewhere)."""
+    from calls.rules import phone_key
+    d = contact.get("data") or {}
+    keys = [x for x in ((d.get("email") or "").strip(), phone_key(d["phone"]) if d.get("phone") else "") if x]
+    return await db().fetchval(
+        """SELECT reason FROM do_not_contact dnc WHERE dnc.owner_id = $1 AND (lower(dnc.email) = ANY($2::text[])
+             OR lower(dnc.email) IN (SELECT lower(from_email) FROM messages WHERE owner_id = $1 AND contact_id = $3
+                                       AND direction = 'in' AND from_email IS NOT NULL))
+           ORDER BY dnc.created_at LIMIT 1""", owner_id, [k.lower() for k in keys], contact["id"])
+
+
 async def block(owner_id: str, email: str, reason: str) -> None:
     await db().execute("""INSERT INTO do_not_contact (owner_id, email, reason) VALUES ($1, lower($2), $3)
                           ON CONFLICT (owner_id, email) DO NOTHING""", owner_id, email.strip(), reason)
@@ -93,6 +133,10 @@ async def sent_last_24h(owner_id: str) -> int:
 
 async def create_draft(owner_id: str, contact_id: str, regenerate: bool = False, language: Optional[str] = None) -> dict:
     """The contact's unsent first-email draft (made now if there is none, or if regenerate)."""
+    from calls.rules import blocked  # email, phone number, or a colleague's "stop": checked before any AI work
+    contact = await store.get_node(owner_id, contact_id)
+    if contact and await blocked(owner_id, contact):
+        raise SendRefused("This contact is on your do-not-contact list. Bridge won't write to them.")
     if await _first_email_sent(owner_id, contact_id):
         raise SendRefused("You've already emailed this contact. Reply to their answer instead.")
     existing = await db().fetchrow(
@@ -132,9 +176,24 @@ async def edit_draft(owner_id: str, message_id: str, *, subject: Optional[str] =
     return await get_message(owner_id, message_id)
 
 
+_IN_FLIGHT: set[str] = set()  # messages being sent right now (one backend process: a set is enough)
+
+
 async def send(owner_id: str, message_id: str, transport: Transport = resend_transport,
                attachments: Optional[list[dict]] = None) -> dict:
-    """The owner approved this message: check every rule, then send it."""
+    """The owner approved this message: send it once. A second send of the same message while the first is on its
+    way (a double click, two tabs) is refused instead of delivering it twice."""
+    if message_id in _IN_FLIGHT:  # checked and claimed with no await in between: atomic in asyncio
+        raise SendRefused("This email is already being sent.")
+    _IN_FLIGHT.add(message_id)
+    try:
+        return await _send(owner_id, message_id, transport, attachments)
+    finally:
+        _IN_FLIGHT.discard(message_id)
+
+
+async def _send(owner_id: str, message_id: str, transport: Transport, attachments: Optional[list[dict]]) -> dict:
+    """Check every rule, then send it."""
     m = await get_message(owner_id, message_id)
     if not m or m["direction"] != "out":
         raise LookupError("Message not found")
@@ -148,6 +207,10 @@ async def send(owner_id: str, message_id: str, transport: Transport = resend_tra
         raise SendRefused("This contact has no email address. Add one before sending.")
     if await is_blocked(owner_id, real_to):
         raise SendRefused(f"{real_to} asked not to be contacted.")
+    from calls.rules import blocked  # their phone number, or a "stop" from a colleague's address, counts too
+    contact = await store.get_node(owner_id, m["contact_id"]) if m["contact_id"] else None
+    if contact and await blocked(owner_id, contact):
+        raise SendRefused("This contact is on your do-not-contact list.")
     if m["kind"] == "email" and m["in_reply_to"] is None and await _first_email_sent(owner_id, m["contact_id"], message_id):
         raise SendRefused("You've already sent a first email to this contact.")
     limit = settings.outreach_daily_limit
