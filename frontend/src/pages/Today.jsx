@@ -1,42 +1,83 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarClock, Headphones, Loader2, Mail, MessageSquareReply, Phone, RefreshCw, Sparkles, Bot } from "lucide-react";
+import { ArrowRight, CalendarClock, Headphones, Loader2, Mail, MessageSquareReply, Phone, RefreshCw, MessagesSquare } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../components/ui/button";
 import { api, errMsg } from "../lib/api";
 import LearningMoments from "../components/LearningMoments";
 import GettingStarted from "../components/GettingStarted";
 import { clock } from "../lib/callFeed";
+import "../components/landing/landing.css";
 import { useT } from "../i18n";
 
 const who = (p) => p?.company || p?.name || "—";
-const ACTION_ICON = { reply: MessageSquareReply, invite: CalendarClock, rehearse: Bot, call: Phone, draft: Mail, first_email: Mail };
+const ACTION_ICON = { reply: MessageSquareReply, invite: CalendarClock, rehearse: MessagesSquare, call: Phone, draft: Mail, first_email: Mail };
 
-function Section({ title, count, children, testid }) {
+// A Booked list panel: a header row (title + count) over hairline-divided rows.
+function Section({ title, count, attention = false, children, testid }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5" data-testid={testid}>
-      <h2 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-slate-900">
-        {title}
-        {count != null && <span className="rounded-full bg-slate-100 px-2 text-xs text-slate-600">{count}</span>}
-      </h2>
-      {children}
+    <section className="min-w-0 overflow-hidden rounded-panel border border-hairline bg-white" data-testid={testid}>
+      <div className="flex items-baseline justify-between gap-3 border-b border-hairline px-5 py-4 sm:px-6">
+        <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">{title}</h2>
+        {count != null && (attention && count > 0
+          ? <span className="rounded-md bg-seal-soft px-2 py-0.5 text-[13px] font-medium tabular-nums text-seal-deep">{count}</span>
+          : <span className="text-[13px] tabular-nums text-body">{count}</span>)}
+      </div>
+      <div className="px-2 py-2 sm:px-3">{children}</div>
     </section>
   );
 }
 
+const Empty = ({ children }) => <p className="px-3 py-3 text-sm text-body">{children}</p>;
+
+// tone "seal": an attention state (a reply waiting on the owner); "warn": something to fill in
+const CHIP_TONE = { seal: "bg-seal-soft text-seal-deep", warn: "bg-amber-50 text-amber-800", plain: "bg-fill text-ink" };
+const Chip = ({ children, tone = "plain" }) => (
+  <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-xs ${CHIP_TONE[tone] || CHIP_TONE.plain}`}>
+    {children}
+  </span>
+);
+
 function Row({ to, icon: Icon, title, detail, badge, testid }) {
   return (
-    <Link to={to} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-slate-50" data-testid={testid}>
-      {Icon && <Icon className="h-4 w-4 shrink-0 text-teal-700" />}
+    <Link to={to} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-paper" data-testid={testid}>
+      {Icon && <Icon className="h-4 w-4 shrink-0 text-body" strokeWidth={1.75} />}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-900">{title}</p>
-        {detail && <p className="truncate text-xs text-slate-500">{detail}</p>}
+        <p className="truncate text-[15px] text-ink">{title}</p>
+        {detail && <p className="truncate text-[13px] text-body">{detail}</p>}
       </div>
       {badge}
-      <ArrowRight className="h-4 w-4 text-slate-300" />
+      <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-ink" strokeWidth={1.75} />
     </Link>
   );
 }
+
+// A briefing line becomes a short heading + its details: split at the first colon, or after the first sentence.
+function splitLine(text) {
+  const t = (text || "").trim();
+  const colon = t.search(/[:：]/);
+  // a sentence end: "." + space + capital (not after Co./Ltd./Inc. and the like), or a Chinese 。 (no space after it)
+  const stop = t.search(/(?<!\b(?:Co|Ltd|Inc|Corp|LLC|S\.L|Mr|Ms|Dr|St|No|vs))\.(?=\s+[A-Z0-9]|$)|。/);
+  const cut = [colon, stop].filter((k) => k > 0 && k < t.length - 2).sort((x, y) => x - y)[0];
+  if (cut === undefined) return [t, ""];
+  return t[cut] === ":" || t[cut] === "：" ? [t.slice(0, cut), t.slice(cut + 1).trim()] : [t.slice(0, cut + 1), t.slice(cut + 1).trim()];
+}
+
+// A big number for the overview row
+const Big = ({ value, label, attention = false, testid }) => (
+  <div className="min-w-0 px-5 py-5 sm:px-6" data-testid={testid}>
+    <p className={`text-[44px] font-light leading-none tracking-[-0.04em] tabular-nums ${attention && value > 0 ? "text-seal" : "text-ink"}`}>{value}</p>
+    <p className="mt-2 text-[14px] text-body">{label}</p>
+  </div>
+);
+
+// Booked's stat: a large light number over a small grey label; vermilion when it calls for action
+const Stat = ({ value, label, attention = false }) => (
+  <div className="min-w-0">
+    <p className={`text-[28px] font-normal leading-none tracking-[-0.03em] tabular-nums ${attention && value > 0 ? "text-seal" : "text-ink"}`}>{value}</p>
+    <p className="mt-1.5 text-[13px] text-body">{label}</p>
+  </div>
+);
 
 // Today: the owner's morning view. The briefing on top, then what needs them, today's meetings, and what
 // happened since yesterday. Every item opens the place to act on it.
@@ -70,11 +111,16 @@ export default function Today() {
 
   if (!data)
     return (
-      <div className="flex h-screen items-center justify-center gap-2 text-sm text-slate-500">
+      <div className="flex h-screen items-center justify-center gap-2 text-sm text-body">
         <Loader2 className="h-5 w-5 animate-spin" /> {t("today.loading")}
       </div>
     );
-  if (data.error) return <div className="p-10 text-sm text-slate-500">{t("today.loadFailed")}</div>;
+  if (data.error)
+    return (
+      <div className="w-full px-4 py-8 sm:px-5 lg:px-6">
+        <p className="rounded-panel border border-hairline p-6 text-sm text-body sm:p-8">{t("today.loadFailed")}</p>
+      </div>
+    );
 
   const n = data.needs_you;
   const s = data.since;
@@ -82,88 +128,108 @@ export default function Today() {
   const b = data.briefing || {};
   const lines = (lang === "zh" && b.zh?.length ? b.zh : b.en) || b.zh || [];
   const needsCount = c.replies + c.drafts + c.invites;
+  const lessons = [...s.lessons_new.map((l) => ({ ...l, tag: t("today.tag.new") })), ...s.lessons_stronger.map((l) => ({ ...l, tag: t("today.tag.stronger", { n: l.strength }) }))];
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10" data-testid="page-today">
-      <div className="flex items-end justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-slate-900">
-            {t("today.title")}
-          </h1>
-          <p className="mt-1 text-slate-600">
-            {fmt.long(`${data.date}T12:00:00`) /* the owner's own date, not this computer's */}
-            {data.owner && ` · ${data.owner}`}
-          </p>
-        </div>
+    <div className="w-full space-y-6 px-4 pb-16 pt-6 sm:px-5 lg:px-6 lg:pt-8" data-testid="page-today">
+      {/* header */}
+      <header className="pb-1">
+        <h1 className="break-words text-[32px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[40px]">{t("today.title")}</h1>
+        <p className="mt-1.5 text-[17px] text-body">
+          {fmt.long(`${data.date}T12:00:00`) /* the owner's own date, not this computer's */}
+          {data.owner && ` · ${data.owner}`}
+        </p>
+      </header>
+
+      {b.new_account && data.setup && <GettingStarted setup={data.setup} />}
+
+      {/* start here: the one thing to do first, large */}
+      {data.actions.length > 0 && (() => {
+        const a = data.actions[0];
+        const Icon = ACTION_ICON[a.kind] || ArrowRight;
+        return (
+          <Link to={a.link} className="group flex items-center gap-5 rounded-panel border border-hairline bg-white px-6 py-6 transition-colors hover:border-ink/25 sm:px-8 sm:py-7" data-testid="top-priority">
+            <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-xl bg-fog text-ink sm:grid"><Icon className="h-6 w-6" strokeWidth={1.6} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] text-body">{lang === "zh" ? "先做这件" : "Start here"}</span>
+              <span className="mt-1 block break-words text-[22px] font-medium leading-snug tracking-[-0.02em] text-ink sm:text-[26px]">{pick(a.en, a.zh)}</span>
+            </span>
+            <span className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-seal px-5 text-[15px] font-medium text-white transition-colors group-hover:bg-seal-deep">
+              {lang === "zh" ? "去处理" : "Open"} <ArrowRight className="h-4 w-4" strokeWidth={2} />
+            </span>
+          </Link>
+        );
+      })()}
+
+      {/* the numbers at a glance */}
+      <div className="grid grid-cols-2 divide-hairline overflow-hidden rounded-panel border border-hairline bg-white sm:grid-cols-4 sm:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-hairline sm:[&>*:nth-child(n+3)]:border-t-0" data-testid="today-stats">
+        <Big value={needsCount} label={t("today.needsYou")} attention />
+        <Big value={data.meetings.length} label={t("today.meetings")} />
+        <Big value={c.drafts} label={lang === "zh" ? "封草稿待审" : "Drafts to review"} />
+        <Big value={c.lessons_new + c.lessons_stronger} label={t("today.learned")} />
       </div>
 
-      {/* the briefing */}
-      <div className="mt-6 rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-6" data-testid="briefing">
-        <div className="mb-3 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-teal-700" />
-          <p className="text-sm font-semibold text-teal-900">{t("today.briefing")}</p>
-          <div className="ml-auto flex items-center gap-1 text-xs">
-            <Button variant="ghost" size="sm" onClick={refresh} disabled={refreshing} className="h-7 px-2" data-testid="briefing-refresh" title={t("today.rewrite")} aria-label={t("today.rewrite")}>
-              {refreshing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-            </Button>
-          </div>
+      {/* the briefing as short sections, and the next steps beside it */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <section className="rounded-panel border border-hairline bg-white p-6 sm:p-8" data-testid="briefing">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="min-w-0 text-[20px] font-medium tracking-[-0.015em] text-ink">{t("today.briefing")}</h2>
+          <Button variant="outline" size="icon" onClick={refresh} disabled={refreshing}
+            className="h-9 w-9 shrink-0 rounded-lg border-hairline text-body shadow-none hover:bg-paper hover:text-ink"
+            data-testid="briefing-refresh" title={t("today.rewrite")} aria-label={t("today.rewrite")}>
+            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" strokeWidth={1.75} />}
+          </Button>
         </div>
         {b.error ? (
-          <p className="text-sm text-red-600">{t("today.briefingError", { error: pick(b.error, b.error_zh) })}</p>
+          <p className="mt-5 text-sm text-red-600">{t("today.briefingError", { error: pick(b.error, b.error_zh) })}</p>
         ) : (
-          <ul className="space-y-1.5" data-testid={`briefing-${lang}`}>
-            {lines.map((l, i) => (
-              <li key={i} className="flex gap-2 text-[15px] leading-relaxed text-slate-800">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
-                {l}
-              </li>
-            ))}
+          <ul className="mt-6 grid gap-x-10 gap-y-7 md:grid-cols-2" data-testid={`briefing-${lang}`}>
+            {lines.map((l, i) => {
+              const [head, rest] = splitLine(l);
+              return (
+                <li key={i} className="min-w-0 border-t border-hairline pt-4">
+                  <p className="break-words text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink">{head}</p>
+                  {rest && <p className="mt-1.5 break-words text-[15px] leading-relaxed text-body">{rest}</p>}
+                </li>
+              );
+            })}
           </ul>
         )}
-        {b.written_at && (
-          <p className="mt-3 text-xs text-slate-400">
-            {t("today.writtenAt", { time: fmt.time(b.written_at) })}
-          </p>
-        )}
-      </div>
+      </section>
 
-      {b.new_account && data.setup && (
-        <div className="mt-6">
-          <GettingStarted setup={data.setup} />
-        </div>
-      )}
-
-      {/* next actions */}
+      {/* next steps: the order to do them in */}
       {data.actions.length > 0 && (
-        <div className="mt-6" data-testid="next-actions">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("today.nextActions")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+        <section className="overflow-hidden rounded-panel border border-hairline bg-white" data-testid="next-actions">
+          <div className="border-b border-hairline px-5 py-4 sm:px-6">
+            <h2 className="text-[20px] font-medium tracking-[-0.015em] text-ink">{t("today.nextActions")}</h2>
+          </div>
+          <ol className="divide-y divide-hairline">
             {data.actions.map((a, i) => {
               const Icon = ACTION_ICON[a.kind] || ArrowRight;
               return (
-                <Link key={i} to={a.link} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-teal-300 hover:bg-teal-50/40" data-testid="next-action">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">{i + 1}</span>
-                  <Icon className="h-4 w-4 shrink-0 text-teal-700" />
-                  <span className="text-sm text-slate-800">{pick(a.en, a.zh)}</span>
-                </Link>
+                <li key={i}>
+                  <Link to={a.link} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-paper sm:px-6" data-testid="next-action">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-fog text-[13px] font-medium tabular-nums text-ink">{i + 1}</span>
+                    <span className="min-w-0 flex-1 break-words text-[15px] leading-relaxed text-ink">{pick(a.en, a.zh)}</span>
+                    <Icon className="hidden h-4 w-4 shrink-0 text-body sm:block" strokeWidth={1.75} />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-ink" strokeWidth={1.75} />
+                  </Link>
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ol>
+        </section>
       )}
+      </div>
 
-      {data.moments?.length > 0 && (
-        <div className="mt-6">
-          <LearningMoments moments={data.moments} />
-        </div>
-      )}
+      {data.moments?.length > 0 && <LearningMoments moments={data.moments} />}
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <Section title={t("today.needsYou")} count={needsCount} testid="needs-you">
-          {needsCount === 0 && <p className="text-sm text-slate-500">{t("today.nothingWaiting")}</p>}
+      <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-4">
+        <Section title={t("today.needsYou")} count={needsCount} attention testid="needs-you">
+          {needsCount === 0 && <Empty>{t("today.nothingWaiting")}</Empty>}
           {n.replies.map((r, i) => (
             <Row key={`r${i}`} to={r.link} icon={MessageSquareReply} title={t("today.replied", { who: who(r.contact) })} detail={country(r.contact?.country)}
-              badge={<span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs text-teal-800">{t(["interested", "wants_call", "proposes_time", "question", "not_now"].includes(r.intent) ? `today.intent.${r.intent}` : "today.intent.other")}</span>} testid="needs-reply" />
+              badge={<Chip tone={r.intent === "not_now" ? "plain" : "seal"}>{t(["interested", "wants_call", "proposes_time", "question", "not_now"].includes(r.intent) ? `today.intent.${r.intent}` : "today.intent.other")}</Chip>} testid="needs-reply" />
           ))}
           {n.invites.map((m) => (
             <Row key={m.id} to={m.link} icon={CalendarClock} title={t("today.inviteToApprove", { who: who(m.contact) })}
@@ -171,13 +237,13 @@ export default function Today() {
           ))}
           {n.drafts.map((d) => (
             <Row key={d.id} to={d.link} icon={Mail} title={t("today.draftTo", { kind: t(`today.draft.${d.kind}`), who: who(d.contact) })} detail={d.subject}
-              badge={d.has_placeholder ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">{t("today.fillConfirm")}</span> : null}
+              badge={d.has_placeholder ? <Chip tone="warn">{t("today.fillConfirm")}</Chip> : null}
               testid="needs-draft" />
           ))}
         </Section>
 
         <Section title={t("today.meetings")} count={data.meetings.length} testid="meetings-today">
-          {data.meetings.length === 0 && <p className="text-sm text-slate-500">{t("today.noMeetings")}</p>}
+          {data.meetings.length === 0 && <Empty>{t("today.noMeetings")}</Empty>}
           {data.meetings.map((m) => (
             <Row key={m.id} to={m.link} icon={CalendarClock} title={`${pick(m.ours, m.ours_zh)} · ${who(m.contact)}`}
               detail={`${t("today.theirTimeLabel", { time: pick(m.theirs, m.theirs_zh) })}${m.status === "pending" ? ` · ${t("today.inviteNotSent")}` : ""}`} testid="meeting-today" />
@@ -185,47 +251,48 @@ export default function Today() {
         </Section>
 
         <Section title={t("today.since")} testid="since-yesterday">
-          <div className="mb-3 grid grid-cols-4 gap-2 text-center">
+          {/* Booked's stat row: four numbers, hairline-separated */}
+          <div className="mx-1 mb-2 grid grid-cols-2 gap-x-4 gap-y-5 border-b border-hairline px-2 pb-5 pt-3 sm:grid-cols-4">
             {[
               [c.emails_sent, "emails"],
               [c.replies_received, "replies"],
               [c.calls, "calls"],
               [c.lessons_new + c.lessons_stronger, "lessons"],
             ].map(([v, k]) => (
-              <div key={k} className="rounded-lg bg-slate-50 py-2">
-                <p className="font-display text-xl font-semibold text-slate-900">{v}</p>
-                <p className="text-[11px] text-slate-500">{t(`today.stat.${k}`)}</p>
-              </div>
+              <Stat key={k} value={v} label={t(`today.stat.${k}`)} />
             ))}
           </div>
           {s.calls.map((k) => (
-            <Row key={k.id} to="/calls" icon={k.channel === "phone" ? Phone : k.channel === "rehearsal" ? Bot : Headphones}
+            <Row key={k.id} to="/calls" icon={k.channel === "phone" ? Phone : k.channel === "rehearsal" ? MessagesSquare : Headphones}
               title={`${t(`calls.channel.${k.channel}`)} · ${who(k.contact)}`}
               detail={pick(k.summary, k.summary_zh) || k.status}
-              badge={k.outcome ? <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs text-teal-800">{t(`calls.outcome.${k.outcome}`)} · {clock(k.duration_s)}</span> : null}
+              badge={k.outcome ? <Chip>{t(`calls.outcome.${k.outcome}`)} · <span className="tabular-nums">{clock(k.duration_s)}</span></Chip> : null}
               testid="since-call" />
           ))}
         </Section>
 
-        <Section title={t("today.learned")} count={s.lessons_new.length + s.lessons_stronger.length} testid="since-lessons">
-          {s.lessons_new.length + s.lessons_stronger.length === 0 && <p className="text-sm text-slate-500">{t("today.noLessons")}</p>}
-          <ul className="space-y-1.5">
-            {[...s.lessons_new.map((l) => ({ ...l, tag: t("today.tag.new") })), ...s.lessons_stronger.map((l) => ({ ...l, tag: t("today.tag.stronger", { n: l.strength }) }))].slice(0, 8).map((l) => (
-              <li key={l.id} className="flex gap-2 text-sm text-slate-700">
-                <span className="mt-0.5 shrink-0 rounded bg-teal-100 px-1.5 text-[10px] font-medium text-teal-800">{l.tag}</span>
-                <span>
-                  {pick(l.title, l.zh)}
-                  {l.source !== "conversation" && (
-                    <span className={`ml-1 rounded px-1 text-[10px] ${l.source === "practice" ? "bg-violet-100 text-violet-700" : "bg-sky-100 text-sky-700"}`}>
-                      {l.source === "practice" ? t("today.src.practice") : t("today.src.zhihu")}
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {s.lessons_new.length + s.lessons_stronger.length > 0 && (
-            <Link to={`/playbook?glow=${[...s.lessons_new, ...s.lessons_stronger].map((l) => l.id).join(",")}`} className="mt-3 inline-block text-sm text-teal-700 hover:underline" data-testid="today-glow">
+        <Section title={t("today.learned")} count={lessons.length} testid="since-lessons">
+          {lessons.length === 0 && <Empty>{t("today.noLessons")}</Empty>}
+          {lessons.length > 0 && (
+            <ul className="divide-y divide-hairline px-3">
+              {lessons.slice(0, 8).map((l) => (
+                <li key={l.id} className="flex items-start gap-3 py-2.5 text-sm leading-relaxed text-ink">
+                  <span className="mt-0.5 shrink-0 whitespace-nowrap rounded-md bg-fill px-1.5 py-px text-[11px] text-ink">{l.tag}</span>
+                  <span className="min-w-0">
+                    {pick(l.title, l.zh)}
+                    {l.source !== "conversation" && (
+                      <span className="ml-1.5 whitespace-nowrap rounded-md border border-hairline px-1.5 py-px text-[11px] text-body">
+                        {l.source === "practice" ? t("today.src.practice") : t("today.src.zhihu")}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {lessons.length > 0 && (
+            <Link to={`/playbook?glow=${[...s.lessons_new, ...s.lessons_stronger].map((l) => l.id).join(",")}`}
+              className="mx-3 mb-2 mt-2 inline-block text-sm text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink" data-testid="today-glow">
               {t("today.showPlaybook")}
             </Link>
           )}

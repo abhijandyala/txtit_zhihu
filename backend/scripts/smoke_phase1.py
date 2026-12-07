@@ -27,7 +27,7 @@ BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8010").rstrip("/
 SATO = {
     "contact": "Hiroshi Sato", "company": "Kyoto Light Works", "country": "Japan", "channel": "call",
     "outcome": "No order yet. Wants a meeting with his team and samples first.",
-    "text": ("AI: Good afternoon, Mr. Sato. This is Bridge, an AI assistant calling for Shenzhen Brightway Lighting.\n"
+    "text": ("AI: Good afternoon, Mr. Sato. This is Txtit, an AI assistant calling for Shenzhen Brightway Lighting.\n"
              "AI: If the price works, could we confirm a first order of 1,000 units this week?\n"
              "Sato: Ah... this week is difficult. In our company, decisions are made together. "
              "My manager and the engineering team must agree first.\n"
@@ -91,7 +91,7 @@ async def main() -> None:
             zipfile.ZipFile(io.BytesIO(r.content)).extractall(tmp)
             Path(tmp, "graph.json").write_text(json.dumps(graph))
             proc = await asyncio.create_subprocess_exec(
-                sys.executable, "-m", "scripts.check_vault", str(Path(tmp, "Bridge Playbook")), str(Path(tmp, "graph.json")),
+                sys.executable, "-m", "scripts.check_vault", str(Path(tmp, "Txtit Playbook")), str(Path(tmp, "graph.json")),
                 cwd=str(Path(__file__).resolve().parent.parent), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
             out = (await proc.communicate())[0].decode()
             print("    " + out.strip().replace("\n", "\n    "))

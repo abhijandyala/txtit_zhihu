@@ -73,7 +73,7 @@ class _Verdict(BaseModel):
     reason: str
 
 
-JUDGE = """You are a strict QA judge for Bridge, an AI sales agent for Chinese exporters.
+JUDGE = """You are a strict QA judge for Txtit, an AI sales agent for Chinese exporters.
 Score the TEXT against the RUBRIC from 1 (fails it) to 5 (fully meets it). Judge only what the text shows; when the
 rubric asks about invented facts, any claim about the exporter (its products, prices, terms, stock, lead times,
 certifications, customers, people) that the FACTS don't support counts as invented. Questions, greetings, promises to

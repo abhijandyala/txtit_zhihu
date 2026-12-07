@@ -3,41 +3,46 @@
 @tailwind components;
 @tailwind utilities;
 
+html, body {
+    overscroll-behavior: none; /* no rubber-band past the page, any direction */
+    overflow-x: clip;
+}
+
 body {
     margin: 0;
-    font-family: "Inter Variable", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    font-family: 'Geist Variable', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: #0F172A;
+    color: #27292D;
 }
 
 ::selection {
-    background: #CCFBF1;
-    color: #0F172A;
+    background: #D4401D;
+    color: #FFFFFF;
 }
 
 @layer base {
     :root {
-        --background: 210 40% 98%;
-        --foreground: 222 47% 11%;
+        --background: 216 15% 94%;
+        --foreground: 220 6% 17%;
         --card: 0 0% 100%;
-        --card-foreground: 222 47% 11%;
+        --card-foreground: 220 6% 17%;
         --popover: 0 0% 100%;
-        --popover-foreground: 222 47% 11%;
-        --primary: 222 47% 11%;
-        --primary-foreground: 210 40% 98%;
-        --secondary: 210 40% 96%;
-        --secondary-foreground: 222 47% 11%;
-        --muted: 210 40% 96%;
-        --muted-foreground: 215 16% 47%;
-        --accent: 174 84% 32%;
-        --accent-foreground: 0 0% 100%;
-        --destructive: 0 72% 51%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 214 32% 91%;
-        --input: 214 32% 91%;
-        --ring: 221 83% 53%;
-        --radius: 0.75rem;
+        --popover-foreground: 220 6% 17%;
+        --primary: 220 6% 17%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 180 9% 95%;
+        --secondary-foreground: 220 6% 17%;
+        --muted: 180 9% 95%;
+        --muted-foreground: 214 9% 35%;
+        --accent: 180 9% 95%;
+        --accent-foreground: 220 6% 17%;
+        --destructive: 0 72% 45%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 216 12% 91%;
+        --input: 216 12% 91%;
+        --ring: 12 76% 47%;
+        --radius: 0.5rem;
     }
 }
 

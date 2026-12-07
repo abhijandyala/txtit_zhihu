@@ -93,6 +93,12 @@ class CallBridge:
         self._responding = False
         self._goodbye_tries = 0
         self._ready = asyncio.Event()
+        # The opening line (with the AI disclosure) always plays to the end: speech during it ("Hello?", "Yep") must not
+        # cut it off, or the agent starts the disclosure over. Turn-taking switches on once it has finished playing.
+        self._opening_live = speak_first
+        self._opening_response: Optional[str] = None
+        self._spoke_during_opening = False
+        self._they_speaking = False
 
     # ---------- helpers ----------
     def now(self) -> float:
@@ -144,8 +150,18 @@ class CallBridge:
         self.end_reason_hint = why
         if self._responding:
             self._closing = "pending"  # its reply to the buyer's goodbye is probably the goodbye; checked when done
-        else:
-            await self._ask_goodbye()
+            return
+        # the reply may already have finished before this check came back: if it was the goodbye, don't say it twice
+        last_them = max((l["t"] for l in self.transcript if l["who"] == "them"), default=-1)
+        last_agent = next((l for l in reversed(self.transcript) if l["who"] == "agent"), None)
+        if last_agent and last_agent["t"] >= last_them:
+            self._closing = "pending"
+            if await self._was_goodbye():
+                self._closing = "goodbye_sent"
+                await asyncio.sleep(self._audio_left_s() + GOODBYE_GRACE_S)
+                self._finish(why)
+                return
+        await self._ask_goodbye()
 
     async def _ask_goodbye(self) -> None:
         self._closing = "goodbye_sent"
@@ -223,6 +239,10 @@ class CallBridge:
         self._finish("hung_up")
 
     # ---------- session ----------
+    def _turns(self, live: bool) -> dict:
+        return {"type": "server_vad", "threshold": 0.5, "prefix_padding_ms": 300, "silence_duration_ms": 600,
+                "create_response": live, "interrupt_response": live}
+
     def _session(self) -> dict:
         fmt = FORMATS[self.side.fmt]
         return {
@@ -232,9 +252,7 @@ class CallBridge:
             "audio": {
                 "input": {"format": fmt, "transcription": {"model": TRANSCRIBE_MODEL} if self.transcribe else None,
                           "noise_reduction": {"type": "near_field"} if self.side.fmt == "pcm16" else None,
-                          "turn_detection": {"type": "server_vad", "threshold": 0.5, "prefix_padding_ms": 300,
-                                             "silence_duration_ms": 600, "create_response": True,
-                                             "interrupt_response": True}},
+                          "turn_detection": self._turns(not self._opening_live)},
                 "output": {"format": fmt, "voice": self.voice},
             },
             "tools": self.plan.get("tools") or [],
@@ -247,6 +265,14 @@ class CallBridge:
             "instructions": f"Start the call now. Say exactly this, in {self.plan['language']}, and then stop and "
                             f"wait for their answer:\n\"{line}\""}})
 
+        async def safety_net() -> None:  # if the opening never comes back, don't leave the call without turn-taking
+            await asyncio.sleep(20)
+            if self._opening_live and self._opening_response is None:
+                await self._opening_finished()
+        task = asyncio.create_task(safety_net())
+        self._translations.add(task)
+        task.add_done_callback(self._translations.discard)
+
     async def _db(self, sql: str, *args) -> None:
         if self.call_id:
             try:
@@ -255,9 +281,25 @@ class CallBridge:
                 logger.exception("saving the call failed")
 
     # ---------- events from OpenAI ----------
+    async def _opening_finished(self) -> None:
+        """After the opening has played out: normal turn-taking, and an answer to anything they said during it."""
+        await asyncio.sleep(self._audio_left_s() + 0.2)
+        if not self._opening_live or self.done.is_set():
+            return
+        self._opening_live = False
+        await self._send({"type": "session.update", "session": {"type": "realtime", "audio": {"input": {
+            "turn_detection": self._turns(True)}}}})
+        # still talking: the server answers when they stop; already done: answer what they said now
+        if self._spoke_during_opening and not self._they_speaking and not self._responding and not self._closing:
+            await self._send({"type": "response.create"})
+
     async def _barge_in(self, ev: dict) -> None:
         self._speech_at[ev.get("item_id", "")] = self.now()
+        self._they_speaking = True
         await self._emit({"type": "speech_started", "t": self.now()})
+        if self._opening_live:  # never cut the disclosure off; their words are answered right after it
+            self._spoke_during_opening = True
+            return
         if self._item and self._item_bytes and self._audio_left_s() > 0.05:
             heard_ms = min(int((time.monotonic() - self._item_first) * 1000),
                            self._item_bytes // BYTES_PER_MS[self.side.fmt])
@@ -335,6 +377,10 @@ class CallBridge:
                 await self._say_opening()
         elif kind == "response.created":
             self._responding = True
+            if self._opening_live and self._opening_response is None:
+                self._opening_response = ev.get("response", {}).get("id")
+        elif kind == "input_audio_buffer.speech_stopped":
+            self._they_speaking = False
         elif kind == "response.output_audio.delta":
             await self._audio_delta(ev)
         elif kind == "input_audio_buffer.speech_started":
@@ -359,6 +405,10 @@ class CallBridge:
             self._add_usage(r.get("usage") or {})
             if r.get("status") == "failed":
                 logger.warning(f"response failed: {json.dumps(r.get('status_details'))[:300]}")
+            if self._opening_live and r.get("id") == self._opening_response:
+                task = asyncio.create_task(self._opening_finished())
+                self._translations.add(task)
+                task.add_done_callback(self._translations.discard)
             await self._tools(r)
         elif kind == "error":
             err = ev.get("error", {})

@@ -70,7 +70,7 @@ JUDGE = """You check which playbook lessons a sales agent actually applied durin
 For each numbered lesson: applied = true only if the agent's own words or actions in the call follow it (acting on it
 proactively, or handling the situation the way it says). If the situation never came up or the agent didn't act on it,
 applied = false. line = the number of the agent line that shows it best (-1 if not applied). why = one short sentence.
-Judge only the agent ("Bridge") lines, not the buyer's."""
+Judge only the agent ("Txtit") lines, not the buyer's."""
 
 
 async def judge_call(call: dict, lessons: list[dict]) -> list[dict]:
@@ -78,7 +78,7 @@ async def judge_call(call: dict, lessons: list[dict]) -> list[dict]:
     agent = [(i, l) for i, l in enumerate(lines) if l["who"] == "agent"]
     if not lessons or not agent:
         return []
-    text = "\n".join(f"{i}. {'Bridge' if l['who'] == 'agent' else 'Buyer'}: {l.get('en') or l['text']}" for i, l in enumerate(lines))
+    text = "\n".join(f"{i}. {'Txtit' if l['who'] == 'agent' else 'Buyer'}: {l.get('en') or l['text']}" for i, l in enumerate(lines))
     listing = "\n".join(f"{n}. {l['title']}" for n, l in enumerate(lessons))
     r = await ai.ask_json(JUDGE, f"LESSONS:\n{listing}\n\nCALL:\n{text}", _Judged)
     out = []

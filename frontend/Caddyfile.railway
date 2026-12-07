@@ -1,0 +1,42 @@
+# Txtit on Railway: Railway's edge does HTTPS for $DOMAIN (txtit.up.railway.app) and forwards plain HTTP to $PORT.
+# Caddy serves the built React app and proxies /api (WebSockets included) to the backend over the private network.
+{
+	auto_https off
+	admin off
+	servers {
+		# only Railway's edge can reach this port, so keep the visitor's IP and https from its X-Forwarded-* headers
+		trusted_proxies static 0.0.0.0/0 ::/0
+	}
+}
+
+:{$PORT:8080} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "microphone=(self), camera=(), geolocation=()"
+		# Everything comes from this site only (fonts are self-hosted; nothing from CDNs, so it loads in mainland China).
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' wss://{$DOMAIN}; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
+	# the API and its WebSockets (live calls, Twilio media streams)
+	handle /api/* {
+		reverse_proxy {$BACKEND_ADDR:backend.railway.internal:8010}
+	}
+
+	handle /static/* {
+		root * /srv/www
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	handle {
+		root * /srv/www
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

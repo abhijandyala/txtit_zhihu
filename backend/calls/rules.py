@@ -1,4 +1,4 @@
-"""Who Bridge may call, and which number actually rings.
+"""Who Txtit may call, and which number actually rings.
 
 - browser and rehearsal calls are always allowed: nobody outside is dialled.
 - a phone call to a contact on the do-not-contact list (by email or by number) is never allowed.
@@ -91,7 +91,7 @@ async def may_call(owner_id: str, contact_id: str, channel: Channel = "phone", n
 
     real = (contact.get("data") or {}).get("phone", "").strip()
     if await blocked(owner_id, contact):
-        return CallDecision(False, channel, "They're on your do-not-contact list. Bridge never calls them.", test,
+        return CallDecision(False, channel, "They're on your do-not-contact list. Txtit never calls them.", test,
                             real_to_number=real, code="blocked")
     why = await consent(owner_id, contact_id)
     if test:
@@ -104,7 +104,7 @@ async def may_call(owner_id: str, contact_id: str, channel: Channel = "phone", n
                             to_number=mine, real_to_number=real, consent=why, code="test_ok",
                             params={"mine": mine, "real": real})
     if not why:
-        return CallDecision(False, channel, "They haven't agreed to a call yet. Bridge only phones people who asked "
+        return CallDecision(False, channel, "They haven't agreed to a call yet. Txtit only phones people who asked "
                             "for a call, proposed a time or have a meeting. Email them first.", test, real_to_number=real,
                             code="no_consent")
     if not E164.match(real):
@@ -112,12 +112,12 @@ async def may_call(owner_id: str, contact_id: str, channel: Channel = "phone", n
                             real_to_number=real, consent=why, code="no_number", params={"number": real or "-"})
     hours = await _their_hours(owner_id, contact_id, now)
     if hours.get("unknown_zone"):
-        return CallDecision(False, channel, f"Bridge doesn't know the time zone for {hours['country'] or 'their country'}, "
-                            "so it can't tell if it's working hours there. Set the contact's country to one Bridge knows "
+        return CallDecision(False, channel, f"Txtit doesn't know the time zone for {hours['country'] or 'their country'}, "
+                            "so it can't tell if it's working hours there. Set the contact's country to one Txtit knows "
                             "(or email them).", test, real_to_number=real, consent=why, code="unknown_zone",
                             params={"country": hours["country"] or "-"})
     if not hours["ok"]:
-        return CallDecision(False, channel, f"It's {hours['now']} for them. Bridge only phones buyers on their weekdays "
+        return CallDecision(False, channel, f"It's {hours['now']} for them. Txtit only phones buyers on their weekdays "
                             f"{CALL_START}-{CALL_END} their time. Next good time: {hours['next']} "
                             f"({hours['next_ours']} your time).", test, real_to_number=real, consent=why,
                             next_ok_utc=hours["next_utc"], code="outside_hours",
@@ -129,7 +129,7 @@ async def may_call(owner_id: str, contact_id: str, channel: Channel = "phone", n
 
 # ---------- the contact's working hours (live calls only; test calls to your own phone are exempt) ----------
 CALL_START, CALL_END = "09:00", "18:00"
-# Countries spanning several time zones: Bridge only knows the country, so a live call must fall in working hours at
+# Countries spanning several time zones: Txtit only knows the country, so a live call must fall in working hours at
 # BOTH ends (e.g. the US: 09:00-18:00 in New York AND Los Angeles = 12:00-18:00 New York time).
 OTHER_ZONES = {"United States": ["America/Los_Angeles"], "Canada": ["America/Vancouver"],
                "Australia": ["Australia/Perth"], "Brazil": ["America/Manaus"], "Mexico": ["America/Tijuana"],
@@ -143,7 +143,7 @@ async def _their_hours(owner_id: str, contact_id: str, now: Optional[datetime] =
     from outreach.schedule import fmt
     p = await _people(owner_id, contact_id)
     info = country_info(p["country"]["title"] if p["country"] else None)
-    if info.timezone == "UTC":  # a country Bridge doesn't list: never guess (UTC could be the middle of their night)
+    if info.timezone == "UTC":  # a country Txtit doesn't list: never guess (UTC could be the middle of their night)
         return {"ok": False, "unknown_zone": True, "country": p["country"]["title"] if p["country"] else None}
     tz = ZoneInfo(info.timezone)
     profile = await get_profile(owner_id)

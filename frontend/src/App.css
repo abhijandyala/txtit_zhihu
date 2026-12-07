@@ -1,9 +1,9 @@
 .bg-page {
-  background-color: hsl(210 40% 98%);
+  background-color: #FFFFFF;
 }
 
 .font-display {
-  font-family: "Inter Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: 'Geist Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   letter-spacing: -0.02em;
 }
 

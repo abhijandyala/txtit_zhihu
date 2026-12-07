@@ -312,7 +312,7 @@ def ics(uid: str, start: datetime, end: datetime, title: str, description: str, 
         organizer_email: str, attendee_name: str, attendee_email: str, method: str = "REQUEST") -> str:
     z = lambda d: d.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")  # noqa: E731
     lines = [
-        "BEGIN:VCALENDAR", "PRODID:-//Bridge//Outreach//EN", "VERSION:2.0", "CALSCALE:GREGORIAN", f"METHOD:{method}",
+        "BEGIN:VCALENDAR", "PRODID:-//Txtit//Outreach//EN", "VERSION:2.0", "CALSCALE:GREGORIAN", f"METHOD:{method}",
         "BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{z(datetime.now(timezone.utc))}", f"DTSTART:{z(start)}", f"DTEND:{z(end)}",
         f"SUMMARY:{_esc(title)}", f"DESCRIPTION:{_esc(description)}",
         f"ORGANIZER;CN={_param(organizer_name)}:mailto:{organizer_email}",
@@ -331,7 +331,7 @@ async def book(owner_id: str, contact_id: str, start_utc: datetime, minutes: int
     from outreach.send import SendRefused
     contact = await store.get_node(owner_id, contact_id)
     if contact and await blocked(owner_id, contact):
-        raise SendRefused("This contact is on your do-not-contact list; Bridge won't book a meeting with them.")
+        raise SendRefused("This contact is on your do-not-contact list; Txtit won't book a meeting with them.")
     profile = await get_profile(owner_id)
     people = await _people(owner_id, contact_id)
     info = country_info(people["country"]["title"] if people["country"] else None)

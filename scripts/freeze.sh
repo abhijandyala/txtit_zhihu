@@ -39,6 +39,6 @@ python3 scripts/scan_keys.py || { echo "stopping: a key would be committed"; exi
 echo "   reminder: run a China speed test (17ce.com / boce.com) on https://$DOMAIN before you submit"
 git add -A
 git commit -m "Submission: live at https://$DOMAIN" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-git tag -a "$TAG" -m "Bridge出海: Zhihu Hackathon S3 submission (https://$DOMAIN)"
+git tag -a "$TAG" -m "Txtit出海: Zhihu Hackathon S3 submission (https://$DOMAIN)"
 git push origin HEAD "$TAG"
 echo "frozen: $TAG pushed. Now press Submit on the hackathon site (docs/submission/提交信息.md has every field)."

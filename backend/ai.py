@@ -1,4 +1,4 @@
-"""One place for every OpenAI call Bridge makes.
+"""One place for every OpenAI call Txtit makes.
 
 - ask_json:      structured answers (gpt-6.2-sol), checked against a Pydantic model
 - embed:         meaning-search vectors (text-embedding-3-small, 1536 numbers each)

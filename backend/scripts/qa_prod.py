@@ -193,7 +193,7 @@ async def main() -> None:
         await asyncio.sleep(2)
         await page.go(f"/contacts?open={contact['id']}&call=browser", settle=2)
         b_started = await page.wait_for("!!document.querySelector('[data-testid=live-call]')", 30)
-        heard = await page.wait_for("/Bridge/.test(document.querySelector('[data-testid=live-call]').innerText) && document.querySelectorAll('[data-testid=live-call] [data-testid^=line-], [data-testid=live-call] p').length > 2", 60, 1)
+        heard = await page.wait_for("/Txtit/.test(document.querySelector('[data-testid=live-call]').innerText) && document.querySelectorAll('[data-testid=live-call] [data-testid^=line-], [data-testid=live-call] p').length > 2", 60, 1)
         await asyncio.sleep(8)
         await page.shot("browser-call")
         await page.js("(document.querySelector('[data-testid=call-end]') || {click(){}}).click(); true")

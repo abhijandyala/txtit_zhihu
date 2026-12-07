@@ -10,11 +10,30 @@ module.exports = {
   theme: {
     extend: {
       borderRadius: {
+        panel: '12px',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
       },
       colors: {
+        // App-wide remap (Booked's look): the old bluish greys become Booked's neutral ink greys, and the old teal
+        // accent becomes Txtit's vermilion. Pages then use the accent sparingly.
+        slate: { 50: '#F8F8F8', 100: '#F1F4F4', 200: '#E6E8EB', 300: '#D3D7DC', 400: '#A8A8AE', 500: '#636D7A',
+                 600: '#505761', 700: '#3A3F46', 800: '#34373C', 900: '#27292D', 950: '#1E1F22' },
+        teal: { 50: '#FEF4F0', 100: '#FDE6DD', 200: '#FAC9B7', 300: '#F6A488', 400: '#F47B58', 500: '#F2542D',
+                600: '#DB4522', 700: '#C93F1C', 800: '#A13318', 900: '#7A2814', 950: '#43140A' },
+        // Landing design system (from Booked's site) + Txtit's accent: vermilion, the seal-stamp red (印章红)
+        // charcoal instead of black; fog/mist instead of plain white for large areas
+        ink: '#27292D',
+        night: '#1E1F22',
+        fog: '#EDEFF2',
+        mist: '#F5F6F8',
+        hairline: '#E6E8EB',
+        body: '#505761',
+        canvas: '#F1F4F4',
+        paper: '#F8F8F8',
+        fill: 'rgba(168,168,174,0.1)',
+        seal: { DEFAULT: '#D4401D', soft: '#FBE7E1', deep: '#B23517' }, // #D4401D: white text 4.6:1 (WCAG AA)
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

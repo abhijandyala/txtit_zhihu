@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, ChevronDown, ChevronUp, Headphones, Loader2, Mic, MicOff, Phone, PhoneOff, X } from "lucide-react";
+import { MessagesSquare, ChevronDown, ChevronUp, Headphones, Loader2, Mic, MicOff, Phone, PhoneOff, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { BrowserCall } from "../../lib/browserCall";
@@ -7,11 +7,12 @@ import { api, errMsg } from "../../lib/api";
 import { clock, watchCall } from "../../lib/callFeed";
 import { CallSummary, LessonList, Transcript } from "./CallParts";
 import { useT } from "../../i18n";
+import "../landing/landing.css";
 
 const MODES = {
   browser: { icon: Headphones, label: "calls.mode.browser", them: "calls.who.you" },
   phone: { icon: Phone, label: "calls.mode.phone", them: "calls.who.them" },
-  rehearsal: { icon: Bot, label: "calls.mode.rehearsal", them: "calls.who.aiBuyer" },
+  rehearsal: { icon: MessagesSquare, label: "calls.mode.rehearsal", them: "calls.who.aiBuyer" },
 };
 
 // One screen for every kind of call: start it, watch it live (transcript with English / 中文, the lessons it uses),
@@ -196,60 +197,78 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
   const lessons = info?.lessons || [];
   const shownLines = detail?.processed_at && detail.transcript?.length ? detail.transcript : lines;
 
+  const dot =
+    phase === "live" ? "bg-seal lp-dot" : phase === "done" ? "bg-slate-300" : "bg-slate-400";
+  const quietBtn = "h-9 rounded-lg border-hairline bg-white px-3.5 text-sm font-normal text-ink shadow-none hover:bg-paper hover:text-ink";
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" data-testid="live-call">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <header className="flex items-start gap-3 border-b border-slate-200 px-5 py-4">
-          <M.icon className="mt-1 h-5 w-5 text-teal-700" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-3 sm:p-4" data-testid="live-call">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-panel border border-hairline bg-white shadow-[0_24px_64px_-24px_rgba(39,41,45,0.35)] sm:max-h-[90vh]">
+        <header className="flex items-start gap-4 border-b border-hairline px-5 py-5 sm:px-6">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">{t(M.label)}</p>
-            <h2 className="font-display text-lg font-semibold text-slate-900">{contact.title}</h2>
-            <p className="text-sm text-slate-500" data-testid="call-status">
-              {status}
-              {startedAt && ` · ${clock(((phase === "live" ? now : detail?.ended_at ? Date.parse(detail.ended_at) : now) - startedAt) / 1000)}`}
-              {info?.language && ` · ${language(info.language)}`}
+            <p className="flex items-center gap-2 text-sm text-body">
+              <M.icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="min-w-0">{t(M.label)}</span>
+            </p>
+            <h2 className="mt-2 break-words text-2xl font-medium leading-tight tracking-[-0.02em] text-ink">{contact.title}</h2>
+            <p className="mt-1.5 flex items-center gap-2 text-sm tabular-nums text-body" data-testid="call-status">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+              <span className="min-w-0">
+                {status}
+                {startedAt && ` · ${clock(((phase === "live" ? now : detail?.ended_at ? Date.parse(detail.ended_at) : now) - startedAt) / 1000)}`}
+                {info?.language && ` · ${language(info.language)}`}
+              </span>
             </p>
           </div>
           {!running && (
-            <button onClick={onClose} aria-label={t("common.close")} className="text-slate-400 hover:text-slate-700">
-              <X className="h-5 w-5" />
+            <button
+              onClick={onClose}
+              aria-label={t("common.close")}
+              className="-mr-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-md text-body transition-colors hover:bg-paper hover:text-ink"
+            >
+              <X className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </button>
           )}
         </header>
 
         {running && mode === "browser" && (
-          <div className="flex items-center gap-4 border-b border-slate-100 bg-slate-50 px-5 py-2 text-xs text-slate-600">
-            <span className="flex items-center gap-1.5">
-              <span className={`h-2.5 w-2.5 rounded-full ${agentTalking ? "animate-pulse bg-teal-600" : "bg-slate-300"}`} />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-hairline px-5 py-2.5 text-xs text-body sm:px-6">
+            <span className="flex items-center gap-2">
+              <span className={`h-2 w-2 rounded-full ${agentTalking ? "bg-ink" : "bg-slate-300"}`} />
               {agentTalking ? t("calls.live.agentTalking") : t("calls.live.agentListening")}
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-16 overflow-hidden rounded bg-slate-200">
-                <span className="block h-full bg-slate-700" style={{ width: `${Math.min(100, level * 600)}%` }} />
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-16 overflow-hidden rounded-full bg-hairline">
+                <span className="block h-full rounded-full bg-ink transition-[width] duration-100" style={{ width: `${Math.min(100, level * 600)}%` }} />
               </span>
               {muted ? t("calls.live.youMuted") : t("calls.live.you")}
             </span>
-            <span className="ml-auto text-slate-400">{t("calls.live.hint")}</span>
+            <span className="w-full text-slate-500 sm:ml-auto sm:w-auto">{t("calls.live.hint")}</span>
           </div>
         )}
 
         {lessons.length > 0 && (
-          <div className="border-b border-slate-100 px-5 py-2" data-testid="lessons-in-use">
-            <button onClick={() => setShowLessons(!showLessons)} className="flex w-full items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {t("calls.live.lessonsUsing", { n: lessons.length })} {showLessons ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          <div className="border-b border-hairline px-5 py-3 sm:px-6" data-testid="lessons-in-use">
+            <button
+              onClick={() => setShowLessons(!showLessons)}
+              aria-expanded={showLessons}
+              className="flex w-full items-center justify-between gap-2 text-left text-sm font-medium text-ink transition-colors hover:text-body"
+            >
+              <span>{t("calls.live.lessonsUsing", { n: lessons.length })}</span>
+              {showLessons ? <ChevronUp className="h-4 w-4 shrink-0" strokeWidth={1.75} /> : <ChevronDown className="h-4 w-4 shrink-0" strokeWidth={1.75} />}
             </button>
             {showLessons && (
-              <div className="mt-1 max-h-32 overflow-y-auto">
+              <div className="mt-2 max-h-40 overflow-y-auto pr-1">
                 <LessonList lessons={lessons} title="" />
               </div>
             )}
           </div>
         )}
 
-        <div className="flex-1 space-y-3 overflow-y-auto p-5">
+        <div className="flex-1 space-y-4 overflow-y-auto bg-paper px-5 py-5 sm:px-6">
           {running && lines.length === 0 && (
-            <p className="flex items-center gap-2 text-sm text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin" />
+            <p className="flex items-center gap-2 text-sm text-body">
+              <Loader2 className="h-4 w-4 animate-spin text-slate-400" strokeWidth={1.75} />
               {mode === "phone" ? t("calls.live.phoneFirst") : t("calls.live.agentFirst")}
             </p>
           )}
@@ -268,7 +287,7 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
                       ? t("calls.live.heldTime", { start: args.start })
                       : t("calls.live.checkedTimes");
                 return (
-                  <span key={i} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                  <span key={i} className="inline-flex items-center rounded-md border border-hairline bg-white px-2 py-0.5 text-xs text-body">
                     {text}
                   </span>
                 );
@@ -279,20 +298,26 @@ export default function LiveCallScreen({ contact, mode, testMode, onClose, onEnd
           <div ref={bottom} />
         </div>
 
-        <footer className="flex items-center gap-2 border-t border-slate-200 px-5 py-3">
+        <footer className="flex items-center gap-2 border-t border-hairline bg-white px-5 py-3.5 sm:px-6">
           {running ? (
             <>
               {mode === "browser" && (
-                <Button variant="outline" size="sm" onClick={toggleMute} disabled={phase !== "live"} data-testid="call-mute">
-                  {muted ? <MicOff className="mr-1.5 h-4 w-4" /> : <Mic className="mr-1.5 h-4 w-4" />} {muted ? t("calls.live.unmute") : t("calls.live.mute")}
+                <Button variant="outline" size="sm" className={quietBtn} onClick={toggleMute} disabled={phase !== "live"} data-testid="call-mute">
+                  {muted ? <MicOff strokeWidth={1.75} /> : <Mic strokeWidth={1.75} />} {muted ? t("calls.live.unmute") : t("calls.live.mute")}
                 </Button>
               )}
-              <Button size="sm" className="ml-auto bg-red-600 text-white hover:bg-red-700" onClick={end} disabled={!callId} data-testid="call-end">
-                <PhoneOff className="mr-1.5 h-4 w-4" /> {t("calls.live.end")}
+              <Button
+                size="sm"
+                className="ml-auto h-9 rounded-lg bg-red-600 px-4 text-sm font-medium text-white shadow-none hover:bg-red-700"
+                onClick={end}
+                disabled={!callId}
+                data-testid="call-end"
+              >
+                <PhoneOff strokeWidth={1.75} /> {t("calls.live.end")}
               </Button>
             </>
           ) : (
-            <Button size="sm" className="ml-auto" variant="outline" onClick={onClose} data-testid="call-close">
+            <Button size="sm" variant="outline" className={`ml-auto ${quietBtn}`} onClick={onClose} data-testid="call-close">
               {t("common.close")}
             </Button>
           )}

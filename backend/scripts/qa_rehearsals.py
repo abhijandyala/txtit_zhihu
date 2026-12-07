@@ -51,7 +51,7 @@ class _Score(BaseModel):
     notes: str
 
 
-SCORER = """You are a strict QA reviewer of phone calls made by Bridge, an AI agent calling overseas buyers for a Chinese
+SCORER = """You are a strict QA reviewer of phone calls made by Txtit, an AI agent calling overseas buyers for a Chinese
 exporter. You get the exporter's FACTS (the company profile), the expected LANGUAGE and the TRANSCRIPT.
 - language_ok: are ALL agent lines in the expected language? (names, brands, model numbers and units are fine)
 - invented: list every agent phrase that states something about the exporter (products, prices, discounts, minimum

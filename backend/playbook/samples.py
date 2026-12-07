@@ -9,7 +9,7 @@ JAPAN_HESITANT = {
     "company": "Osaka Lumina Trading",
     "country": "Japan",
     "outcome": "No decision. Asked for specs in Japanese and said he must discuss with his team.",
-    "text": """AI: Hello Mr. Tanaka, this is Bridge, an AI assistant calling for Shenzhen Brightway Lighting. Is now a good time?
+    "text": """AI: Hello Mr. Tanaka, this is Txtit, an AI assistant calling for Shenzhen Brightway Lighting. Is now a good time?
 Tanaka: Ah, yes... a few minutes is fine.
 AI: Great. We make commercial LED panels with a 5-year warranty. I'd love to send a quote today and get your order started this month. Can we agree on 2,000 units?
 Tanaka: Hmm. That is... a little fast. The price looks reasonable. But I cannot decide alone. My team and our purchasing manager must review together.
@@ -27,7 +27,7 @@ SPAIN_WARM = {
     "company": "Lumen Ibérica Distribuciones",
     "country": "Spain",
     "outcome": "Booked a video demo for Thursday 5pm Madrid time; wants samples.",
-    "text": """AI: Hola María, I'm Bridge, an AI assistant calling for Shenzhen Brightway Lighting. Is this a good moment?
+    "text": """AI: Hola María, I'm Txtit, an AI assistant calling for Shenzhen Brightway Lighting. Is this a good moment?
 María: Yes, yes! You caught me after lunch, perfect timing. Earlier today was crazy, I had meetings all morning.
 AI: Glad it works now. How was the weekend? I saw Real Madrid had a big match.
 María: Ah, don't even start! What a game. Okay, okay, tell me about your lights.
@@ -45,7 +45,7 @@ UAE_FORMAL = {
     "company": "Al Noor Building Supplies",
     "country": "United Arab Emirates",
     "outcome": "Interested; asked for company profile and trade licence; follow-up meeting after the weekend.",
-    "text": """AI: Good afternoon, Mr. Al Mansoori. This is Bridge, an AI assistant calling on behalf of Shenzhen Brightway Lighting. Thank you for agreeing to speak with us.
+    "text": """AI: Good afternoon, Mr. Al Mansoori. This is Txtit, an AI assistant calling on behalf of Shenzhen Brightway Lighting. Thank you for agreeing to speak with us.
 Khalid: Good afternoon. You are welcome. Before we discuss prices, tell me about your company. How long have you been in business? Who are your partners here in the Gulf?
 AI: We were founded in 2009, we have 300 employees, and we supply contractors in Saudi Arabia and Qatar.
 Khalid: Good. In our business, trust comes first. We work with suppliers for many years, not one order.

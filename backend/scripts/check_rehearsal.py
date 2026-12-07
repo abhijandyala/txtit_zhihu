@@ -60,7 +60,7 @@ async def main() -> None:
         print(f"\nstatus={call['status']} duration={call['duration_s']}s outcome={call['outcome'] or '-'} "
               f"persona={call['persona']} error={call['error']}")
         for l in call["transcript"]:
-            who = "Bridge" if l["who"] == "agent" else "Buyer "
+            who = "Txtit" if l["who"] == "agent" else "Buyer "
             print(f"  {l['t']:5.1f}s {who}: {l['text']}\n                 EN: {l.get('en', '')}")
         lines = call["transcript"]
         agent = [l for l in lines if l["who"] == "agent"]

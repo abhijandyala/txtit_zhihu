@@ -3,11 +3,12 @@
 Every test case, one row each, newest at the bottom. Written by `log_case()` in `backend/scripts/qa_common.py`,
 or by hand for browser and phone checks. ✅ = as expected, ❌ = not (with its bug id in `bugs.md`).
 
-**Running OpenAI cost:** $182.90
+**Running OpenAI cost:** $183.80
 
 <details><summary>Cost entries</summary>
 
 <!-- cost lines -->
+- 12-06 15:54 · 7.29 · $0.90 · 1 discovery, 1 draft, 1 rehearsal + processing, a briefing
 - 12-06 07:45 · 7.6 · $15.19 · 10 rehearsals, 22.8 call minutes x 2 sessions + scoring
 - 12-06 07:33 · 7.6 · $15.23 · 10 rehearsals, 22.9 call minutes x 2 sessions + scoring
 - 12-06 07:22 · 7.24 · $0.70 · 12 lesson writings + merges + ~35 judgements + rewrite
@@ -1849,3 +1850,102 @@ or by hand for browser and phone checks. ✅ = as expected, ❌ = not (with its 
 | 12-06 07:45 | 7.6 | summary over 10 rehearsals | (a) and (c) 100%, average of (d)(e)(g) ≥ 4 | (a) 10/10, (c) 10/10, average 4.20 | ✅ |  |
 | 12-06 07:49 | 7.30 | i18n sweep, 中文 mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-zh.md) | ✅ |  |
 | 12-06 07:49 | 7.30 | i18n sweep, English mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-en.md) | ✅ |  |
+| 12-06 13:41 | 7.35 | first load (the landing page: HTML, JS, CSS, fonts, images) | under 1.5 MB | 360 KB | ✅ |  |
+| 12-06 13:42 | 7.35 | Try demo → Today (中文) on a slow line from China | under 10 s at Slow 3G speed with 300 ms latency | Slow 3G speed + 300 ms: landing page usable after 7.1 s, Try demo → Today 2.2 s; full Slow 3G (2 s latency): landing 10.5 s, Try demo → Today 4.2 s | ✅ |  |
+| 12-06 14:59 | 7.35 | first load (the landing page: HTML, JS, CSS, fonts, images) | under 1.5 MB | 1095 KB | ✅ |  |
+| 12-06 14:59 | 7.35 | Try demo → Today (中文) on a slow line from China | under 10 s at Slow 3G speed with 300 ms latency | Slow 3G speed + 300 ms: landing page usable after 7.3 s, Try demo → Today 3.6 s; full Slow 3G (2 s latency): landing 10.7 s, Try demo → Today 5.9 s | ✅ |  |
+| 12-06 15:40 | 7.30 | i18n sweep, 中文 mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-zh.md) | ✅ |  |
+| 12-06 15:40 | 7.30 | i18n sweep, English mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-en.md) | ✅ |  |
+| 12-06 15:41 | 7.31 | every page at 1440 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 15:42 | 7.31 | every page at 1280 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 15:42 | 7.31 | every page at 1024 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 15:43 | 7.31 | every page at 768 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 15:44 | 7.31 | 390 wide: the menu | the sidebar folds into a menu button; it opens, navigates and closes | menu button True, sidebar folded True, navigates and closes True | ✅ |  |
+| 12-06 15:44 | 7.31 | every page at 390 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 15:44 | 7.31 | loading (2.5 s network delay, moving between pages) | a spinner while waiting on every page | {'playbook': True, 'discover': True, 'contacts': True, 'calls': True, 'settings': True, 'today': True} | ✅ |  |
+| 12-06 15:45 | 7.31 | features down (API blocked, sign-in up): every page | a clear error, no blank page or endless spinner | {'today': 'clear message', 'playbook': 'clear message', 'discover': 'clear message', 'contacts': 'clear message', 'calls': 'clear message', 'settings': 'clear message'} | ✅ |  |
+| 12-06 15:45 | 7.31 | the whole server down | a 'can't reach the server' screen with Try again (not the sign-in page); Try again recovers | server-down screen True, sent to sign-in False, recovered True | ✅ |  |
+| 12-06 15:45 | 7.31 | Tab through the Playbook page | a sensible order (sidebar, then the page top to bottom) and a visible focus ring on each | ['nav-today', 'nav-playbook', 'nav-discover', 'nav-contacts', 'nav-calls', 'lang-en', 'lang-zh', 'nav-settings', 'sign-out', 'export-obsidian', 'open-seed', 'open-brief', 'open-add', 'filter-you']; without a visible ring: none | ✅ |  |
+| 12-06 15:45 | 7.31 | a dialog by keyboard (Brief me) | Enter opens it, Tab stays inside, Escape closes it, focus returns to the button | opened True, focus stayed inside True, closed True, focus back on open-brief | ✅ |  |
+| 12-06 15:46 | 7.31 | every button, link and field has a name | none without one | all named | ✅ |  |
+| 12-06 15:46 | 7.31 | badge contrast (WCAG AA 4.5:1 for small text) | none below | all pass | ✅ |  |
+| 12-06 15:46 | 7.31 | console while signed in (every page, every width, keyboard, labels) | zero errors or warnings | none | ✅ |  |
+| 12-06 15:46 | 7.31 | UI sweep overall (screenshots docs/qa/out/ui/) | all pass | all passed | ✅ |  |
+| 12-06 15:46 | 7.29 | register → Today | lands on Today with Getting Started (3 steps, the first one linking to Settings) | path /today; getting started True: 'Get started in three steps\n\nTxtit needs to know what you sell before it can find buyers wh' | ✅ |  |
+| 12-06 15:46 | 7.29 | empty states in English: Today, Discover, Contacts, Calls, Playbook | a friendly line and a next step on each | all five | ✅ |  |
+| 12-06 15:46 | 7.29 | empty states in 中文: Today, Discover, Contacts, Calls, Playbook | a friendly line and a next step on each | all five | ✅ |  |
+| 12-06 15:46 | 7.29 | switching to 中文 is saved to the account | profile ui_language = zh | zh | ✅ |  |
+| 12-06 15:46 | 7.29 | profile validation by the server, 10 fields | each bad value refused (422) naming its field | all refused | ✅ |  |
+| 12-06 15:46 | 7.29 | the form shows the server's refusal, naming the field in 中文 | 公司名称…required; 时区…Unknown time zone | ['公司名称：必填', '你的时区：未知时区：Mars/Phobos（请使用 Asia/Shanghai 这样的名称）'] | ✅ |  |
+| 12-06 15:46 | 7.29 | a valid profile through the form | saved (toast), lists split, language still 中文, the hub node appears | toast '公司资料已保存'; products ['LED panel lights', 'LED downlights']; ui_language zh; hub ['QA Onboarding Lighting'] | ✅ |  |
+| 12-06 15:52 | 7.29 | first search and save | matches appear; the top one saved as a contact | matches True; contacts ['GES team'] | ✅ |  |
+| 12-06 15:54 | 7.29 | first draft | the draft editor opens with the first email | True | ✅ |  |
+| 12-06 15:54 | 7.29 | first rehearsal | starts, finishes, summary saved | rehearsed True; screen: '演练 · 由AI买家接听\n\nGES team\n\n通话已结束 · 2:06 · 西班牙语\n\nTXTIT · 0:00\n\nHola, le habla Txtit, un asistente de inteligencia artificial' | ✅ |  |
+| 12-06 15:54 | 7.29 | Today after the first steps (中文) | Getting Started gone, a real briefing | getting started gone True; briefing True | ✅ |  |
+| 12-06 15:54 | 7.29 | sign in on another browser (a separate Chrome profile, English by default) | the app switches to 中文 | before sign-in en; after zh-CN; nav '今日\n经验库\n发现\n联系人\n通话' | ✅ |  |
+| 12-06 15:54 | 7.29 | sign up after picking 中文 on the landing page | the new account's language is 中文 | zh | ✅ |  |
+| 12-06 15:54 | 7.29 | a new owner from sign-up to a first rehearsal (screenshots docs/qa/out/onboarding/) | all steps work without help | all passed | ✅ |  |
+| 12-06 15:56 | 7.35 | first load (the landing page: HTML, JS, CSS, fonts, images) | under 1.5 MB | 420 KB | ✅ |  |
+| 12-06 15:56 | 7.35 | Try demo → Today (中文) on a slow line from China | under 10 s at Slow 3G speed with 300 ms latency | Slow 3G speed + 300 ms: landing page usable after 7.9 s, Try demo → Today 2.6 s; full Slow 3G (2 s latency): landing 11.3 s, Try demo → Today 4.7 s | ✅ |  |
+| 12-06 16:40 | 7.31 | every page at 1440 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 16:40 | 7.31 | every page at 1280 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 16:41 | 7.31 | every page at 1024 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 16:41 | 7.31 | every page at 768 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 16:42 | 7.31 | 390 wide: the menu | the sidebar folds into a menu button; it opens, navigates and closes | menu button True, sidebar folded True, navigates and closes True | ✅ |  |
+| 12-06 16:42 | 7.31 | every page at 390 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 16:42 | 7.31 | loading (2.5 s network delay, moving between pages) | a spinner while waiting on every page | {'playbook': True, 'discover': True, 'contacts': True, 'calls': True, 'settings': True, 'today': True} | ✅ |  |
+| 12-06 16:43 | 7.31 | features down (API blocked, sign-in up): every page | a clear error, no blank page or endless spinner | {'today': 'clear message', 'playbook': 'clear message', 'discover': 'clear message', 'contacts': 'clear message', 'calls': 'clear message', 'settings': 'clear message'} | ✅ |  |
+| 12-06 16:43 | 7.31 | the whole server down | a 'can't reach the server' screen with Try again (not the sign-in page); Try again recovers | server-down screen True, sent to sign-in False, recovered True | ✅ |  |
+| 12-06 16:43 | 7.31 | Tab through the Playbook page | a sensible order (sidebar, then the page top to bottom) and a visible focus ring on each | ['nav-today', 'nav-playbook', 'nav-discover', 'nav-contacts', 'nav-calls', 'lang-en', 'lang-zh', 'nav-settings', 'sign-out', 'export-obsidian', 'open-seed', 'open-brief', 'open-add', 'filter-you']; without a visible ring: none | ✅ |  |
+| 12-06 16:43 | 7.31 | a dialog by keyboard (Brief me) | Enter opens it, Tab stays inside, Escape closes it, focus returns to the button | opened True, focus stayed inside True, closed True, focus back on open-brief | ✅ |  |
+| 12-06 16:44 | 7.31 | every button, link and field has a name | none without one | all named | ✅ |  |
+| 12-06 16:44 | 7.31 | badge contrast (WCAG AA 4.5:1 for small text) | none below | all pass | ✅ |  |
+| 12-06 16:44 | 7.31 | console while signed in (every page, every width, keyboard, labels) | zero errors or warnings | none | ✅ |  |
+| 12-06 16:44 | 7.31 | UI sweep overall (screenshots docs/qa/out/ui/) | all pass | all passed | ✅ |  |
+| 12-06 17:02 | 7.30 | i18n sweep, 中文 mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-zh.md) | ✅ |  |
+| 12-06 17:02 | 7.30 | i18n sweep, English mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-en.md) | ✅ |  |
+| 12-06 17:04 | 7.31 | every page at 1440 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:06 | 7.31 | every page at 1280 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:09 | 7.31 | every page at 1024 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:09 | 7.31 | every page at 768 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:10 | 7.31 | 390 wide: the menu | the sidebar folds into a menu button; it opens, navigates and closes | menu button True, sidebar folded True, navigates and closes True | ✅ |  |
+| 12-06 17:10 | 7.31 | every page at 390 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:10 | 7.31 | loading (2.5 s network delay, moving between pages) | a spinner while waiting on every page | {'playbook': True, 'discover': True, 'contacts': True, 'calls': True, 'settings': True, 'today': True} | ✅ |  |
+| 12-06 17:28 | 7.30 | i18n sweep, 中文 mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-zh.md) | ✅ |  |
+| 12-06 17:28 | 7.30 | i18n sweep, English mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-en.md) | ✅ |  |
+| 12-06 17:29 | 7.31 | every page at 1440 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:29 | 7.31 | every page at 1280 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:30 | 7.31 | every page at 1024 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:30 | 7.31 | every page at 768 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:31 | 7.31 | 390 wide: the menu | the sidebar folds into a menu button; it opens, navigates and closes | menu button True, sidebar folded True, navigates and closes True | ✅ |  |
+| 12-06 17:31 | 7.31 | every page at 390 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:31 | 7.31 | loading (2.5 s network delay, moving between pages) | a spinner while waiting on every page | {'playbook': True, 'discover': True, 'contacts': True, 'calls': True, 'settings': True, 'today': True} | ✅ |  |
+| 12-06 17:32 | 7.31 | features down (API blocked, sign-in up): every page | a clear error, no blank page or endless spinner | {'today': 'clear message', 'playbook': 'clear message', 'discover': 'clear message', 'contacts': 'clear message', 'calls': 'clear message', 'settings': 'clear message'} | ✅ |  |
+| 12-06 17:32 | 7.31 | the whole server down | a 'can't reach the server' screen with Try again (not the sign-in page); Try again recovers | server-down screen True, sent to sign-in False, recovered True | ✅ |  |
+| 12-06 17:32 | 7.31 | Tab through the Playbook page | a sensible order (sidebar, then the page top to bottom) and a visible focus ring on each | ['nav-today', 'nav-playbook', 'nav-discover', 'nav-contacts', 'nav-calls', 'lang-en', 'lang-zh', 'nav-settings', 'sign-out', 'export-obsidian', 'open-seed', 'open-brief', 'open-add', 'filter-you']; without a visible ring: none | ✅ |  |
+| 12-06 17:32 | 7.31 | a dialog by keyboard (Brief me) | Enter opens it, Tab stays inside, Escape closes it, focus returns to the button | opened True, focus stayed inside True, closed True, focus back on open-brief | ✅ |  |
+| 12-06 17:33 | 7.31 | every button, link and field has a name | none without one | all named | ✅ |  |
+| 12-06 17:33 | 7.31 | badge contrast (WCAG AA 4.5:1 for small text) | none below | all pass | ✅ |  |
+| 12-06 17:33 | 7.31 | console while signed in (every page, every width, keyboard, labels) | zero errors or warnings | none | ✅ |  |
+| 12-06 17:33 | 7.31 | UI sweep overall (screenshots docs/qa/out/ui/) | all pass | all passed | ✅ |  |
+| 12-06 17:35 | 7.35 | first load (the landing page: HTML, JS, CSS, fonts, images) | under 1.5 MB | 475 KB | ✅ |  |
+| 12-06 17:35 | 7.35 | Try demo → Today (中文) on a slow line from China | under 10 s at Slow 3G speed with 300 ms latency | Slow 3G speed + 300 ms: landing page usable after 9.2 s, Try demo → Today 2.4 s; full Slow 3G (2 s latency): landing 12.4 s, Try demo → Today 5.1 s | ✅ |  |
+| 12-06 17:44 | 7.35 | first load (the landing page: HTML, JS, CSS, fonts, images) | under 1.5 MB | 500 KB | ✅ |  |
+| 12-06 17:45 | 7.35 | Try demo → Today (中文) on a slow line from China | under 10 s at Slow 3G speed with 300 ms latency | Slow 3G speed + 300 ms: landing page usable after 9.8 s, Try demo → Today 3.0 s; full Slow 3G (2 s latency): landing 12.4 s, Try demo → Today 4.8 s | ✅ |  |
+| 12-06 17:55 | 7.30 | i18n sweep, 中文 mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-zh.md) | ✅ |  |
+| 12-06 17:55 | 7.30 | i18n sweep, English mode (every page, panel, dialog, a toast, an error) | no wrong-language text except names, original words and brands | 0 leftovers (report-en.md) | ✅ |  |
+| 12-06 17:56 | 7.31 | every page at 1440 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:57 | 7.31 | every page at 1280 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:57 | 7.31 | every page at 1024 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:58 | 7.31 | every page at 768 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:58 | 7.31 | 390 wide: the menu | the sidebar folds into a menu button; it opens, navigates and closes | menu button True, sidebar folded True, navigates and closes True | ✅ |  |
+| 12-06 17:58 | 7.31 | every page at 390 wide | nothing sticks out or scrolls sideways | clean | ✅ |  |
+| 12-06 17:59 | 7.31 | loading (2.5 s network delay, moving between pages) | a spinner while waiting on every page | {'playbook': True, 'discover': True, 'contacts': True, 'calls': True, 'settings': True, 'today': True} | ✅ |  |
+| 12-06 18:00 | 7.31 | features down (API blocked, sign-in up): every page | a clear error, no blank page or endless spinner | {'today': 'clear message', 'playbook': 'clear message', 'discover': 'clear message', 'contacts': 'clear message', 'calls': 'clear message', 'settings': 'clear message'} | ✅ |  |
+| 12-06 18:00 | 7.31 | the whole server down | a 'can't reach the server' screen with Try again (not the sign-in page); Try again recovers | server-down screen True, sent to sign-in False, recovered True | ✅ |  |
+| 12-06 18:00 | 7.31 | Tab through the Playbook page | a sensible order (sidebar, then the page top to bottom) and a visible focus ring on each | ['nav-today', 'nav-playbook', 'nav-discover', 'nav-contacts', 'nav-calls', 'lang-en', 'lang-zh', 'nav-settings', 'sign-out', 'export-obsidian', 'open-seed', 'open-brief', 'open-add', 'filter-you']; without a visible ring: none | ✅ |  |
+| 12-06 18:00 | 7.31 | a dialog by keyboard (Brief me) | Enter opens it, Tab stays inside, Escape closes it, focus returns to the button | opened True, focus stayed inside True, closed True, focus back on open-brief | ✅ |  |
+| 12-06 18:01 | 7.31 | every button, link and field has a name | none without one | all named | ✅ |  |
+| 12-06 18:01 | 7.31 | badge contrast (WCAG AA 4.5:1 for small text) | none below | all pass | ✅ |  |
+| 12-06 18:01 | 7.31 | console while signed in (every page, every width, keyboard, labels) | zero errors or warnings | none | ✅ |  |
+| 12-06 18:01 | 7.31 | UI sweep overall (screenshots docs/qa/out/ui/) | all pass | all passed | ✅ |  |

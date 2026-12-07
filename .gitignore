@@ -104,3 +104,10 @@ docs/video/out/
 docs/qa/out/*.log
 docs/qa/out/runs/
 docs/qa/out/prod/visitor.json
+
+# Raw recordings and rendered video (large, kept out of git; the demo video is on Google Drive)
+/*.mov
+/testimonial.mp4
+docs/video/*.mp4
+docs/video/broll/
+docs/submission/writeup-v2/raw/

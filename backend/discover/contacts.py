@@ -261,7 +261,7 @@ async def find_contacts(c: dict) -> dict:
     def kind(e: str) -> str:
         return email_kind(e, site)
 
-    # personal addresses (a named employee's own inbox) are never kept: Bridge writes to business inboxes only
+    # personal addresses (a named employee's own inbox) are never kept: Txtit writes to business inboxes only
     email_list = sorted(({"value": e, "kind": kind(e), "source": s} for e, s in emails.items() if kind(e) != "personal"),
                         key=lambda x: ({"role": 0, "personal": 1, "other-domain": 2, "privacy": 3}[x["kind"]], x["value"]))
     contact_page = next(((p.get("final_url") or p["url"]).split("#")[0] for p in extra

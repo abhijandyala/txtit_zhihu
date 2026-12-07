@@ -1,4 +1,4 @@
-# Bridge出海: demo video shot list (2:52)
+# Txtit出海: demo video shot list (2:52)
 
 Chinese voice-over with Chinese + English subtitles burned in (the English version is made from the same recording).
 The narration and subtitles are already made: `docs/video/narration-zh.m4a`, `narration-en.m4a`, `subtitles-*.srt`.
@@ -21,7 +21,7 @@ Source for everything here: [scenes.json](scenes.json) (edit it, then rerun `scr
 | at | 中文旁白 (voice-over + subtitle) | English subtitle |
 |---|---|---|
 | 00:12 | 点击「立即体验」，评委无需注册。 | Press Try demo: no sign-up needed. |
-| 00:17 | Bridge 每天早上用中文给老板一份简报： | Every morning Bridge gives the owner a briefing in Chinese: |
+| 00:17 | Txtit 每天早上用中文给老板一份简报： | Every morning Txtit gives the owner a briefing in Chinese: |
 | 00:21 | 谁在等回复、今天有什么会议、昨天以来发生了什么。 | who is waiting for a reply, today's meetings, what happened since yesterday. |
 | 00:27 | 下面是按优先级排好的下一步。 | Below it, the next steps in order of priority. |
 
@@ -32,7 +32,7 @@ Source for everything here: [scenes.json](scenes.json) (edit it, then rerun `scr
 | at | 中文旁白 (voice-over + subtitle) | English subtitle |
 |---|---|---|
 | 00:37 | 在「发现」里，用一句话描述想找的买家。 | In Discover, describe the buyers you want in one sentence. |
-| 00:42 | Bridge 会调研真实的公司，说明每一家为什么匹配，并找到公开的联系方式。 | Bridge researches real companies, explains why each one matches, and finds the public contact. |
+| 00:42 | Txtit 会调研真实的公司，说明每一家为什么匹配，并找到公开的联系方式。 | Txtit researches real companies, explains why each one matches, and finds the public contact. |
 | 00:49 | 旁边是「中国创业者视角」： | Next to them is the Chinese founder's lens: |
 | 00:53 | 知乎上的出口商怎么评价在日本卖照明。 | what exporters on Zhihu say about selling lighting in Japan. |
 
@@ -45,7 +45,7 @@ Source for everything here: [scenes.json](scenes.json) (edit it, then rerun `scr
 | 01:02 | 这是西班牙买家的完整记录。 | This is one Spanish buyer's whole thread. |
 | 01:05 | 第一封邮件用西班牙语写成，旁边就是中文翻译，老板确认后才会发出。 | The first email is written in Spanish, with the Chinese right beside it, and only sends after the owner approves. |
 | 01:13 | 对方的回复自动翻译并归类：想约通话。 | Their reply is translated and sorted: they want a call. |
-| 01:17 | Bridge 按马德里和深圳的时间找到双方都方便的时段，并发出日历邀请。 | Bridge finds a time that works in Madrid and Shenzhen, and sends a calendar invite. |
+| 01:17 | Txtit 按马德里和深圳的时间找到双方都方便的时段，并发出日历邀请。 | Txtit finds a time that works in Madrid and Shenzhen, and sends a calendar invite. |
 
 ## Scene 5 · A rehearsal call, live · 1:32–2:07 (35 s)
 
@@ -65,11 +65,11 @@ Source for everything here: [scenes.json](scenes.json) (edit it, then rerun `scr
 
 | at | 中文旁白 (voice-over + subtitle) | English subtitle |
 |---|---|---|
-| 02:07 | 通话结束，Bridge 写好摘要和待确认事项， | When the call ends, Bridge writes the summary and what still needs confirming, |
+| 02:07 | 通话结束，Txtit 写好摘要和待确认事项， | When the call ends, Txtit writes the summary and what still needs confirming, |
 | 02:12 | 并检查哪些经验真的用上了，还附上原话。 | and checks which lessons were really applied, with the exact words. |
 | 02:17 | 新的经验写进经验库，旧的经验被加强。 | New lessons go into the playbook; existing ones get stronger. |
 | 02:22 | 在经验网络图里：一次通话学到，下一次通话用上。 | In the playbook web: taught on one call, used on the next. |
-| 02:28 | 这就是 Bridge 的核心：越打越会打。 | That's the core of Bridge: it gets better with every call. |
+| 02:28 | 这就是 Txtit 的核心：越打越会打。 | That's the core of Txtit: it gets better with every call. |
 
 ## Scene 7 · Safety + close · 2:37–2:52 (15 s)
 
@@ -78,4 +78,4 @@ Source for everything here: [scenes.json](scenes.json) (edit it, then rerun `scr
 | at | 中文旁白 (voice-over + subtitle) | English subtitle |
 |---|---|---|
 | 02:37 | 每通电话先表明 AI 身份；任何邮件都要老板确认； | Every call says it's an AI; every email waits for the owner's approval; |
-| 02:43 | 只在对方工作时间致电。Bridge出海，帮中国企业走向世界。 | calls only in the buyer's working hours. Bridge: taking Chinese companies global. |
+| 02:43 | 只在对方工作时间致电。Txtit出海，帮中国企业走向世界。 | calls only in the buyer's working hours. Txtit: taking Chinese companies global. |

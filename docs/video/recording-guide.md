@@ -1,11 +1,11 @@
-# Recording guide: the Bridge出海 demo video
+# Recording guide: the Txtit出海 demo video
 
 About **20 minutes**: 7 short screen recordings, then one command. You don't speak; the voice-over and subtitles are already made.
 What to show in each scene, with the exact narration: [shot-list.md](shot-list.md).
 
 ## 1. Set up (5 min)
 
-1. **Use the live site** (`https://[DOMAIN]`) once Cards 6.2–6.4 are done. Before that, `http://localhost:3001` looks the same.
+1. **Use the live site** (`https://txtit.up.railway.app`) once Cards 6.2–6.4 are done. Before that, `http://localhost:3001` looks the same.
 2. **Chrome:** open a new **guest or incognito window**, which gives a fresh demo visitor with full daily limits. Close other tabs. Hide the bookmarks bar (⌘⇧B). Zoom at **100%** (⌘0).
 3. **Window size 1440×900:** with the window in front, run this in Terminal:
    ```bash

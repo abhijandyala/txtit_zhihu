@@ -1,14 +1,17 @@
-import { Globe } from "lucide-react";
+import { Mark, Wordmark } from "./landing/shared";
 
-export const Logo = ({ compact = false }) => (
-  <div data-testid="brand-logo" className="flex items-center gap-2">
-    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-teal-300">
-      <Globe className="h-4 w-4" strokeWidth={2.5} />
-    </span>
-    {!compact && (
-      <span className="font-display text-xl font-bold text-slate-900">
-        Bridge <span className="text-teal-700">出海</span>
+// The Txtit logo: the owner's T mark (vermilion) + "Txtit" in Geist semibold.
+// Default size is the app sidebar; `small` is the mobile top bar; `compact` is the mark alone.
+export const Logo = ({ compact = false, small = false }) => {
+  if (compact)
+    return (
+      <span data-testid="brand-logo" className="inline-flex">
+        <Mark size={22} />
       </span>
-    )}
-  </div>
-);
+    );
+  return (
+    <span data-testid="brand-logo" className="inline-flex">
+      <Wordmark size={small ? 18 : 22} />
+    </span>
+  );
+};

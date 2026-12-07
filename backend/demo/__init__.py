@@ -90,9 +90,9 @@ def _scrub(snap: dict) -> dict:
     for m in t["messages"]:
         m["to_email"] = "test-inbox@example.com" if m["direction"] == "out" and m["status"] == "sent" else m["to_email"]
         if m["direction"] == "out":
-            m["from_email"] = "bridge@example.com"
+            m["from_email"] = "txtit@example.com"
         else:  # a reply came to our reply+<token>@<inbound domain> address
-            m["to_email"] = "bridge@example.com"
+            m["to_email"] = "txtit@example.com"
         for c in NULL_COLS["messages"]:
             m[c] = None
     for c in t["calls"]:
@@ -124,7 +124,7 @@ def _scrub(snap: dict) -> dict:
         if n["kind"] == "contact" and e and not ROLE.match(e.split("@")[0]) and e not in role_of:
             role_of[e] = ""
     # any reply+<token>@… address left in text (e.g. quoted headers)
-    snap["tables"] = t = _deep(t, lambda s: re.sub(r"reply\+[\w-]+@[\w.-]+", "bridge@example.com", s) if "reply+" in s else s)
+    snap["tables"] = t = _deep(t, lambda s: re.sub(r"reply\+[\w-]+@[\w.-]+", "txtit@example.com", s) if "reply+" in s else s)
     if role_of:
         def swap(s: str) -> str:
             if s.lower() in role_of:

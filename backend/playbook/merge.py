@@ -133,9 +133,17 @@ async def merge_learned(owner_id: str, it: Interaction, learned: Learned) -> dic
 
     vectors = await ai.embed([l.text for l in learned.lessons])
     created, strengthened, weakened = [], [], []
+    counted: set[str] = set()  # one conversation moves an existing lesson at most once
     for lesson, vec in zip(learned.lessons, vectors):
         scope, target = await _target(people, lesson.scope)
         match, relation = await _judge(lesson, await _candidates(owner_id, scope, target, vec))
+        if match is not None and relation in ("same", "opposite"):
+            if match["id"] in counted:  # this conversation already confirmed or contradicted it
+                if relation == "same":
+                    continue
+                match, relation = None, "different"  # still keep the new, contradicting lesson
+            else:
+                counted.add(match["id"])
         if it.source == "practice" and match is not None:
             # Practice never moves a real lesson: it is only noted. It can still confirm another practice lesson.
             practice_match = ((await store.get_node(owner_id, match["id"]))["data"] or {}).get("source") == "practice"

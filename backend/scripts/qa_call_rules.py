@@ -4,7 +4,7 @@
 Every case calls calls.rules.may_call with a fixed "now" and checks allowed / the rule code / the next good time:
 channel × guest/owner × test mode × CALL_TEST_TO × consent kind × do-not-contact × the contact's local time (09:00/18:00
 edges, weekends incl. the UAE's Sat-Sun and Saudi Arabia's Fri-Sat, India's +5:30, the Madrid and New York DST weeks,
-a country Bridge doesn't know). Then: every refusal has a text in both languages whose {placeholders} are all filled,
+a country Txtit doesn't know). Then: every refusal has a text in both languages whose {placeholders} are all filled,
 and POST /api/calls puts the rule in the X-Call-Rule header.
 """
 import asyncio
@@ -160,8 +160,8 @@ async def main() -> None:
         ind = await hours("India", "Hours Kolkata", "+912225550100")
         await case("India 08:59 IST (+5:30) → 09:00 IST", o, ind, "phone", U(2026, 12, 8, 3, 29), False, "outside_hours", "2026-12-08T03:30")
         await case("India 09:00 IST", o, ind, "phone", U(2026, 12, 8, 3, 30), True, "allowed")
-        unk = await hours("Bhutan", "Hours Thimphu", "+97525550100")  # (Nepal joined Bridge's list in card 7.22)
-        await case("Bhutan (+6, not in Bridge's list): live call refused, never guessed", o, unk, "phone",
+        unk = await hours("Bhutan", "Hours Thimphu", "+97525550100")  # (Nepal joined Txtit's list in card 7.22)
+        await case("Bhutan (+6, not in Txtit's list): live call refused, never guessed", o, unk, "phone",
                    U(2026, 12, 8, 4, 0), False, "unknown_zone")
         env(test=True, test_to="+14155550123")
         await case("Bhutan in test mode (rings your own phone): allowed", o, unk, "phone", U(2026, 12, 8, 4, 0), True, "test_ok")

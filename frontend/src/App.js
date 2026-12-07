@@ -20,13 +20,15 @@ function ServerDown() {
   const { t } = useT();
   const [busy, setBusy] = useState(false);
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-page p-6 text-center" data-testid="server-down">
-      <p className="font-display text-lg font-semibold text-slate-900">{t("common.serverDown")}</p>
-      <p className="text-sm text-slate-500">{t("common.serverDownHint")}</p>
-      <button onClick={async () => { setBusy(true); await checkAuth(); setBusy(false); }} disabled={busy}
-        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50" data-testid="server-retry">
-        {busy ? <Loader2 className="inline h-4 w-4 animate-spin" /> : t("common.retry")}
-      </button>
+    <div className="flex min-h-screen items-center justify-center bg-white p-5" data-testid="server-down">
+      <div className="w-full max-w-md rounded-panel border border-hairline p-6 text-center sm:p-8">
+        <p className="text-2xl font-medium tracking-[-0.02em] text-ink">{t("common.serverDown")}</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-body">{t("common.serverDownHint")}</p>
+        <button onClick={async () => { setBusy(true); await checkAuth(); setBusy(false); }} disabled={busy}
+          className="mt-6 inline-flex h-10 min-w-[96px] items-center justify-center rounded-lg bg-ink px-4 text-sm text-white transition-colors hover:bg-slate-800 disabled:opacity-50" data-testid="server-retry">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.retry")}
+        </button>
+      </div>
     </div>
   );
 }
@@ -36,8 +38,8 @@ const ProtectedRoute = ({ children }) => {
   if (serverDown) return <ServerDown />;
   if (user === undefined)
     return (
-      <div data-testid="auth-loading" className="flex min-h-screen items-center justify-center bg-page">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+      <div data-testid="auth-loading" className="flex min-h-screen items-center justify-center bg-white">
+        <Loader2 className="h-5 w-5 animate-spin text-body" strokeWidth={1.75} />
       </div>
     );
   if (!user) return <Navigate to="/" replace />;

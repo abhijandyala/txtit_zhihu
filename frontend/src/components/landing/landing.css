@@ -1,0 +1,29 @@
+/* Landing design system: Booked's motion, with Txtit's vermilion accent. Imported by pages/Landing.jsx only. */
+.lp-root { font-family: 'Geist Variable', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif; color: #27292D; }
+.lp-root ::selection { background: #D4401D; color: #fff; }
+.lp-mono { font-family: 'Geist Mono Variable', ui-monospace, monospace; }
+
+@keyframes lp-bar { 0%, 10% { transform: scaleX(0); } 40%, 88% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes lp-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@keyframes lp-glow { 0% { transform: translate3d(-6%, 0, 0) scale(1); } 100% { transform: translate3d(6%, -4%, 0) scale(1.08); } }
+@keyframes lp-loop { 0%, 8% { opacity: 0; transform: translateY(4px); } 16%, 86% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
+@keyframes lp-pulse-ink { 0%, 100% { background-color: #fff; box-shadow: 0 0 0 0 transparent; } 30%, 70% { background-color: #F1F4F4; box-shadow: 0 0 0 1px #27292D; } }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes lp-word { from { transform: translateY(0.25em); opacity: .4; } to { transform: none; opacity: 1; } }
+
+.lp-bar { transform-origin: left; animation: lp-bar 6s ease-in-out infinite; }
+.lp-dot { animation: lp-dot 1.4s ease-in-out infinite; }
+.lp-glow { animation: lp-glow 18s ease-in-out infinite alternate; }
+.lp-loop { animation: lp-loop 6s ease-in-out infinite; }
+.lp-pulse-ink { animation: lp-pulse-ink 2.4s ease-in-out infinite; }
+.lp-rise { animation: lp-rise .35s ease-out both; }
+.lp-word { display: inline-block; animation: lp-word .45s cubic-bezier(.2,.7,.2,1) both; }
+
+/* scroll reveal: add .lp-reveal, the useReveal() hook adds .is-in when it scrolls into view */
+.lp-reveal { opacity: 0; transform: translateY(8px); transition: opacity .5s ease-out, transform .5s ease-out; }
+.lp-reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-bar, .lp-dot, .lp-glow, .lp-loop, .lp-pulse-ink, .lp-rise, .lp-word { animation: none; opacity: 1; transform: none; }
+  .lp-reveal { opacity: 1; transform: none; transition: none; }
+}

@@ -8,7 +8,7 @@ export const SAMPLE_CALLS = [
     company: "Kyoto Light Works",
     country: "Japan",
     outcome: "No order yet. Wants a meeting with his team and samples first.",
-    text: `AI: Good afternoon, Mr. Sato. This is Bridge, an AI assistant calling for Shenzhen Brightway Lighting. Is this a convenient time?
+    text: `AI: Good afternoon, Mr. Sato. This is Txtit, an AI assistant calling for Shenzhen Brightway Lighting. Is this a convenient time?
 Sato: Yes, it is fine. Thank you for calling.
 AI: We make commercial LED panels with a 5-year warranty. If the price works, could we confirm a first order of 1,000 units this week?
 Sato: Ah... this week is difficult. In our company, decisions are made together. My manager and the engineering team must agree first.
@@ -24,7 +24,7 @@ Sato: That would be very good. Thank you for your patience.`,
     company: "Iluminación Mediterránea",
     country: "Spain",
     outcome: "Booked a video demo for Tuesday 5:30pm Madrid time.",
-    text: `AI: Hola Carlos, this is Bridge, an AI assistant calling for Shenzhen Brightway Lighting. Is now a good time?
+    text: `AI: Hola Carlos, this is Txtit, an AI assistant calling for Shenzhen Brightway Lighting. Is now a good time?
 Carlos: Sure, sure. Afternoons are much better for me, mornings I'm always out visiting clients.
 AI: Thanks. We make LED panels and slim downlights with a 5-year warranty.
 Carlos: Our clients are restaurants and boutique hotels. They care a lot about the look, the warm light. Price matters, but design first.

@@ -87,7 +87,7 @@ async def main() -> None:
         print("\n[B] a phone call that booked a meeting")
         call_b = f"call_{uuid.uuid4().hex[:10]}"
         lines = [
-            {"who": "agent", "t": 0.5, "text": "Hola, le habla Bridge, un asistente de inteligencia artificial que llama en nombre de Li Wei, de Shenzhen Brightway Lighting. Esta llamada se transcribe. ¿Es un buen momento para hablar?"},
+            {"who": "agent", "t": 0.5, "text": "Hola, le habla Txtit, un asistente de inteligencia artificial que llama en nombre de Li Wei, de Shenzhen Brightway Lighting. Esta llamada se transcribe. ¿Es un buen momento para hablar?"},
             {"who": "them", "t": 9.0, "text": "Sí, claro. Recibimos su correo. Nos interesan los paneles cálidos para un hotel nuevo en Sevilla, unas 800 unidades."},
             {"who": "agent", "t": 15.0, "text": "Perfecto. ¿Le parece bien una videollamada con nuestro equipo para ver los detalles técnicos?"},
             {"who": "them", "t": 20.0, "text": "Sí. Prefiero por la mañana, nunca los lunes. Y antes de hablar de precios quiero ver el diseño."},

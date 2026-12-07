@@ -1,4 +1,4 @@
-# Bridge backend: only what we use (Twilio and Resend are called over plain HTTPS with httpx).
+# Txtit backend: only what we use (Twilio and Resend are called over plain HTTPS with httpx).
 fastapi==0.165.2
 uvicorn[standard]==0.55.0
 pydantic==2.14.4

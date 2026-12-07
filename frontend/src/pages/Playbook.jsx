@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { BookOpen, Download, Loader2, MessageSquarePlus, Sparkles } from "lucide-react";
+import { BookOpen, Download, Loader2, MessageSquarePlus, FileText, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
@@ -10,7 +10,8 @@ import NodePanel from "../components/playbook/NodePanel";
 import LearningMoments from "../components/LearningMoments";
 import AddConversationDialog from "../components/playbook/AddConversationDialog";
 import BriefDialog from "../components/playbook/BriefDialog";
-import { KIND, MOOD_COLOR, MOOD_GROUP, visualKind } from "../components/playbook/theme";
+import { KIND, MOOD_COLOR, MOOD_GROUP, UI, swatchStyle, visualKind } from "../components/playbook/theme";
+import "../components/landing/landing.css";
 import { api, errMsg } from "../lib/api";
 import { useT } from "../i18n";
 import LoadError from "../components/LoadError";
@@ -52,18 +53,18 @@ function SeedDialog({ open, onOpenChange, onSeeded }) {
   };
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t("playbook.seed.title")}</DialogTitle>
-          <DialogDescription>{t("playbook.seed.desc")}</DialogDescription>
+      <DialogContent className={`max-w-lg ${UI.dialog}`}>
+        <DialogHeader className={UI.dialogHeader}>
+          <DialogTitle className={UI.dialogTitle}>{t("playbook.seed.title")}</DialogTitle>
+          <DialogDescription className={UI.dialogDesc}>{t("playbook.seed.desc")}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={run} className="flex gap-2">
-          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={t("playbook.seed.placeholder")} />
-          <Button type="submit" disabled={busy} data-testid="seed-submit" className="bg-slate-900 text-white hover:bg-slate-800">
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {busy ? t("playbook.seed.busy") : t("playbook.seed.add")}
+        <form onSubmit={run} className="flex flex-col gap-2 sm:flex-row">
+          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={t("playbook.seed.placeholder")} className={UI.input} />
+          <Button type="submit" disabled={busy} data-testid="seed-submit" className={`${UI.primary} h-10 shrink-0 sm:h-10`}>
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} {busy ? t("playbook.seed.busy") : t("playbook.seed.add")}
           </Button>
         </form>
-        {busy && <p className="text-xs text-slate-500">{t("playbook.seed.wait")}</p>}
+        {busy && <p className="text-[13px] text-body">{t("playbook.seed.wait")}</p>}
       </DialogContent>
     </Dialog>
   );
@@ -113,7 +114,7 @@ export default function Playbook() {
     setExporting(true);
     try {
       const res = await api.get("/playbook/export", { responseType: "blob" });
-      const name = /filename="([^"]+)"/.exec(res.headers["content-disposition"] || "")?.[1] || "bridge-playbook.zip";
+      const name = /filename="([^"]+)"/.exec(res.headers["content-disposition"] || "")?.[1] || "txtit-playbook.zip";
       const url = URL.createObjectURL(res.data);
       const a = Object.assign(document.createElement("a"), { href: url, download: name });
       a.click();
@@ -174,112 +175,131 @@ export default function Playbook() {
   if (loadErr && !graph) return <LoadError error={loadErr} onRetry={load} />;
   if (!graph)
     return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+      <div className="flex h-screen items-center justify-center bg-white">
+        <Loader2 className="h-5 w-5 animate-spin text-body" strokeWidth={1.75} />
       </div>
     );
 
   // only "Your company" (always there once the profile exists): nothing learned yet, so show how to start
   const empty = !graph.nodes.some((n) => n.kind !== "you");
+  const quietSelect =
+    "h-8 max-w-[11rem] cursor-pointer rounded-md border border-hairline bg-white px-2 text-[13px] text-ink outline-none transition-colors hover:border-[#D3D7DC] focus-visible:border-ink";
 
   return (
-    <div className="flex h-screen flex-col" data-testid="page-playbook">
-      <header className="border-b border-slate-200 bg-white px-6 py-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-2xl font-bold text-slate-900">
-            {t("playbook.title")}
-          </h1>
-          <span className="text-sm text-slate-500">
-            {t("playbook.summary", { lessons: counts.rule + counts.win, conversations: counts.interaction, countries: counts.country })}
-          </span>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <Button variant="outline" onClick={exportVault} disabled={exporting || empty} data-testid="export-obsidian">
-              {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />} {t("playbook.export")}
+    <div className="flex h-[calc(100dvh-56px)] flex-col bg-white md:h-screen" data-testid="page-playbook">
+      <header className="border-b border-hairline bg-white px-4 pb-3 pt-5 sm:px-5 sm:pb-4 sm:pt-6 lg:px-6">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+          <div className="min-w-0">
+            <h1 className="break-words text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-ink sm:text-[40px]">{t("playbook.title")}</h1>
+            <p className="mt-1.5 text-[15px] tabular-nums text-body">
+              {t("playbook.summary", { lessons: counts.rule + counts.win, conversations: counts.interaction, countries: counts.country })}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 xl:justify-end">
+            <Button variant="outline" onClick={exportVault} disabled={exporting || empty} data-testid="export-obsidian" className={UI.secondary}>
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download {...UI.icon} />} {t("playbook.export")}
             </Button>
-            <Button variant="outline" onClick={() => setDialog("seed")} data-testid="open-seed">
-              <BookOpen className="mr-2 h-4 w-4" /> {t("playbook.zhihuNotes")}
+            <Button variant="outline" onClick={() => setDialog("seed")} data-testid="open-seed" className={UI.secondary}>
+              <BookOpen {...UI.icon} /> {t("playbook.zhihuNotes")}
             </Button>
-            <Button variant="outline" onClick={() => setDialog("brief")} data-testid="open-brief" disabled={empty}>
-              <Sparkles className="mr-2 h-4 w-4" /> {t("playbook.briefMe")}
+            <Button variant="outline" onClick={() => setDialog("brief")} data-testid="open-brief" disabled={empty} className={UI.secondary}>
+              <FileText {...UI.icon} /> {t("playbook.briefMe")}
             </Button>
-            <Button onClick={() => setDialog("add")} data-testid="open-add" className="bg-slate-900 text-white hover:bg-slate-800">
-              <MessageSquarePlus className="mr-2 h-4 w-4" /> {t("playbook.addConversation")}
+            <Button onClick={() => setDialog("add")} data-testid="open-add" className={UI.primary}>
+              <MessageSquarePlus {...UI.icon} /> {t("playbook.addConversation")}
             </Button>
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-          {ALL_KINDS.map((k) => (
-            <button
-              key={k}
-              onClick={() => toggleKind(k)}
-              data-testid={`filter-${k}`}
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
-                kinds.has(k) ? "border-slate-300 bg-white text-slate-700" : "border-transparent bg-slate-100 text-slate-400"
-              }`}
-            >
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: KIND[k].color, opacity: kinds.has(k) ? 1 : 0.35 }} />
-              {t(`playbook.kind.${k}`)} {counts[k] > 0 && <span className="text-slate-400">{counts[k]}</span>}
-            </button>
-          ))}
-          <span className="mx-1 h-4 w-px bg-slate-200" />
-          <select value={country} onChange={(e) => setCountry(e.target.value)} data-testid="filter-by-country" className="rounded-md border border-slate-300 bg-white px-2 py-1">
-            <option value="">{t("playbook.allCountries")}</option>
-            {countries.map((c) => (
-              <option key={c.id} value={c.id}>
-                {pick(c.title, c.data?.zh)}
-              </option>
-            ))}
-          </select>
-          <select value={mood} onChange={(e) => setMood(e.target.value)} data-testid="filter-mood" className="rounded-md border border-slate-300 bg-white px-2 py-1">
-            <option value="">{t("playbook.allMoods")}</option>
-            <option value="positive">{t("playbook.filter.warm")}</option>
-            <option value="neutral">{t("playbook.filter.neutral")}</option>
-            <option value="negative">{t("playbook.filter.negative")}</option>
-          </select>
-          <span className="ml-auto flex items-center gap-3 text-slate-500">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mt-5">
+          <div className="-mx-1 max-w-full overflow-x-auto px-1 [scrollbar-width:none]">
+            <div className="inline-flex items-center gap-0.5 rounded-lg border border-hairline bg-white p-0.5" role="group" aria-label={t("playbook.title")}>
+              {ALL_KINDS.map((k) => {
+                const on = kinds.has(k);
+                return (
+                  <button
+                    key={k}
+                    onClick={() => toggleKind(k)}
+                    data-testid={`filter-${k}`}
+                    aria-pressed={on}
+                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-[13px] transition-colors ${
+                      on ? "bg-[#F1F2F4] text-ink" : "text-[rgb(160,166,174)] hover:text-body"
+                    }`}
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={swatchStyle(k, on)} />
+                    {t(`playbook.kind.${k}`)}{" "}
+                    {counts[k] > 0 && <span className={`lp-mono text-[11px] tabular-nums ${on ? "text-[rgb(99,109,122)]" : ""}`}>{counts[k]}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <select value={country} onChange={(e) => setCountry(e.target.value)} data-testid="filter-by-country" className={quietSelect}>
+              <option value="">{t("playbook.allCountries")}</option>
+              {countries.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {pick(c.title, c.data?.zh)}
+                </option>
+              ))}
+            </select>
+            <select value={mood} onChange={(e) => setMood(e.target.value)} data-testid="filter-mood" className={quietSelect}>
+              <option value="">{t("playbook.allMoods")}</option>
+              <option value="positive">{t("playbook.filter.warm")}</option>
+              <option value="neutral">{t("playbook.filter.neutral")}</option>
+              <option value="negative">{t("playbook.filter.negative")}</option>
+            </select>
+          </div>
+          <span className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[rgb(99,109,122)] sm:flex xl:ml-auto">
             {t("playbook.legend.moodRing")}
             {Object.entries(MOOD_COLOR).map(([g, c]) => (
-              <span key={g} className="flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: c }} /> {t(`playbook.moodGroup.${g}`)}
+              <span key={g} className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full border-[1.5px] bg-white" style={{ borderColor: c }} /> {t(`playbook.moodGroup.${g}`)}
               </span>
             ))}
-            · {t("playbook.legend.size")}
+            <span className="text-[#A3A9B1]">·</span> {t("playbook.legend.size")}
           </span>
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1" data-testid="playbook-body">
+      <div className="relative flex min-h-0 flex-1" data-testid="playbook-body">
         <div className="relative min-w-0 flex-1">
           {empty ? (
-            <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-              <h2 className="font-display text-xl font-semibold text-slate-900">{t("playbook.empty.title")}</h2>
-              <p className="max-w-md text-sm text-slate-600">
-                {t("playbook.empty.body")}
-              </p>
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setDialog("seed")} data-testid="empty-add-zhihu">
-                  <BookOpen className="mr-2 h-4 w-4" /> {t("playbook.empty.addZhihu")}
-                </Button>
-                <Button onClick={() => setDialog("add")} className="bg-slate-900 text-white hover:bg-slate-800" data-testid="empty-add-conversation">
-                  <MessageSquarePlus className="mr-2 h-4 w-4" /> {t("playbook.addConversation")}
-                </Button>
+            <div className="flex h-full items-center justify-center bg-[#FAFAFA] p-4 sm:p-8">
+              <div className="w-full max-w-lg rounded-panel border border-hairline bg-white p-6 text-center sm:p-8">
+                <h2 className="text-[24px] font-medium leading-tight tracking-[-0.02em] text-ink">{t("playbook.empty.title")}</h2>
+                <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-body">{t("playbook.empty.body")}</p>
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  <Button variant="outline" onClick={() => setDialog("seed")} data-testid="empty-add-zhihu" className={UI.secondary}>
+                    <BookOpen {...UI.icon} /> {t("playbook.empty.addZhihu")}
+                  </Button>
+                  <Button onClick={() => setDialog("add")} className={UI.primary} data-testid="empty-add-conversation">
+                    <MessageSquarePlus {...UI.icon} /> {t("playbook.addConversation")}
+                  </Button>
+                </div>
               </div>
             </div>
           ) : (
             <GraphView data={visible} selectedId={selected} highlight={highlight} onSelect={setSelected} />
           )}
           {moments.length > 0 && showMoment && (
-            <div className="absolute bottom-4 left-4 z-10 w-[min(420px,calc(100%-2rem))] shadow-md" data-testid="playbook-moment">
-              <button onClick={() => setShowMoment(false)} aria-label={t("common.close")} className="absolute right-3 top-3 z-10 text-slate-400 hover:text-slate-700">
-                ×
+            <div
+              className="absolute bottom-4 left-4 z-10 w-[min(420px,calc(100%-2rem))] rounded-xl shadow-[0_8px_24px_-12px_rgba(39,41,45,0.18)]"
+              data-testid="playbook-moment"
+            >
+              <button
+                onClick={() => setShowMoment(false)}
+                aria-label={t("common.close")}
+                className="absolute right-2.5 top-2.5 z-10 rounded-md p-1 text-[rgb(160,166,174)] transition-colors hover:bg-fill hover:text-ink"
+              >
+                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
               <LearningMoments moments={moments} compact />
             </div>
           )}
         </div>
         {selected && (
-          <aside className="w-[360px] shrink-0 border-l border-slate-200 bg-white">
+          <aside className="absolute inset-0 z-20 bg-white md:static md:z-auto md:w-[380px] md:shrink-0 md:border-l md:border-hairline">
             <NodePanel nodeId={selected} version={version} onSelect={setSelected} onClose={() => setSelected(null)} onChanged={load} />
           </aside>
         )}

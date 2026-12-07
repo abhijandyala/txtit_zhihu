@@ -1,6 +1,6 @@
 """Card 6.7: turn the two product documents into PDFs (A4) with headless Chrome. No extra packages.
 Run from the repo root:  python3 scripts/submission_pdf.py
-Writes docs/submission/Bridge-产品说明.pdf and docs/submission/Bridge-product.pdf (and the .html next to each).
+Writes docs/submission/Txtit-产品说明.pdf and docs/submission/Txtit-product.pdf (and the .html next to each).
 The converter only knows the Markdown these two documents use: headings, paragraphs, bold/italic/code, links,
 images, tables, block quotes, nested numbered/bullet lists and rules.
 """
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent.parent / "docs/submission"
-DOCS = ["Bridge-产品说明.md", "Bridge-product.md"]
+DOCS = ["Txtit-产品说明.md", "Txtit-product.md"]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 CSS = """

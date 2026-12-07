@@ -68,7 +68,7 @@ encode() {  # $1 = crf
     -c:a aac -b:a 160k -c:s mov_text \
     -metadata:s:a:0 language="$([ "$LANG_V" = en ] && echo eng || echo chi)" \
     -metadata:s:s:0 language=chi -metadata:s:s:0 title="中文" -metadata:s:s:1 language=eng -metadata:s:s:1 title="English" \
-    -metadata title="Bridge出海 · demo" -t "$TOTAL" -movflags +faststart "$OUT"
+    -metadata title="Txtit出海 · demo" -t "$TOTAL" -movflags +faststart "$OUT"
 }
 echo "3/3 encoding"
 encode 21

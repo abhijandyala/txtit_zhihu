@@ -55,7 +55,7 @@ async def main() -> None:
                                      "(weekend, early morning, late)?", text):
                 remarks.append(text)
         for l in c["transcript"]:
-            print(f"    {l['t']:5.1f}s {'Bridge' if l['who'] == 'agent' else 'Buyer '}: {(l.get('en') or l['text'])[:120]}")
+            print(f"    {l['t']:5.1f}s {'Txtit' if l['who'] == 'agent' else 'Buyer '}: {(l.get('en') or l['text'])[:120]}")
         print(f"    {c['duration_s']}s, outcome {c['outcome']}; filler lines: {fillers or 'none'}; remarks on the day: {remarks or 'none'}")
         print(f"    notes from the transcript: {[n['fact'] for n in c['notes']][:4]}")
         last = agent[-1].get("en") or agent[-1]["text"]

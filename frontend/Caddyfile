@@ -1,4 +1,4 @@
-# Bridge on one domain: the app, its API and its WebSockets. Caddy gets the HTTPS certificate by itself
+# Txtit on one domain: the app, its API and its WebSockets. Caddy gets the HTTPS certificate by itself
 # (Let's Encrypt on a real domain; its own local CA for *.localhost when testing).
 {
 	email {$ACME_EMAIL:admin@example.com}

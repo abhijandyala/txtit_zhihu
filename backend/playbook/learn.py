@@ -42,7 +42,7 @@ class Learned(BaseModel):
     lessons: list[Lesson]
 
 
-SYSTEM = """You are the learning engine of Bridge, an AI agent that helps a Chinese company sell overseas.
+SYSTEM = """You are the learning engine of Txtit, an AI agent that helps a Chinese company sell overseas.
 After each conversation with an overseas contact, you decide what the agent should remember for next time.
 
 Return:

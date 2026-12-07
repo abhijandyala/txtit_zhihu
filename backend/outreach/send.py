@@ -136,7 +136,7 @@ async def create_draft(owner_id: str, contact_id: str, regenerate: bool = False,
     from calls.rules import blocked  # email, phone number, or a colleague's "stop": checked before any AI work
     contact = await store.get_node(owner_id, contact_id)
     if contact and await blocked(owner_id, contact):
-        raise SendRefused("This contact is on your do-not-contact list. Bridge won't write to them.")
+        raise SendRefused("This contact is on your do-not-contact list. Txtit won't write to them.")
     if await _first_email_sent(owner_id, contact_id):
         raise SendRefused("You've already emailed this contact. Reply to their answer instead.")
     existing = await db().fetchrow(
@@ -231,11 +231,11 @@ async def _send(owner_id: str, message_id: str, transport: Transport, attachment
         to, subject = real_to, m["subject"]
 
     profile = await get_profile(owner_id)
-    sender = (profile.sender_name if profile and profile.sender_name else "Bridge").replace('"', "")
+    sender = (profile.sender_name if profile and profile.sender_name else "Txtit").replace('"', "")
     from_addr = settings.email_from or "onboarding@resend.dev"
     token = secrets.token_hex(8)
     payload = {"from": f"{sender} <{from_addr}>", "to": [to], "subject": subject, "text": m["body"],
-               "headers": {"X-Bridge-Message": message_id}}
+               "headers": {"X-Txtit-Message": message_id}}
     if settings.resend_inbound_domain:
         payload["reply_to"] = f"reply+{token}@{settings.resend_inbound_domain}"
     if attachments:

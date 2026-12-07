@@ -1,4 +1,4 @@
-# Bridge web: build the React app, then serve it with Caddy (automatic HTTPS, /api proxied to the backend).
+# Txtit web: build the React app, then serve it with Caddy (automatic HTTPS, /api proxied to the backend).
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./

@@ -1,103 +1,103 @@
 1
-00:00:00,500 --> 00:00:05,450
+00:00:00,500 --> 00:00:05,050
 China has countless good factories, but no overseas sales team.
 
 2
-00:00:05,550 --> 00:00:10,360
+00:00:05,150 --> 00:00:09,940
 Finding buyers, languages, time zones: every step is hard.
 
 3
-00:00:12,500 --> 00:00:15,990
+00:00:12,500 --> 00:00:15,580
 Press Try demo: no sign-up needed.
 
 4
-00:00:16,090 --> 00:00:20,010
-Every morning Bridge gives the owner a briefing in Chinese:
+00:00:15,680 --> 00:00:19,530
+Every morning Txtit gives the owner a briefing in Chinese:
 
 5
-00:00:20,110 --> 00:00:24,600
+00:00:19,630 --> 00:00:24,170
 who is waiting for a reply, today's meetings, what happened since yesterday.
 
 6
-00:00:24,700 --> 00:00:28,210
+00:00:24,270 --> 00:00:27,200
 Below it, the next steps in order of priority.
 
 7
-00:00:37,500 --> 00:00:41,780
+00:00:37,500 --> 00:00:41,710
 In Discover, describe the buyers you want in one sentence.
 
 8
-00:00:41,880 --> 00:00:48,410
-Bridge researches real companies, explains why each one matches, and finds the public contact.
+00:00:41,810 --> 00:00:48,310
+Txtit researches real companies, explains why each one matches, and finds the public contact.
 
 9
-00:00:48,510 --> 00:00:51,790
+00:00:48,410 --> 00:00:51,640
 Next to them is the Chinese founder's lens:
 
 10
-00:00:51,890 --> 00:00:56,780
+00:00:51,740 --> 00:00:56,300
 what exporters on Zhihu say about selling lighting in Japan.
 
 11
-00:01:02,500 --> 00:01:05,020
+00:01:02,500 --> 00:01:05,740
 This is one Spanish buyer's whole thread.
 
 12
-00:01:05,120 --> 00:01:12,250
+00:01:05,840 --> 00:01:13,610
 The first email is written in Spanish, with the Chinese right beside it, and only sends after the owner approves.
 
 13
-00:01:12,350 --> 00:01:16,380
+00:01:13,710 --> 00:01:17,140
 Their reply is translated and sorted: they want a call.
 
 14
-00:01:16,480 --> 00:01:22,330
-Bridge finds a time that works in Madrid and Shenzhen, and sends a calendar invite.
+00:01:17,240 --> 00:01:22,480
+Txtit finds a time that works in Madrid and Shenzhen, and sends a calendar invite.
 
 15
-00:01:32,500 --> 00:01:36,920
+00:01:32,500 --> 00:01:36,940
 Now let it make a call. Here an AI plays the Japanese buyer.
 
 16
-00:01:37,020 --> 00:01:42,530
+00:01:37,040 --> 00:01:42,320
 Its very first sentence says it is an AI assistant, and that the call is transcribed.
 
 17
-00:01:42,630 --> 00:01:45,550
+00:01:42,420 --> 00:01:46,120
 At the top: the lessons this call carries,
 
 18
-00:01:45,650 --> 00:01:51,870
+00:01:46,220 --> 00:01:52,650
 like: send Japanese lighting buyers the catalogue, test reports and PSE status in one email.
 
 19
-00:01:51,970 --> 00:01:55,690
+00:01:52,750 --> 00:01:56,870
 The conversation is transcribed live, with translations.
 
 20
-00:02:07,500 --> 00:02:12,110
-When the call ends, Bridge writes the summary and what still needs confirming,
+00:02:07,500 --> 00:02:13,110
+When the call ends, Txtit writes the summary and what still needs confirming,
 
 21
-00:02:12,210 --> 00:02:16,680
+00:02:13,210 --> 00:02:18,290
 and checks which lessons were really applied, with the exact words.
 
 22
-00:02:16,780 --> 00:02:20,470
+00:02:18,390 --> 00:02:22,960
 New lessons go into the playbook; existing ones get stronger.
 
 23
-00:02:20,570 --> 00:02:25,040
+00:02:23,060 --> 00:02:26,960
 In the playbook web: taught on one call, used on the next.
 
 24
-00:02:25,140 --> 00:02:29,100
-That's the core of Bridge: it gets better with every call.
+00:02:27,060 --> 00:02:31,110
+That's the core of Txtit: it gets better with every call.
 
 25
-00:02:37,500 --> 00:02:42,330
+00:02:37,500 --> 00:02:42,890
 Every call says it's an AI; every email waits for the owner's approval;
 
 26
-00:02:42,430 --> 00:02:48,080
-calls only in the buyer's working hours. Bridge: taking Chinese companies global.
+00:02:42,990 --> 00:02:48,450
+calls only in the buyer's working hours. Txtit: taking Chinese companies global.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
-import { Button } from "./ui/button";
+import "./landing/landing.css";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { useT } from "../i18n";
@@ -108,35 +108,37 @@ export default function Tour() {
     <div className="fixed inset-0 z-[60]" data-testid="tour">
       {rect ? (
         <div
-          className="pointer-events-none fixed rounded-xl ring-2 ring-amber-400 transition-all duration-300"
+          className="pointer-events-none fixed rounded-[14px] ring-2 ring-white transition-all duration-300"
           style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2,
-                   boxShadow: "0 0 0 9999px rgba(15,23,42,0.55)" }}
+                   boxShadow: "0 0 0 9999px rgba(39,41,45,0.5)" }}
         />
       ) : (
-        <div className="fixed inset-0 bg-slate-900/40" />
+        <div className="fixed inset-0 bg-ink/50" />
       )}
-      <div className="fixed rounded-2xl bg-white p-4 shadow-2xl" style={{ top: cardTop, left: cardLeft, width: cardW }} data-testid="tour-card">
-        <div className="flex items-start gap-2">
-          <p className="flex-1 text-xs font-semibold uppercase tracking-wide text-teal-700">{t("tour.step", { n: step + 1, m: steps.length })}</p>
-          <button onClick={finish} aria-label={t("tour.skip")} className="text-slate-400 hover:text-slate-700">
-            <X className="h-4 w-4" />
+      <div className="fixed rounded-panel border border-hairline bg-white p-5 shadow-[0_12px_40px_rgba(39,41,45,0.16)]" style={{ top: cardTop, left: cardLeft, width: cardW }} data-testid="tour-card">
+        <div className="flex items-center gap-2">
+          <p className="flex-1 text-[13px] tabular-nums text-body">{t("tour.step", { n: step + 1, m: steps.length })}</p>
+          <button onClick={finish} aria-label={t("tour.skip")} className="-mr-1 grid h-7 w-7 place-items-center rounded-md text-body transition-colors hover:bg-fill hover:text-ink">
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
-        <p className="mt-1 font-display text-base font-semibold text-slate-900">{t(s.title)}</p>
-        <p className="mt-1 text-sm text-slate-600">{t(s.body)}</p>
-        <div className="mt-3 flex items-center gap-2">
-          <button onClick={finish} className="text-xs text-slate-400 hover:text-slate-700" data-testid="tour-skip">
+        <p className="mt-2 text-lg font-medium leading-snug tracking-[-0.01em] text-ink">{t(s.title)}</p>
+        <p className="mt-1 text-sm leading-relaxed text-body">{t(s.body)}</p>
+        <div className="mt-4 flex items-center gap-2">
+          <button onClick={finish} className="text-[13px] text-body underline-offset-4 transition-colors hover:text-ink hover:underline" data-testid="tour-skip">
             {t("tour.skip")}
           </button>
           {step > 0 && (
-            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setStep(step - 1)}>
+            <button onClick={() => setStep(step - 1)}
+              className="ml-auto inline-flex h-8 items-center rounded-md border border-hairline px-3 text-[13px] text-ink transition-colors hover:bg-paper">
               {t("tour.back")}
-            </Button>
+            </button>
           )}
-          <Button size="sm" className={`${step > 0 ? "" : "ml-auto"} bg-slate-900 text-white hover:bg-slate-800`}
-            onClick={() => (step === steps.length - 1 ? finish() : setStep(step + 1))} data-testid="tour-next">
+          <button
+            onClick={() => (step === steps.length - 1 ? finish() : setStep(step + 1))} data-testid="tour-next"
+            className={`${step > 0 ? "" : "ml-auto"} inline-flex h-8 items-center rounded-md bg-seal px-3.5 text-[13px] text-white transition-colors hover:bg-seal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2`}>
             {step === steps.length - 1 ? t("tour.done") : t("tour.next")}
-          </Button>
+          </button>
         </div>
       </div>
     </div>

@@ -146,6 +146,8 @@ async def register(b: Browser, email: str, lang: str) -> None:
     await b.go("/")
     await b.click(f"[data-testid=landing-lang-{lang}]")
     await b.js("localStorage.setItem('bridge.tour.done', '1'); true")
+    await b.click("[data-testid=header-login-button]")  # the sign-in form lives in a dialog on the new landing page
+    await b.wait_for("!!document.querySelector('[data-testid=toggle-mode]')", 10)
     await b.click("[data-testid=toggle-mode]")
     await asyncio.sleep(0.3)
     await b.fill("#name", "QA Onboarding")
@@ -300,6 +302,8 @@ async def main() -> None:
             await b.go("/")
             await b.js("localStorage.setItem('bridge.tour.done', '1'); true")
             start_lang = await b.js("document.documentElement.lang")
+            await b.click("[data-testid=header-login-button]")
+            await b.wait_for("!!document.querySelector('#email')", 10)
             await b.fill("#email", email)
             await b.fill("#password", PASSWORD)
             await b.click("[data-testid=email-submit]")

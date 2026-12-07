@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys this checkout to the server and restarts Bridge. No manual steps.
+# Deploys this checkout to the server and restarts Txtit. No manual steps.
 #   scripts/deploy.sh bridge@HOST
 # 1. copies every file tracked by git (works whether the GitHub repo is public or private; secrets are not tracked)
 # 2. builds the images on the server and restarts with docker compose (db data and certificates are kept)

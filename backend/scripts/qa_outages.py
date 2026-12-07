@@ -78,7 +78,7 @@ async def realtime_stub(ws):
                 await ws.send(json.dumps({"type": "session.updated"}))
                 await asyncio.sleep(0.4)
                 await ws.send(json.dumps({"type": "response.output_audio_transcript.done", "item_id": "a1",
-                                          "transcript": "Hola, le habla Bridge, un asistente de IA. ¿Tiene un momento?"}))
+                                          "transcript": "Hola, le habla Txtit, un asistente de IA. ¿Tiene un momento?"}))
                 await asyncio.sleep(0.4)
                 await ws.send(json.dumps({"type": "conversation.item.input_audio_transcription.completed", "item_id": "b1",
                                           "transcript": "Sí, dígame, pero rápido."}))

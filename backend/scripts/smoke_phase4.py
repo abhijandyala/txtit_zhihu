@@ -50,7 +50,7 @@ async def wait_call(c: httpx.AsyncClient, call_id: str, limit: float = 420) -> d
 def show_call(call: dict) -> None:
     print(f"    {call['status']} · {call['duration_s']}s · outcome {call['outcome']} · persona {call['persona']}")
     for l in call["transcript"]:
-        who = "Bridge" if l["who"] == "agent" else "Buyer "
+        who = "Txtit" if l["who"] == "agent" else "Buyer "
         print(f"    {l['t']:5.1f}s {who}: {l.get('en') or l['text']}")
     print(f"    summary: {call['summary']}")
 

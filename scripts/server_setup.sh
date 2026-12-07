@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of a fresh Ubuntu 24.04 server for Bridge. Safe to run again.
+# One-time setup of a fresh Ubuntu 24.04 server for Txtit. Safe to run again.
 # Run as root (or with sudo) on the server:
 #   BRIDGE_PUBKEY="ssh-ed25519 AAAA... you@mac" bash server_setup.sh
 # If BRIDGE_PUBKEY is empty, root's own authorized_keys are copied to the bridge user.
@@ -21,7 +21,7 @@ apt-get -yq upgrade
 apt-get -yq install ca-certificates curl gnupg ufw fail2ban unattended-upgrades git rsync
 
 step "bridge user (SSH keys only)"
-id bridge >/dev/null 2>&1 || adduser --disabled-password --gecos "Bridge" bridge
+id bridge >/dev/null 2>&1 || adduser --disabled-password --gecos "Txtit" bridge
 usermod -aG sudo bridge
 echo "bridge ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-bridge && chmod 440 /etc/sudoers.d/90-bridge
 install -d -m 700 -o bridge -g bridge /home/bridge/.ssh
@@ -88,7 +88,7 @@ CONF
 step "/srv/bridge + nightly backup"
 install -d -o bridge -g bridge /srv/bridge /srv/bridge/app /srv/bridge/backups
 CRON="15 3 * * * cd /srv/bridge/app && BACKUP_DIR=/srv/bridge/backups scripts/backup.sh >> /srv/bridge/backups/backup.log 2>&1"
-( crontab -u bridge -l 2>/dev/null | grep -vF "scripts/backup.sh"; echo "$CRON" ) | crontab -u bridge -
+( crontab -u bridge -l 2>/dev/null | grep -vF "scripts/backup.sh" || true; echo "$CRON" ) | crontab -u bridge -
 
 step "done"
 echo "Log in from now on with:  ssh bridge@$(curl -fsS https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"

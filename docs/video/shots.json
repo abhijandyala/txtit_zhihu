@@ -1,0 +1,814 @@
+[
+ {
+  "a": 0.0,
+  "b": 6.9,
+  "kind": "head"
+ },
+ {
+  "a": 6.9,
+  "b": 8.4,
+  "kind": "card",
+  "logo": true,
+  "arc": true,
+  "nocap": true,
+  "lines": [
+   [
+    "Txtit",
+    "white"
+   ],
+   [
+    "Your AI salesperson for the world",
+    "white"
+   ]
+  ]
+ },
+ {
+  "a": 8.4,
+  "b": 15.32,
+  "kind": "broll",
+  "clip": "hero.mp4",
+  "start": 0.3,
+  "speed": 1.0,
+  "crop": null,
+  "title": "Txtit",
+  "sub": "Finds buyers · writes in their language · calls them",
+  "face": true
+ },
+ {
+  "a": 15.32,
+  "b": 16.95,
+  "kind": "broll",
+  "clip": "discover.mp4",
+  "start": 4.6,
+  "speed": 1.0,
+  "crop": null,
+  "title": "Txtit",
+  "sub": "Finds buyers · writes in their language · calls them",
+  "face": true
+ },
+ {
+  "a": 16.95,
+  "b": 18.6,
+  "kind": "broll",
+  "clip": "email.mp4",
+  "start": 2.4,
+  "speed": 1.0,
+  "crop": null,
+  "title": "Txtit",
+  "sub": "Finds buyers · writes in their language · calls them",
+  "face": true
+ },
+ {
+  "a": 18.6,
+  "b": 20.75,
+  "kind": "broll",
+  "clip": "rehearsal.mp4",
+  "start": 20.0,
+  "speed": 1.0,
+  "crop": [
+   300,
+   120,
+   1320,
+   742
+  ],
+  "title": "Txtit",
+  "sub": "Finds buyers · writes in their language · calls them",
+  "face": true
+ },
+ {
+  "a": 20.75,
+  "b": 23.7,
+  "kind": "head",
+  "zoom": 1.15
+ },
+ {
+  "a": 23.7,
+  "b": 25.0,
+  "kind": "kinetic",
+  "lines": [
+   [
+    "learns",
+    200
+   ],
+   [
+    "over time.",
+    84
+   ]
+  ],
+  "key": [
+   "learns"
+  ]
+ },
+ {
+  "a": 25.0,
+  "b": 26.8,
+  "kind": "head",
+  "zoom": 1.15
+ },
+ {
+  "a": 26.8,
+  "b": 29.1,
+  "kind": "kinetic",
+  "lines": [
+   [
+    "The first one is",
+    84
+   ],
+   [
+    "Zhihu.",
+    200
+   ]
+  ],
+  "key": [
+   "zhihu."
+  ]
+ },
+ {
+  "a": 29.1,
+  "b": 36.15,
+  "kind": "broll",
+  "clip": "zhihu.mp4",
+  "start": 0.0,
+  "speed": 1.0,
+  "crop": [
+   500,
+   90,
+   1410,
+   793
+  ],
+  "title": "Learns from Zhihu",
+  "sub": "Zhihu search + Zhida",
+  "face": true
+ },
+ {
+  "a": 36.15,
+  "b": 41.9,
+  "kind": "broll",
+  "clip": "zhihu.mp4",
+  "start": 7.0,
+  "speed": 1.0,
+  "crop": [
+   520,
+   200,
+   1000,
+   563
+  ],
+  "title": "Learns from Zhihu",
+  "sub": "Zhihu search + Zhida",
+  "face": true
+ },
+ {
+  "a": 41.9,
+  "b": 44.2,
+  "kind": "broll",
+  "clip": "zhihu.mp4",
+  "start": 1.0,
+  "speed": 1.0,
+  "crop": [
+   500,
+   90,
+   1410,
+   793
+  ],
+  "title": "Learns from Zhihu",
+  "sub": "Zhihu search + Zhida",
+  "face": true
+ },
+ {
+  "a": 44.2,
+  "b": 47.1,
+  "kind": "head"
+ },
+ {
+  "a": 47.1,
+  "b": 49.0,
+  "kind": "kinetic",
+  "lines": [
+   [
+    "The second is",
+    84
+   ],
+   [
+    "your own calls.",
+    140
+   ]
+  ],
+  "key": [
+   "calls."
+  ]
+ },
+ {
+  "a": 49.0,
+  "b": 50.45,
+  "kind": "head",
+  "zoom": 1.12
+ },
+ {
+  "a": 50.45,
+  "b": 55.4,
+  "kind": "broll",
+  "clip": "learning.mp4",
+  "start": 2.3,
+  "speed": 0.5,
+  "crop": [
+   40,
+   380,
+   1220,
+   686
+  ],
+  "title": "Learns from every call",
+  "sub": "Lesson saved → used → stronger",
+  "face": true
+ },
+ {
+  "a": 55.4,
+  "b": 60.0,
+  "kind": "broll",
+  "clip": "learning.mp4",
+  "start": 4.78,
+  "speed": 0.04,
+  "crop": [
+   60,
+   540,
+   960,
+   540
+  ],
+  "title": "Learns from every call",
+  "sub": "Lesson saved → used → stronger",
+  "face": true
+ },
+ {
+  "a": 60.0,
+  "b": 63.4,
+  "kind": "broll",
+  "clip": "learning.mp4",
+  "start": 5.35,
+  "speed": 1.0,
+  "crop": [
+   40,
+   380,
+   1220,
+   686
+  ],
+  "title": "Learns from every call",
+  "sub": "Lesson saved → used → stronger",
+  "face": true
+ },
+ {
+  "a": 63.4,
+  "b": 67.2,
+  "kind": "broll",
+  "clip": "learning.mp4",
+  "start": 8.75,
+  "speed": 1.0,
+  "crop": [
+   40,
+   380,
+   1220,
+   686
+  ],
+  "title": "Learns from every call",
+  "sub": "Lesson saved → used → stronger",
+  "face": true
+ },
+ {
+  "a": 67.2,
+  "b": 69.2,
+  "kind": "broll",
+  "clip": "learning.mp4",
+  "start": 12.55,
+  "speed": 1.0,
+  "crop": [
+   60,
+   540,
+   960,
+   540
+  ],
+  "title": "Learns from every call",
+  "sub": "Lesson saved → used → stronger",
+  "face": true
+ },
+ {
+  "a": 69.2,
+  "b": 73.3,
+  "kind": "broll",
+  "clip": "learning.mp4",
+  "start": 14.55,
+  "speed": 1.0,
+  "crop": [
+   560,
+   540,
+   960,
+   540
+  ],
+  "title": "Learns from every call",
+  "sub": "Lesson saved → used → stronger",
+  "face": true
+ },
+ {
+  "a": 73.3,
+  "b": 77.9,
+  "kind": "kinetic",
+  "lines": [
+   [
+    "When a call proves",
+    96
+   ],
+   [
+    "a Zhihu tip right,",
+    96
+   ],
+   [
+    "Txtit marks that tip as confirmed.",
+    64
+   ]
+  ],
+  "key": [
+   "zhihu",
+   "confirmed."
+  ]
+ },
+ {
+  "a": 77.9,
+  "b": 84.9,
+  "kind": "broll",
+  "clip": "playbook.mp4",
+  "start": 0.0,
+  "speed": 1.0,
+  "crop": null,
+  "title": "Your playbook",
+  "sub": "Every country, company, person and lesson",
+  "face": true
+ },
+ {
+  "a": 84.9,
+  "b": 87.1,
+  "kind": "broll",
+  "clip": "playbook.mp4",
+  "start": 10.0,
+  "speed": 1.0,
+  "crop": [
+   960,
+   300,
+   960,
+   540
+  ],
+  "title": "Your playbook",
+  "sub": "Every country, company, person and lesson",
+  "face": true
+ },
+ {
+  "a": 87.1,
+  "b": 89.45,
+  "kind": "broll",
+  "clip": "playbook.mp4",
+  "start": 12.2,
+  "speed": 1.0,
+  "crop": [
+   960,
+   0,
+   960,
+   540
+  ],
+  "title": "Your playbook",
+  "sub": "Every country, company, person and lesson",
+  "face": true
+ },
+ {
+  "a": 89.45,
+  "b": 92.55,
+  "kind": "kinetic",
+  "lines": [
+   [
+    "That's why every call",
+    104
+   ],
+   [
+    "makes the next one better.",
+    104
+   ]
+  ],
+  "key": [
+   "better."
+  ]
+ },
+ {
+  "a": 92.55,
+  "b": 95.5,
+  "kind": "broll",
+  "clip": "hero.mp4",
+  "start": 7.0,
+  "speed": 1.0,
+  "crop": [
+   340,
+   495,
+   1040,
+   585
+  ],
+  "title": "Find buyers",
+  "sub": "One sentence in, real companies out",
+  "face": true
+ },
+ {
+  "a": 95.5,
+  "b": 99.9,
+  "kind": "broll",
+  "clip": "hero.mp4",
+  "start": 0.0,
+  "speed": 1.0,
+  "crop": [
+   340,
+   495,
+   1040,
+   585
+  ],
+  "title": "Find buyers",
+  "sub": "One sentence in, real companies out",
+  "face": true
+ },
+ {
+  "a": 99.9,
+  "b": 101.7,
+  "kind": "broll",
+  "clip": "discover.mp4",
+  "start": 4.4,
+  "speed": 1.0,
+  "crop": null,
+  "title": "Find buyers",
+  "sub": "One sentence in, real companies out",
+  "face": true
+ },
+ {
+  "a": 101.7,
+  "b": 103.1,
+  "kind": "broll",
+  "clip": "discover.mp4",
+  "start": 6.2,
+  "speed": 1.0,
+  "crop": [
+   500,
+   230,
+   960,
+   540
+  ],
+  "title": "Find buyers",
+  "sub": "One sentence in, real companies out",
+  "face": true
+ },
+ {
+  "a": 103.1,
+  "b": 105.7,
+  "kind": "broll",
+  "clip": "discover.mp4",
+  "start": 7.6,
+  "speed": 1.0,
+  "crop": [
+   960,
+   100,
+   960,
+   540
+  ],
+  "title": "Find buyers",
+  "sub": "One sentence in, real companies out",
+  "face": true
+ },
+ {
+  "a": 105.7,
+  "b": 107.8,
+  "kind": "head",
+  "zoom": 1.12
+ },
+ {
+  "a": 107.8,
+  "b": 111.1,
+  "kind": "tz"
+ },
+ {
+  "a": 111.1,
+  "b": 113.6,
+  "kind": "broll",
+  "clip": "rehearsal.mp4",
+  "start": 30.0,
+  "speed": 1.0,
+  "crop": [
+   300,
+   120,
+   1320,
+   742
+  ],
+  "title": "While you sleep",
+  "sub": "Calls in the buyer's working hours",
+  "face": true
+ },
+ {
+  "a": 113.6,
+  "b": 115.75,
+  "kind": "broll",
+  "clip": "calls.mp4",
+  "start": 8.0,
+  "speed": 1.0,
+  "crop": [
+   960,
+   140,
+   960,
+   540
+  ],
+  "title": "While you sleep",
+  "sub": "Calls in the buyer's working hours",
+  "face": true
+ },
+ {
+  "a": 115.75,
+  "b": 118.0,
+  "kind": "head"
+ },
+ {
+  "a": 118.0,
+  "b": 124.25,
+  "kind": "kinetic",
+  "lines": [
+   [
+    "Point Txtit at buyers in",
+    72
+   ],
+   [
+    "China, Madrid, India,",
+    112
+   ],
+   [
+    "or anywhere,",
+    112
+   ],
+   [
+    "and Txtit works in those languages too.",
+    52
+   ]
+  ],
+  "key": [
+   "china,",
+   "madrid,",
+   "india,",
+   "anywhere,"
+  ]
+ },
+ {
+  "a": 124.25,
+  "b": 134.8,
+  "kind": "broll",
+  "clip": "today_zh.mp4",
+  "start": 0.0,
+  "speed": 0.6,
+  "crop": null,
+  "title": "Today",
+  "sub": "Your morning briefing, in Chinese",
+  "face": true
+ },
+ {
+  "a": 134.8,
+  "b": 137.6,
+  "kind": "broll",
+  "clip": "email.mp4",
+  "start": 2.2,
+  "speed": 1.0,
+  "crop": null,
+  "title": "Emails in their language",
+  "sub": "Nothing is sent without your approval",
+  "face": true
+ },
+ {
+  "a": 137.6,
+  "b": 142.5,
+  "kind": "broll",
+  "clip": "email.mp4",
+  "start": 7.6,
+  "speed": 1.0,
+  "crop": [
+   1000,
+   500,
+   920,
+   518
+  ],
+  "title": "Emails in their language",
+  "sub": "Nothing is sent without your approval",
+  "face": true
+ },
+ {
+  "a": 142.5,
+  "b": 147.5,
+  "kind": "broll",
+  "clip": "email.mp4",
+  "start": 13.2,
+  "speed": 1.0,
+  "crop": [
+   960,
+   300,
+   960,
+   540
+  ],
+  "title": "Emails in their language",
+  "sub": "Nothing is sent without your approval",
+  "face": true
+ },
+ {
+  "a": 147.5,
+  "b": 151.7,
+  "kind": "broll",
+  "clip": "email.mp4",
+  "start": 15.0,
+  "speed": 1.0,
+  "crop": [
+   240,
+   160,
+   960,
+   540
+  ],
+  "title": "Emails in their language",
+  "sub": "Nothing is sent without your approval",
+  "face": true
+ },
+ {
+  "a": 151.7,
+  "b": 157.45,
+  "kind": "broll",
+  "clip": "meeting.mp4",
+  "start": 4.0,
+  "speed": 1.0,
+  "crop": [
+   1000,
+   200,
+   920,
+   518
+  ],
+  "title": "Booked in both time zones",
+  "sub": "",
+  "face": true
+ },
+ {
+  "a": 157.45,
+  "b": 161.0,
+  "kind": "broll",
+  "clip": "rehearsal.mp4",
+  "start": 1.0,
+  "speed": 1.0,
+  "crop": null,
+  "title": "Practice call",
+  "sub": "With an AI buyer from that country",
+  "face": true
+ },
+ {
+  "a": 161.0,
+  "b": 165.35,
+  "kind": "broll",
+  "clip": "rehearsal.mp4",
+  "start": 4.55,
+  "speed": 1.0,
+  "crop": [
+   300,
+   120,
+   1320,
+   742
+  ],
+  "title": "Practice call",
+  "sub": "With an AI buyer from that country",
+  "face": true
+ },
+ {
+  "a": 165.35,
+  "b": 211.55,
+  "kind": "head",
+  "label": "REAL CALL  ·  TXTIT → MY PHONE",
+  "label_a": 170.0,
+  "label_b": 206.0
+ },
+ {
+  "a": 211.55,
+  "b": 216.1,
+  "kind": "marquee"
+ },
+ {
+  "a": 216.1,
+  "b": 219.75,
+  "kind": "broll",
+  "clip": "rehearsal.mp4",
+  "start": 29.5,
+  "speed": 1.0,
+  "crop": [
+   480,
+   360,
+   960,
+   540
+  ],
+  "title": "Live transcript",
+  "sub": "Every line, translated",
+  "face": true
+ },
+ {
+  "a": 219.75,
+  "b": 221.0,
+  "kind": "broll",
+  "clip": "calls.mp4",
+  "start": 0.8,
+  "speed": 1.0,
+  "crop": null,
+  "title": "After the call",
+  "sub": "Summary · to confirm · follow-up draft",
+  "face": true
+ },
+ {
+  "a": 221.0,
+  "b": 222.3,
+  "kind": "broll",
+  "clip": "calls.mp4",
+  "start": 2.2,
+  "speed": 1.0,
+  "crop": [
+   960,
+   140,
+   960,
+   540
+  ],
+  "title": "After the call",
+  "sub": "Summary · to confirm · follow-up draft",
+  "face": true
+ },
+ {
+  "a": 222.3,
+  "b": 223.5,
+  "kind": "broll",
+  "clip": "calls.mp4",
+  "start": 2.4,
+  "speed": 1.0,
+  "crop": [
+   960,
+   380,
+   960,
+   540
+  ],
+  "title": "After the call",
+  "sub": "Summary · to confirm · follow-up draft",
+  "face": true
+ },
+ {
+  "a": 223.5,
+  "b": 227.8,
+  "kind": "broll",
+  "clip": "meeting.mp4",
+  "start": 5.0,
+  "speed": 1.0,
+  "crop": [
+   1000,
+   560,
+   920,
+   518
+  ],
+  "title": "After the call",
+  "sub": "Summary · to confirm · follow-up draft",
+  "face": true
+ },
+ {
+  "a": 227.8,
+  "b": 233.9,
+  "kind": "kinetic",
+  "lines": [
+   [
+    "Txtit never cold calls,",
+    104
+   ],
+   [
+    "never makes up a price,",
+    104
+   ],
+   [
+    "never contacts anyone again after they say stop.",
+    52
+   ]
+  ],
+  "key": [
+   "stop."
+  ]
+ },
+ {
+  "a": 233.9,
+  "b": 238.85,
+  "kind": "head",
+  "zoom": 1.15
+ },
+ {
+  "a": 238.85,
+  "b": 242.3,
+  "kind": "card",
+  "logo": true,
+  "arc": true,
+  "nocap": true,
+  "lines": [
+   [
+    "Txtit",
+    "white"
+   ],
+   [
+    "txtit.up.railway.app  ·  no sign-up",
+    "seal"
+   ]
+  ]
+ }
+]

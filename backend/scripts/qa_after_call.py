@@ -27,7 +27,7 @@ from playbook import store  # noqa: E402
 CARD = "7.11"
 OUTCOMES = {"meeting_booked", "samples_requested", "quote_requested", "info_by_email", "follow_up_with_team",
             "call_back_later", "not_interested", "wrong_person", "no_answer", "other"}
-OPEN = "Hola, le habla Bridge, un asistente de inteligencia artificial que llama en nombre de Li Wei, de Shenzhen Brightway Lighting. Esta llamada se transcribe. ¿Tiene un momento?"
+OPEN = "Hola, le habla Txtit, un asistente de inteligencia artificial que llama en nombre de Li Wei, de Shenzhen Brightway Lighting. Esta llamada se transcribe. ¿Tiene un momento?"
 CASES = {
     "short_info": [("agent", OPEN),
                    ("them", "Ahora mismo no puedo hablar mucho. Mándeme el catálogo y el precio por unidad de los paneles de 2700K por correo."),

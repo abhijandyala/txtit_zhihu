@@ -4,7 +4,7 @@ Needs the QA backend and the frontend dev server on :3001.
   source scripts/qa_env.sh && cd backend && .venv/bin/python -m scripts.qa_i18n [zh|en|both]
 
 中文 mode flags English runs (2+ letters) that are not: a name in this account (companies, contacts, the owner's
-company, people), the owner's own profile text, a brand / standard (Bridge, Zhihu, LED, CE, PSE…), an email / URL, or
+company, people), the owner's own profile text, a brand / standard (Txtit, Zhihu, LED, CE, PSE…), an email / URL, or
 a buyer's / agent's original words (shown next to their translation). English mode flags Chinese / Japanese that is
 not a name or original words. Report: docs/qa/out/i18n/report-<lang>.md; screenshots docs/qa/out/i18n/<lang>/
 """
@@ -119,7 +119,7 @@ async def allowed_text(o: str) -> tuple[set, list]:
         originals += [r["body"] or "", r["subject"] or ""]
     for r in await db().fetch("SELECT transcript, persona FROM calls WHERE owner_id = $1", o):
         originals += [l.get("text", "") for l in r["transcript"] or []] + [r["persona"] or ""]
-    names.add("出海")  # the brand: Bridge 出海
+    names.add("出海")  # the brand: Txtit 出海
     for r in await db().fetch("SELECT body FROM nodes WHERE owner_id = $1 AND kind = 'interaction'", o):
         originals.append(r["body"] or "")
     for r in await db().fetch("SELECT quote FROM lesson_uses WHERE owner_id = $1", o):

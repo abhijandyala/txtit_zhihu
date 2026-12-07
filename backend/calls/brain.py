@@ -35,26 +35,26 @@ from settings import settings
 logger = logging.getLogger("bridge.calls")
 
 # The first sentence of every call. Written by code (like the email footer) so the AI disclosure is never
-# left out or softened: "Hi, this is Bridge, an AI assistant calling for {sender} at {company}.
+# left out or softened: "Hi, this is Txtit, an AI assistant calling for {sender} at {company}.
 # This call is transcribed. Is now a good time?"
 OPENINGS = {
-    "en": "Hi, this is Bridge, an AI assistant calling for {sender} at {company}. This call is transcribed. Is now a good time?",
-    "es": "Hola, le habla Bridge, un asistente de inteligencia artificial que llama en nombre de {sender}, de {company}. Esta llamada se transcribe. ¿Es un buen momento para hablar?",
-    "pt": "Olá, aqui é Bridge, um assistente de inteligência artificial ligando em nome de {sender}, da {company}. Esta chamada está sendo transcrita. É um bom momento para falar?",
-    "fr": "Bonjour, ici Bridge, un assistant d'intelligence artificielle qui appelle de la part de {sender}, de {company}. Cet appel est transcrit. Est-ce un bon moment pour vous ?",
-    "de": "Guten Tag, hier ist Bridge, ein KI-Assistent, der im Auftrag von {sender} von {company} anruft. Dieses Gespräch wird transkribiert. Passt es Ihnen gerade?",
-    "it": "Buongiorno, sono Bridge, un assistente di intelligenza artificiale che chiama per conto di {sender} di {company}. Questa chiamata viene trascritta. È un buon momento per parlare?",
-    "nl": "Goedendag, u spreekt met Bridge, een AI-assistent die belt namens {sender} van {company}. Dit gesprek wordt uitgeschreven. Komt het nu gelegen?",
-    "ja": "お忙しいところ失礼いたします。{company}の{sender}に代わってお電話しております、AIアシスタントのBridgeと申します。この通話は文字起こしされます。今、少しお時間よろしいでしょうか。",
-    "ko": "안녕하세요, {company}의 {sender} 님을 대신해 전화드린 AI 어시스턴트 Bridge입니다. 이 통화는 텍스트로 기록됩니다. 지금 잠시 통화 괜찮으실까요?",
-    "ar": "مرحبًا، معك Bridge، مساعد يعمل بالذكاء الاصطناعي، أتصل نيابةً عن {sender} من شركة {company}. يتم تفريغ هذه المكالمة نصيًا. هل الوقت مناسب الآن؟",
-    "ru": "Здравствуйте, это Bridge, ИИ-ассистент, звоню от имени {sender} из компании {company}. Этот звонок расшифровывается в текст. Вам удобно сейчас говорить?",
-    "tr": "Merhaba, ben Bridge, {company} şirketinden {sender} adına arayan bir yapay zekâ asistanıyım. Bu görüşme yazıya dökülüyor. Şu an konuşmak için uygun musunuz?",
-    "pl": "Dzień dobry, mówi Bridge, asystent AI dzwoniący w imieniu {sender} z firmy {company}. Ta rozmowa jest transkrybowana. Czy to dobry moment na rozmowę?",
-    "vi": "Xin chào, tôi là Bridge, trợ lý AI gọi thay mặt cho {sender} của công ty {company}. Cuộc gọi này được ghi lại thành văn bản. Bây giờ quý vị có tiện nói chuyện không ạ?",
-    "th": "สวัสดีค่ะ ดิฉันคือ Bridge ผู้ช่วย AI ที่โทรมาในนามของคุณ{sender} จากบริษัท {company} การโทรนี้มีการถอดความเป็นข้อความ ไม่ทราบว่าตอนนี้สะดวกคุยไหมคะ",
-    "id": "Halo, saya Bridge, asisten AI yang menelepon atas nama {sender} dari {company}. Panggilan ini ditranskripsikan. Apakah sekarang waktu yang tepat?",
-    "zh": "您好，我是Bridge，代表{company}的{sender}致电的AI助手。本次通话会被转写成文字。请问您现在方便吗？",
+    "en": "Hi, this is Txtit, an AI assistant calling for {sender} at {company}. This call is transcribed. Is now a good time?",
+    "es": "Hola, le habla Txtit, un asistente de inteligencia artificial que llama en nombre de {sender}, de {company}. Esta llamada se transcribe. ¿Es un buen momento para hablar?",
+    "pt": "Olá, aqui é Txtit, um assistente de inteligência artificial ligando em nome de {sender}, da {company}. Esta chamada está sendo transcrita. É um bom momento para falar?",
+    "fr": "Bonjour, ici Txtit, un assistant d'intelligence artificielle qui appelle de la part de {sender}, de {company}. Cet appel est transcrit. Est-ce un bon moment pour vous ?",
+    "de": "Guten Tag, hier ist Txtit, ein KI-Assistent, der im Auftrag von {sender} von {company} anruft. Dieses Gespräch wird transkribiert. Passt es Ihnen gerade?",
+    "it": "Buongiorno, sono Txtit, un assistente di intelligenza artificiale che chiama per conto di {sender} di {company}. Questa chiamata viene trascritta. È un buon momento per parlare?",
+    "nl": "Goedendag, u spreekt met Txtit, een AI-assistent die belt namens {sender} van {company}. Dit gesprek wordt uitgeschreven. Komt het nu gelegen?",
+    "ja": "お忙しいところ失礼いたします。{company}の{sender}に代わってお電話しております、AIアシスタントのTxtitと申します。この通話は文字起こしされます。今、少しお時間よろしいでしょうか。",
+    "ko": "안녕하세요, {company}의 {sender} 님을 대신해 전화드린 AI 어시스턴트 Txtit입니다. 이 통화는 텍스트로 기록됩니다. 지금 잠시 통화 괜찮으실까요?",
+    "ar": "مرحبًا، معك Txtit، مساعد يعمل بالذكاء الاصطناعي، أتصل نيابةً عن {sender} من شركة {company}. يتم تفريغ هذه المكالمة نصيًا. هل الوقت مناسب الآن؟",
+    "ru": "Здравствуйте, это Txtit, ИИ-ассистент, звоню от имени {sender} из компании {company}. Этот звонок расшифровывается в текст. Вам удобно сейчас говорить?",
+    "tr": "Merhaba, ben Txtit, {company} şirketinden {sender} adına arayan bir yapay zekâ asistanıyım. Bu görüşme yazıya dökülüyor. Şu an konuşmak için uygun musunuz?",
+    "pl": "Dzień dobry, mówi Txtit, asystent AI dzwoniący w imieniu {sender} z firmy {company}. Ta rozmowa jest transkrybowana. Czy to dobry moment na rozmowę?",
+    "vi": "Xin chào, tôi là Txtit, trợ lý AI gọi thay mặt cho {sender} của công ty {company}. Cuộc gọi này được ghi lại thành văn bản. Bây giờ quý vị có tiện nói chuyện không ạ?",
+    "th": "สวัสดีค่ะ ดิฉันคือ Txtit ผู้ช่วย AI ที่โทรมาในนามของคุณ{sender} จากบริษัท {company} การโทรนี้มีการถอดความเป็นข้อความ ไม่ทราบว่าตอนนี้สะดวกคุยไหมคะ",
+    "id": "Halo, saya Txtit, asisten AI yang menelepon atas nama {sender} dari {company}. Panggilan ini ditranskripsikan. Apakah sekarang waktu yang tepat?",
+    "zh": "您好，我是Txtit，代表{company}的{sender}致电的AI助手。本次通话会被转写成文字。请问您现在方便吗？",
 }
 
 OUTCOMES = ["meeting_booked", "samples_requested", "quote_requested", "info_by_email", "follow_up_with_team",
@@ -216,7 +216,7 @@ async def call_plan(owner_id: str, contact_id: str, goal: Optional[str] = None, 
     local_now = (now or datetime.now(timezone.utc)).astimezone(ctz)
 
     instructions = "\n\n".join([
-        f"You are Bridge, an AI assistant making a business phone call for {sender} at {profile.company_name}, "
+        f"You are Txtit (say it \"text-it\"), an AI assistant making a business phone call for {sender} at {profile.company_name}, "
         f"an exporter in China. You are speaking with {who} at {company['title'] if company else 'their company'} "
         f"in {info.name}. Their local time now: {local_now.strftime('%A %Y-%m-%d %H:%M')} ({their_tz}).",
         f"LANGUAGE: {info.language}.",

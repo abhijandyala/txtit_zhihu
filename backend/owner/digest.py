@@ -65,17 +65,17 @@ def compose(t: dict, profile: Optional[Profile]) -> dict:
     b = t.get("briefing") or {}
     zh, en = b.get("zh") or [], b.get("en") or []
     base = app_url()
-    subject = f"Bridge 今日简报 · {date_zh} | Today's briefing, {date_en}"
+    subject = f"Txtit 今日简报 · {date_zh} | Today's briefing, {date_en}"
     actions = t.get("actions") or []
 
     text = [f"今日简报 · {date_zh}", ""] + [f"• {l}" for l in zh]
     if actions:
         text += ["", "下一步："] + [f"{i}. {a['zh']}  {base}{a['link']}" for i, a in enumerate(actions, 1)]
-    text += ["", f"打开 Bridge：{base}/today", "", "—", "", f"Today's briefing · {date_en}", ""] + [f"• {l}" for l in en]
+    text += ["", f"打开 Txtit：{base}/today", "", "—", "", f"Today's briefing · {date_en}", ""] + [f"• {l}" for l in en]
     if actions:
         text += ["", "Next steps:"] + [f"{i}. {a['en']}  {base}{a['link']}" for i, a in enumerate(actions, 1)]
-    text += ["", f"Open Bridge: {base}/today", "",
-             "You get this because the daily briefing is on in Bridge Settings. 在设置中可以关闭每日简报。"]
+    text += ["", f"Open Txtit: {base}/today", "",
+             "You get this because the daily briefing is on in Txtit Settings. 在设置中可以关闭每日简报。"]
 
     e = html.escape
     li = lambda lines: "".join(f'<li style="margin:4px 0">{e(l)}</li>' for l in lines)  # noqa: E731
@@ -86,12 +86,12 @@ def compose(t: dict, profile: Optional[Profile]) -> dict:
 <p style="margin:0 0 12px;color:#64748b">{e(profile.company_name_zh or profile.company_name if profile else '')}</p>
 <ul style="padding-left:18px;line-height:1.6">{li(zh)}</ul>
 {f'<p style="margin:12px 0 4px;font-weight:600">下一步</p><ol style="padding-left:18px">{acts("zh")}</ol>' if actions else ''}
-<p><a href="{e(base)}/today" style="display:inline-block;background:#0f172a;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">打开 Bridge</a></p>
+<p><a href="{e(base)}/today" style="display:inline-block;background:#0f172a;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">打开 Txtit</a></p>
 <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0">
 <h3 style="margin:0 0 4px">Today's briefing <span style="color:#94a3b8;font-weight:normal">{e(date_en)}</span></h3>
 <ul style="padding-left:18px;line-height:1.6;color:#334155">{li(en)}</ul>
 {f'<p style="margin:12px 0 4px;font-weight:600">Next steps</p><ol style="padding-left:18px">{acts("en")}</ol>' if actions else ''}
-<p style="color:#94a3b8;font-size:12px">You get this because the daily briefing is on in Bridge Settings. 在设置中可以关闭每日简报。</p>
+<p style="color:#94a3b8;font-size:12px">You get this because the daily briefing is on in Txtit Settings. 在设置中可以关闭每日简报。</p>
 </div>"""
     return {"subject": subject, "text": "\n".join(text), "html": body}
 
@@ -139,7 +139,7 @@ async def send_briefing(owner_id: str, how: str = "manual", transport: Optional[
     import guard
     dry = settings.outreach_dry_run or guard.is_guest(owner_id)  # demo accounts never deliver
     transport = transport or (dry_run_transport if dry else resend_transport)
-    payload = {"from": f"Bridge <{settings.email_from}>", "to": [to], "subject": mail["subject"],
+    payload = {"from": f"Txtit <{settings.email_from}>", "to": [to], "subject": mail["subject"],
                "text": mail["text"], "html": mail["html"]}
     try:
         provider_id = await transport(payload)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Card 6.3 check: the domain points at the server and serves Bridge over valid HTTPS.
+# Card 6.3 check: the domain points at the server and serves Txtit over valid HTTPS.
 #   scripts/check_domain.sh DOMAIN SERVER_IP
 set -uo pipefail
 DOMAIN="${1:?usage: check_domain.sh DOMAIN SERVER_IP}"

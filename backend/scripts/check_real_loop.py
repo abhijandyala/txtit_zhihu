@@ -5,9 +5,9 @@ Runs inside the server's backend container:
 
 Test mode stays on: the "buyer" is a made-up contact (buyer@example.com), so the email goes to OUTREACH_TEST_TO (you)
 and the call rings CALL_TEST_TO (you). Nothing can reach a real company.
-  email: Bridge sends a first email -> you get it -> you reply "Tuesday 10am works" -> the reply comes back through
+  email: Txtit sends a first email -> you get it -> you reply "Tuesday 10am works" -> the reply comes back through
          Resend, is understood, and the invite (.ics) is approved and sent -> you get the invite
-  call:  Bridge calls your phone -> it opens with the AI disclosure -> talk for a minute -> hang up ->
+  call:  Txtit calls your phone -> it opens with the AI disclosure -> talk for a minute -> hang up ->
          the transcript, summary and lessons are saved
 """
 import asyncio

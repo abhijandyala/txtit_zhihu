@@ -7,7 +7,7 @@ check() { if eval "$2" >/dev/null 2>&1; then echo "  ok   $1"; else echo "  FAIL
 echo "server: $(hostname) · $(. /etc/os-release && echo "$PRETTY_NAME") · $(uname -m) · $(nproc) vCPU · $(free -h | awk '/Mem:/{print $2}') RAM · $(df -h / | awk 'NR==2{print $4}') disk free"
 echo "where:  $(curl -fsS https://ipinfo.io/json 2>/dev/null | grep -E '"(ip|city|country)"' | tr -d ' ",' | tr '\n' ' ')"
 check "logged in as bridge, in the docker group"   'id -nG | grep -qw docker'
-check "password + root SSH login off"             'sudo sshd -T | grep -q "^passwordauthentication no" && sudo sshd -T | grep -q "^permitrootlogin no"'
+check "password + root SSH login off"             's=$(sudo sshd -T); grep -q "^passwordauthentication no" <<<"$s" && grep -q "^permitrootlogin no" <<<"$s"'
 check "firewall on: 22, 80, 443 only"             'sudo ufw status | grep -q "Status: active" && sudo ufw status | grep -qE "^80/tcp" && sudo ufw status | grep -qE "^443/tcp"'
 check "Docker runs containers"                    'docker run --rm hello-world'
 check "docker compose plugin"                     'docker compose version'

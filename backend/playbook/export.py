@@ -3,7 +3,7 @@
 Every node becomes one note in a folder by kind (Countries, Companies, Contacts, Lessons, Conversations).
 Each note has YAML frontmatter (kind, mood, strength, scope, tags) and a Links section of
 [[wikilinks]], so Obsidian's graph view draws the same web. `.obsidian/graph.json` colors the graph
-the same way Bridge does.
+the same way Txtit does.
 """
 import io
 import json
@@ -27,8 +27,8 @@ LINK_WORDS = {  # (outgoing, incoming) phrasing for each link kind
     "used_in": ("used in", "used lesson"),
 }
 # Same colors as the web view, by tag.
-GRAPH_COLORS = {"you": "#0F172A", "country": "#7F77DD", "company": "#888780", "contact": "#1D9E75",
-                "rule": "#D85A30", "win": "#639922", "conversation": "#CBD5E1"}
+GRAPH_COLORS = {"you": "#27292D", "country": "#3A3D42", "company": "#7F858E", "contact": "#A3A9B1",
+                "rule": "#27292D", "win": "#D4401D", "conversation": "#CDD1D6"}  # same palette as the app's graph
 MAX_NAME = 80
 
 
@@ -144,7 +144,7 @@ async def export_vault(owner_id: str, owner_name: str = "") -> tuple[bytes, str]
         by_node.setdefault(l["dst"], []).append(l)
 
     stamp = datetime.now(timezone.utc)
-    root = "Bridge Playbook"
+    root = "Txtit Playbook"
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for n in nodes:
@@ -153,7 +153,7 @@ async def export_vault(owner_id: str, owner_name: str = "") -> tuple[bytes, str]
         countries = [n for n in nodes if n["kind"] == "country"]
         lessons = sorted((n for n in nodes if n["kind"] == "lesson"), key=lambda n: -n["strength"])
         index = [
-            "# Bridge Playbook", "",
+            "# Txtit Playbook", "",
             f"Exported {stamp:%Y-%m-%d %H:%M} UTC{f' for {owner_name}' if owner_name else ''}. "
             f"{len(lessons)} lessons from {sum(n['kind'] == 'interaction' for n in nodes)} conversations "
             "and Zhihu (知乎). Open the graph view to see the web.", "",
@@ -162,4 +162,4 @@ async def export_vault(owner_id: str, owner_name: str = "") -> tuple[bytes, str]
         ]
         z.writestr(f"{root}/Playbook.md", "\n".join(index))
         z.writestr(f"{root}/.obsidian/graph.json", _graph_settings())
-    return buf.getvalue(), f"bridge-playbook-{stamp:%Y%m%d-%H%M}.zip"
+    return buf.getvalue(), f"txtit-playbook-{stamp:%Y%m%d-%H%M}.zip"

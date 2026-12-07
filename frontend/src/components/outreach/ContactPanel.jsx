@@ -1,88 +1,108 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Ban, Bot, CalendarCheck, CalendarPlus, ChevronDown, ChevronUp, FlaskConical, Headphones, Loader2, Mail, PenLine, Phone, RefreshCw, Send, Sparkles, X } from "lucide-react";
+import { Ban, MessagesSquare, CalendarCheck, CalendarPlus, ChevronDown, ChevronUp, FlaskConical, Headphones, Loader2, Mail, PenLine, Phone, RefreshCw, Send, BookOpenCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
-import DraftEditor, { ModeBadge } from "./DraftEditor";
+import DraftEditor, { BTN_OUTLINE, BTN_PRIMARY, EYEBROW, ModeBadge, Segmented } from "./DraftEditor";
 import LiveCallScreen from "../calls/LiveCallScreen";
 import { CallSummary, LangTabs, Transcript } from "../calls/CallParts";
 import { clock } from "../../lib/callFeed";
 import { api, errMsg } from "../../lib/api";
 import { useT } from "../../i18n";
 import { useAuth } from "../../context/AuthContext";
+import "../landing/landing.css";
 
+// Booked's panel language: white cards, hairline borders, 12px radius, no shadows.
+const CARD = "rounded-panel border border-hairline bg-white p-4 sm:p-5";
+const CHIP = "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs leading-4";
+const ICON = { strokeWidth: 1.75 };
+
+// Reply intents as Booked chips: ink text on fill; vermilion-soft when they want to talk, red when they asked to stop.
 const INTENT = {
-  interested: "bg-teal-100 text-teal-800",
-  wants_call: "bg-teal-100 text-teal-800",
-  proposes_time: "bg-teal-100 text-teal-800",
-  question: "bg-blue-100 text-blue-800",
-  not_now: "bg-amber-100 text-amber-800",
-  stop: "bg-red-100 text-red-800",
-  out_of_office: "bg-slate-100 text-slate-600",
-  other: "bg-slate-100 text-slate-600",
+  interested: "plain",
+  wants_call: "hot",
+  proposes_time: "hot",
+  question: "plain",
+  not_now: "quiet",
+  stop: "stop",
+  out_of_office: "quiet",
+  other: "quiet",
 };
 
 function Sent({ m }) {
-  const { t, fmt, lang, pick, language, mood, zone, country: countryName } = useT();
+  const { t, fmt, language } = useT();
   const [tab, setTab] = useState("orig");
   const text = tab === "orig" ? m.body : tab === "en" ? m.body_en : m.body_zh;
   return (
-    <div className="ml-8 rounded-xl bg-slate-900 p-3 text-sm text-slate-100" data-testid="msg-out">
-      <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-        <Send className="h-3 w-3" /> {m.kind === "invite" ? t("contacts.sent.invite") : t("contacts.sent.you")} · {fmt.dayTime(m.sent_at || m.created_at)}
-        {m.to_email && m.to_email !== m.real_to_email && <span>{t("contacts.deliveredTo", { email: m.to_email })}</span>}
-        <span className="ml-auto flex gap-1">
-          {[["orig", language(m.language) || t("contacts.original")], ["en", "EN"], ["zh", "中文"]].map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={`rounded px-1.5 ${tab === k ? "bg-white text-slate-900" : "hover:bg-slate-700"}`}>
-              {l}
-            </button>
-          ))}
-        </span>
+    <div className={`${CARD} sm:ml-10`} data-testid="msg-out">
+      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <p className={`${EYEBROW} flex min-w-0 items-center gap-x-1.5`}>
+          <Send className="h-3 w-3 shrink-0" {...ICON} />
+          <span>
+            {m.kind === "invite" ? t("contacts.sent.invite") : t("contacts.sent.you")} · {fmt.dayTime(m.sent_at || m.created_at)}
+          </span>
+        </p>
+        <Segmented
+          className="ml-auto"
+          value={tab}
+          onChange={setTab}
+          options={[
+            ["orig", language(m.language) || t("contacts.original")],
+            ["en", "EN"],
+            ["zh", "中文"],
+          ]}
+        />
       </div>
-      <p className="font-medium">{tab === "en" && m.subject_en ? m.subject_en : tab === "zh" && m.subject_zh ? m.subject_zh : m.subject}</p>
-      <p className="mt-1 whitespace-pre-wrap text-slate-200">{text || m.body}</p>
+      <p className="text-[15px] font-medium leading-snug text-ink">{tab === "en" && m.subject_en ? m.subject_en : tab === "zh" && m.subject_zh ? m.subject_zh : m.subject}</p>
+      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-body">{text || m.body}</p>
     </div>
   );
 }
 
 function Received({ m }) {
-  const { t, fmt, pick, lang, language, mood, zone, country: countryName } = useT();
+  const { t, fmt, pick, mood, zone } = useT();
   const c = m.classification || {};
   const intent = INTENT[c.intent] ? c.intent : "other";
   const label = t(`contacts.intent.${intent}`);
-  const cls = INTENT[intent];
+  const tone = INTENT[intent];
   const learned = c.learned ? [...(c.learned.created || []), ...(c.learned.strengthened || [])] : [];
   return (
-    <div className="mr-8 rounded-xl border border-slate-200 bg-white p-3 text-sm" data-testid="msg-in">
-      <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        <Mail className="h-3 w-3" /> {t("contacts.theyReplied")} · {fmt.dayTime(m.sent_at || m.created_at)}
-        {c.intent && <span className={`rounded-full px-2 py-0.5 font-medium ${cls}`} data-testid="intent-chip">{label}</span>}
-        {c.mood && <span className="text-slate-400">{t("contacts.mood", { mood: mood(c.mood) })}</span>}
+    <div className={`${CARD} sm:mr-10`} data-testid="msg-in">
+      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <p className={`${EYEBROW} flex items-center gap-1.5`}>
+          <Mail className="h-3 w-3 shrink-0" {...ICON} /> {t("contacts.theyReplied")} · {fmt.dayTime(m.sent_at || m.created_at)}
+        </p>
+        {c.intent && (
+          <span className={`${CHIP} ${tone === "hot" ? "bg-seal-soft font-medium text-seal-deep" : tone === "stop" ? "bg-fill text-red-700" : tone === "quiet" ? "bg-fill text-body" : "bg-fill text-ink"}`} data-testid="intent-chip">
+            {label}
+          </span>
+        )}
+        {c.mood && <span className="text-xs text-slate-400">{t("contacts.mood", { mood: mood(c.mood) })}</span>}
       </div>
-      <p className="whitespace-pre-wrap text-slate-800">{m.body}</p>
+      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{m.body}</p>
       {c.summary && (
-        <div className="mt-2 rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
+        <div className="mt-3 space-y-1 rounded-lg bg-canvas p-3 text-[13px] leading-5 text-body">
           <p>{pick(c.summary, c.summary_zh)}</p>
           {(c.times || []).filter((x) => x.start_local).map((x) => (
-            <p key={x.start_local} className="text-teal-700">
+            <p key={x.start_local} className="font-medium text-ink">
               {t("contacts.proposed", { text: x.as_written, start: x.start_local.replace("T", " "), tz: zone(x.timezone) })}
             </p>
           ))}
         </div>
       )}
       {learned.length > 0 && (
-        <Link to={`/playbook?glow=${learned.join(",")}`} className="mt-2 inline-flex items-center gap-1 text-xs text-teal-700 hover:underline" data-testid="learned-link">
-          <Sparkles className="h-3 w-3" /> {learned.length > 1 ? t("contacts.taughtMany", { n: learned.length }) : t("contacts.taughtOne")}
+        <Link to={`/playbook?glow=${learned.join(",")}`} className="mt-3 inline-flex items-center gap-1.5 text-xs text-ink underline decoration-slate-300 underline-offset-4 hover:decoration-ink" data-testid="learned-link">
+          <BookOpenCheck className="h-3.5 w-3.5 text-body" {...ICON} /> {learned.length > 1 ? t("contacts.taughtMany", { n: learned.length }) : t("contacts.taughtOne")}
         </Link>
       )}
-      {c.blocked && <p className="mt-2 text-xs text-red-700">{t("contacts.blocked")}</p>}
+      {c.blocked && <p className="mt-3 text-xs text-red-700">{t("contacts.blocked")}</p>}
     </div>
   );
 }
 
 function MeetingCard({ m, onChanged }) {
-  const { t, lang, pick, language, mood, zone, country: countryName } = useT();
+  const { t, lang } = useT();
   const [busy, setBusy] = useState(false);
   const confirm = async () => {
     setBusy(true);
@@ -96,23 +116,30 @@ function MeetingCard({ m, onChanged }) {
       setBusy(false);
     }
   };
+  const invited = m.status === "invited";
   return (
-    <div className={`rounded-xl border p-3 text-sm ${m.status === "invited" ? "border-teal-300 bg-teal-50" : "border-slate-200 bg-white"}`} data-testid="meeting-card">
-      <div className="flex items-center gap-2">
-        <CalendarCheck className="h-4 w-4 text-teal-700" />
-        <span className="font-medium text-slate-900">{m.title}</span>
-        <span className="ml-auto text-xs text-slate-500">{m.status === "invited" ? t("contacts.meeting.inviteSent") : t("contacts.meeting.notSent")}</span>
+    <div className={`rounded-panel border bg-white p-4 sm:p-5 ${invited ? "border-ink" : "border-hairline"}`} data-testid="meeting-card">
+      <div className="flex items-start gap-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-canvas text-ink">
+          <CalendarCheck className="h-4 w-4" {...ICON} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className={invited ? "text-xs font-medium leading-4 text-ink" : EYEBROW}>{invited ? t("contacts.meeting.inviteSent") : t("contacts.meeting.notSent")}</p>
+          <p className="mt-1 break-words text-[15px] font-medium leading-snug text-ink">{m.title}</p>
+        </div>
       </div>
-      <p className="mt-1 text-slate-700">
-        {t("contacts.meeting.theirTime")} <b>{(lang === "zh" && m.contact_local_zh) || m.contact_local}</b>
-      </p>
-      <p className="text-slate-700">
-        {t("contacts.meeting.yourTime")} <b>{lang === "zh" && m.owner_local_zh ? m.owner_local_zh : m.owner_local}</b>
-      </p>
-      {m.outside_hours && <p className="mt-1 text-xs text-amber-700">{t("contacts.meeting.outside")}</p>}
+      <div className="mt-4 grid gap-2 text-sm text-body sm:grid-cols-2">
+        <p>
+          {t("contacts.meeting.theirTime")} <b className="font-medium text-ink">{(lang === "zh" && m.contact_local_zh) || m.contact_local}</b>
+        </p>
+        <p>
+          {t("contacts.meeting.yourTime")} <b className="font-medium text-ink">{lang === "zh" && m.owner_local_zh ? m.owner_local_zh : m.owner_local}</b>
+        </p>
+      </div>
+      {m.outside_hours && <p className="mt-2 text-xs text-amber-700">{t("contacts.meeting.outside")}</p>}
       {m.status === "pending" && (
-        <Button size="sm" className="mt-2 bg-slate-900 text-white hover:bg-slate-800" disabled={busy} onClick={confirm} data-testid="send-invite">
-          {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} {t("contacts.meeting.approve")}
+        <Button className={`mt-4 ${BTN_PRIMARY}`} disabled={busy} onClick={confirm} data-testid="send-invite">
+          {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />} {t("contacts.meeting.approve")}
         </Button>
       )}
     </div>
@@ -120,7 +147,7 @@ function MeetingCard({ m, onChanged }) {
 }
 
 function TimeOptions({ contactId, onBooked }) {
-  const { t, pick, lang, language, mood, zone, country: countryName } = useT();
+  const { t, pick, lang, zone } = useT();
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(null);
   useEffect(() => {
@@ -140,37 +167,45 @@ function TimeOptions({ contactId, onBooked }) {
     }
   };
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm" data-testid="time-options">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("contacts.slots.title")}</p>
-      <p className="text-xs text-slate-500">
+    <div className={`${CARD} text-sm`} data-testid="time-options">
+      <p className="text-[15px] font-medium leading-snug text-ink">{t("contacts.slots.title")}</p>
+      <p className="mt-1.5 text-[13px] leading-5 text-body">
         {t("contacts.slots.window", { theirs: data.window_contact, tz: zone(data.contact_timezone), yours: data.owner_hours, ownerTz: zone(data.owner_timezone) })}
-        {data.lesson_ids.length > 0 && t("contacts.slots.followsLessons")}
       </p>
-      {data.note && <p className="mt-1 text-xs text-amber-700" data-testid="slots-note">{pick(data.note, data.note_zh)}</p>}
-      <ul className="mt-2 space-y-1.5">
+      {data.note && <p className="mt-1.5 text-xs text-amber-700" data-testid="slots-note">{pick(data.note, data.note_zh)}</p>}
+      <ul className="mt-3 divide-y divide-hairline border-t border-hairline">
         {data.slots.map((s) => (
-          <li key={s.start_utc} className="flex items-center gap-2">
-            <span className="flex-1">
+          <li key={s.start_utc} className="flex items-center gap-3 py-2.5">
+            <span className="min-w-0 flex-1 text-ink">
               {(lang === "zh" && s.contact_local_zh) || s.contact_local} <span className="text-slate-400">= {pick(s.owner_local, s.owner_local_zh)}</span>
               {s.outside_for && (
-                <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700" data-testid="slot-outside">
+                <span className={`${CHIP} ml-2 bg-fill text-amber-700`} data-testid="slot-outside">
                   {t(`contacts.slots.outside.${s.outside_for}`)}
                 </span>
               )}
             </span>
-            <Button size="sm" variant="outline" disabled={!!busy} onClick={() => book(s)} title={t("contacts.slots.book")} aria-label={t("contacts.slots.book")} data-testid="book-slot">
-              {busy === s.start_utc ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CalendarPlus className="h-3.5 w-3.5" />}
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 shrink-0 rounded-lg border-hairline bg-white text-ink shadow-none hover:bg-canvas"
+              disabled={!!busy}
+              onClick={() => book(s)}
+              title={t("contacts.slots.book")}
+              aria-label={t("contacts.slots.book")}
+              data-testid="book-slot"
+            >
+              {busy === s.start_utc ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CalendarPlus className="h-3.5 w-3.5" {...ICON} />}
             </Button>
           </li>
         ))}
-        {data.slots.length === 0 && <li className="text-slate-500">{t("contacts.slots.none")}</li>}
+        {data.slots.length === 0 && <li className="py-2.5 text-body">{t("contacts.slots.none")}</li>}
       </ul>
     </div>
   );
 }
 
 function SimulateReply({ lastSent, onDone }) {
-  const { t, lang, pick, language, mood, zone, country: countryName } = useT();
+  const { t } = useT();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const run = async () => {
@@ -186,13 +221,20 @@ function SimulateReply({ lastSent, onDone }) {
     }
   };
   return (
-    <details className="rounded-xl border border-violet-200 bg-violet-50/50 p-3 text-sm">
-      <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-violet-800">
-        <FlaskConical className="h-3.5 w-3.5" /> {t("contacts.sim.title")}
+    <details className="rounded-panel border border-dashed border-slate-300 bg-white p-4 text-sm">
+      <summary className={`${EYEBROW} flex cursor-pointer items-center gap-1.5`}>
+        <FlaskConical className="h-3.5 w-3.5" {...ICON} /> {t("contacts.sim.title")}
       </summary>
-      <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("contacts.sim.placeholder")} className="mt-2" data-testid="simulate-text" />
-      <Button size="sm" className="mt-2" variant="outline" disabled={busy || !text.trim()} onClick={run} data-testid="simulate-send" aria-label={t("contacts.sim.send")} title={t("contacts.sim.send")}>
-        {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} {t("contacts.sim.run")}
+      <Textarea
+        rows={3}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={t("contacts.sim.placeholder")}
+        className="mt-3 rounded-lg border-hairline bg-white shadow-none focus-visible:ring-ink"
+        data-testid="simulate-text"
+      />
+      <Button className={`mt-3 ${BTN_OUTLINE}`} variant="outline" disabled={busy || !text.trim()} onClick={run} data-testid="simulate-send" aria-label={t("contacts.sim.send")} title={t("contacts.sim.send")}>
+        {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />} {t("contacts.sim.run")}
       </Button>
     </details>
   );
@@ -201,26 +243,32 @@ function SimulateReply({ lastSent, onDone }) {
 // The side panel for one contact: the email thread, drafts to approve, call times and meetings.
 // A call in the contact's thread: what kind, when, how it went; open it for the summary and transcript.
 function CallCard({ call }) {
-  const { t, lang: appLang, fmt, pick, language, mood, zone, country: countryName } = useT();
+  const { t, lang: appLang, fmt, pick } = useT();
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState(appLang);
-  const Icon = call.channel === "phone" ? Phone : call.channel === "rehearsal" ? Bot : Headphones;
+  const Icon = call.channel === "phone" ? Phone : call.channel === "rehearsal" ? MessagesSquare : Headphones;
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3" data-testid="call-card">
-      <button onClick={() => setOpen(!open)} className="flex w-full items-start gap-2 text-left">
-        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+    <div className={CARD} data-testid="call-card">
+      <button onClick={() => setOpen(!open)} className="flex w-full items-start gap-3 text-left">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-canvas text-ink">
+          <Icon className="h-4 w-4" {...ICON} />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-slate-900">
-            {t(`calls.channel.${call.channel}`)} · {fmt.dayTime(call.created_at)}
-            {call.duration_s != null && ` · ${clock(call.duration_s)}`}
-            {call.outcome && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">{t(`calls.outcome.${call.outcome}`)}</span>}
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className={EYEBROW}>
+              {t(`calls.channel.${call.channel}`)} · {fmt.dayTime(call.created_at)}
+              {call.duration_s != null && ` · ${clock(call.duration_s)}`}
+            </span>
+            {call.outcome && <span className={`${CHIP} bg-fill font-medium text-ink`}>{t(`calls.outcome.${call.outcome}`)}</span>}
           </p>
-          <p className="line-clamp-2 text-xs text-slate-500">{pick(call.summary, call.summary_zh) || (call.processed_at ? "" : call.status === "completed" ? t("contacts.call.summarising") : t(`calls.status.${call.status}`))}</p>
+          <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-body">
+            {pick(call.summary, call.summary_zh) || (call.processed_at ? "" : call.status === "completed" ? t("contacts.call.summarising") : t(`calls.status.${call.status}`))}
+          </p>
         </div>
-        {open ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
+        {open ? <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-slate-400" {...ICON} /> : <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-slate-400" {...ICON} />}
       </button>
       {open && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-4 space-y-3 border-t border-hairline pt-4">
           <div className="flex justify-end">
             <LangTabs lang={lang} setLang={setLang} />
           </div>
@@ -235,13 +283,12 @@ function CallCard({ call }) {
 export default function ContactPanel({ row, onClose, onChanged, startCall }) {
   const { user } = useAuth();
   const isGuest = !!user?.user_id?.startsWith("user_guest_"); // demo visitors: no phone calls
-  const { t, fmt, lang, pick, language, mood, zone, person, country: countryName } = useT();
+  const { t, person, country: countryName } = useT();
   const { c, company, country } = row;
   const [thread, setThread] = useState(null);
   const [meetings, setMeetings] = useState([]);
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(null);
-  const [checkedAt, setCheckedAt] = useState(null);
   const [callMode, setCallMode] = useState(["browser", "rehearsal"].includes(startCall) ? startCall : null); // browser | phone | rehearsal
   const [calls, setCalls] = useState([]);
   const [blocked, setBlocked] = useState(false);
@@ -304,7 +351,6 @@ export default function ContactPanel({ row, onClose, onChanged, startCall }) {
     setBusy("check");
     try {
       const { data } = await api.post("/outreach/check");
-      setCheckedAt(new Date());
       toast.success(data.new.length > 1 ? t("contacts.newReplies", { n: data.new.length }) : data.new.length ? t("contacts.newReplyOne") : t("contacts.noNewReplies"));
       await refresh();
     } catch (e) {
@@ -322,61 +368,87 @@ export default function ContactPanel({ row, onClose, onChanged, startCall }) {
   const wantsTimes = (thread || []).some((m) => ["wants_call", "interested", "question", "proposes_time"].includes(m.classification?.intent));
 
   return (
-    <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-3xl flex-col border-l border-slate-200 bg-slate-50 shadow-2xl" data-testid="contact-panel">
-      <header className="flex items-start gap-3 border-b border-slate-200 bg-white px-5 py-4">
-        <div className="min-w-0 flex-1">
-          <h2 className="font-display text-xl font-semibold text-slate-900">{person(c.title)}</h2>
-          <p className="text-sm text-slate-500">
-            {[company?.title, countryName(country?.title)].filter(Boolean).join(" · ")}
-            {d.email && ` · ${d.email}`}
-          </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <ModeBadge status={status} to={d.email} />
-            {blocked && (
-              <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700" data-testid="dnc-chip">
-                {t("contacts.dncChip")}
-              </span>
-            )}
-            {blocked && (
-              <span className="text-xs text-red-700" data-testid="dnc-reason">
-                {dnc.byOwner ? t("contacts.dncByOwner") : (dnc.reason || "").startsWith("Replied:")
-                  ? t("contacts.dncAsked", { text: dnc.reason.slice(8).trim() }) : t("contacts.dncOther", { text: dnc.reason || "" })}
-              </span>
+    <aside
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-3xl flex-col border-l border-hairline bg-paper shadow-[0_0_48px_rgba(39,41,45,0.08)] xl:shadow-none"
+      data-testid="contact-panel"
+    >
+      <header className="relative border-b border-hairline bg-white px-5 pb-5 pt-6 sm:px-8 sm:pt-7">
+        <button
+          onClick={onClose}
+          aria-label={t("contacts.close")}
+          className="absolute right-3 top-3 rounded-md p-1.5 text-body transition-colors hover:bg-canvas hover:text-ink sm:right-4 sm:top-4"
+        >
+          <X className="h-4 w-4" {...ICON} />
+        </button>
+        <div className="flex flex-col gap-4 pr-8 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h2 className="break-words text-2xl font-medium leading-tight tracking-[-0.02em] text-ink">{person(c.title)}</h2>
+            <p className="mt-1.5 text-sm leading-5 text-body [overflow-wrap:anywhere]">
+              {[company?.title, countryName(country?.title)].filter(Boolean).join(" · ")}
+              {d.email && ` · ${d.email}`}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <ModeBadge status={status} to={d.email} />
+              {blocked && (
+                <span className={`${CHIP} bg-fill font-medium text-red-700`} data-testid="dnc-chip">
+                  {t("contacts.dncChip")}
+                </span>
+              )}
+              {blocked && (
+                <span className="text-xs text-red-700" data-testid="dnc-reason">
+                  {dnc.byOwner ? t("contacts.dncByOwner") : (dnc.reason || "").startsWith("Replied:")
+                    ? t("contacts.dncAsked", { text: dnc.reason.slice(8).trim() }) : t("contacts.dncOther", { text: dnc.reason || "" })}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant="outline" onClick={checkReplies} disabled={!!busy} className={BTN_OUTLINE} data-testid="check-replies">
+              {busy === "check" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5 text-body" {...ICON} />} {t("contacts.checkReplies")}
+            </Button>
+            {(!blocked || dnc.byOwner) && (
+              <Button
+                variant="outline"
+                onClick={toggleBlock}
+                disabled={!!busy}
+                title={t("contacts.blockTip")}
+                data-testid="block-contact"
+                className={`${BTN_OUTLINE} ${blocked ? "" : "text-red-700 hover:text-red-800"}`}
+              >
+                {busy === "block" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Ban className="h-3.5 w-3.5" {...ICON} />} {blocked ? t("contacts.unblock") : t("contacts.block")}
+              </Button>
             )}
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={checkReplies} disabled={!!busy} data-testid="check-replies">
-          {busy === "check" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />} {t("contacts.checkReplies")}
-        </Button>
-        {(!blocked || dnc.byOwner) && <Button variant="outline" size="sm" onClick={toggleBlock} disabled={!!busy} title={t("contacts.blockTip")} data-testid="block-contact"
-          className={blocked ? "" : "text-red-700 hover:text-red-800"}>
-          {busy === "block" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Ban className="mr-1.5 h-3.5 w-3.5" />} {blocked ? t("contacts.unblock") : t("contacts.block")}
-        </Button>}
-        <button onClick={onClose} aria-label={t("contacts.close")} className="text-slate-400 hover:text-slate-700">
-          <X className="h-5 w-5" />
-        </button>
       </header>
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-5 py-2" data-testid="call-buttons">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("contacts.callLabel")}</span>
-        <Button variant="outline" size="sm" onClick={() => setCallMode("browser")} title={t("contacts.callBrowserTip")} data-testid="call-browser">
-          <Headphones className="mr-1.5 h-3.5 w-3.5" /> {t("contacts.callBrowser")}
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => setCallMode("phone")} disabled={isGuest || blocked} title={isGuest ? t("contacts.call.phoneOffDemo") : status?.test_mode ? t("contacts.callPhoneTipTest") : t("contacts.callPhoneTip")} data-testid="call-phone">
-          <Phone className="mr-1.5 h-3.5 w-3.5" /> {status?.test_mode ? t("contacts.callPhoneTest") : t("contacts.callPhone")}
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => setCallMode("rehearsal")} title={t("contacts.rehearseTip")} data-testid="call-rehearse">
-          <Bot className="mr-1.5 h-3.5 w-3.5" /> {t("contacts.rehearse")}
-        </Button>
+      <div className="border-b border-hairline bg-white px-5 py-3 sm:px-8">
+        <div className="flex flex-wrap items-center gap-2" data-testid="call-buttons">
+          <Button onClick={() => setCallMode("browser")} title={t("contacts.callBrowserTip")} className={BTN_PRIMARY} data-testid="call-browser">
+            <Headphones className="h-3.5 w-3.5" {...ICON} /> {t("contacts.callBrowser")}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setCallMode("phone")}
+            disabled={isGuest || blocked}
+            title={isGuest ? t("contacts.call.phoneOffDemo") : status?.test_mode ? t("contacts.callPhoneTipTest") : t("contacts.callPhoneTip")}
+            className={BTN_OUTLINE}
+            data-testid="call-phone"
+          >
+            <Phone className="h-3.5 w-3.5 text-body" {...ICON} /> {status?.test_mode ? t("contacts.callPhoneTest") : t("contacts.callPhone")}
+          </Button>
+          <Button variant="outline" onClick={() => setCallMode("rehearsal")} title={t("contacts.rehearseTip")} className={BTN_OUTLINE} data-testid="call-rehearse">
+            <MessagesSquare className="h-3.5 w-3.5 text-body" {...ICON} /> {t("contacts.rehearse")}
+          </Button>
+        </div>
       </div>
-      {checkedAt && <p className="bg-white px-5 pb-2 text-xs text-slate-400">{t("contacts.lastChecked", { time: fmt.time(checkedAt) })}</p>}
 
-      <div className="flex-1 space-y-3 overflow-y-auto p-5">
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-5 sm:px-8 sm:py-6">
         {thread === null && <Loader2 className="mx-auto h-5 w-5 animate-spin text-slate-400" />}
         {thread && visible.length === 0 && drafts.length === 0 && calls.length === 0 && (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
-            <p className="text-sm text-slate-600">{t("contacts.noEmails")}</p>
-            <Button className="mt-3 bg-slate-900 text-white hover:bg-slate-800" onClick={writeFirst} disabled={!!busy || blocked} data-testid="write-first">
-              {busy === "draft" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PenLine className="mr-2 h-4 w-4" />} {t("contacts.writeFirst")}
+          <div className="rounded-panel border border-hairline bg-white p-8 text-center">
+            <p className="mx-auto max-w-md text-sm leading-relaxed text-body">{t("contacts.noEmails")}</p>
+            <Button className={`mt-5 ${BTN_PRIMARY}`} onClick={writeFirst} disabled={!!busy || blocked} data-testid="write-first">
+              {busy === "draft" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" {...ICON} />} {t("contacts.writeFirst")}
             </Button>
           </div>
         )}
@@ -392,7 +464,7 @@ export default function ContactPanel({ row, onClose, onChanged, startCall }) {
         {wantsTimes && <TimeOptions contactId={c.id} onBooked={refresh} />}
         {status?.test_mode && lastSent && <SimulateReply lastSent={lastSent} onDone={refresh} />}
         {sentFirst && drafts.length === 0 && !wantsTimes && visible[visible.length - 1]?.direction === "out" && (
-          <p className="text-center text-xs text-slate-400">{t("contacts.waiting")}</p>
+          <p className={`${EYEBROW} pt-2 text-center`}>{t("contacts.waiting")}</p>
         )}
       </div>
       {callMode && (

@@ -235,7 +235,7 @@ class _Briefing(BaseModel):
     lines_en: list[str]
 
 
-BRIEFING = """You write the owner's morning briefing for Bridge, an AI sales agent working for a Chinese exporter.
+BRIEFING = """You write the owner's morning briefing for Txtit, an AI sales agent working for a Chinese exporter.
 Write 5 to 8 short lines in Simplified Chinese (lines_zh), and the same lines in English (lines_en), same order.
 Use ONLY the facts given: every number must match the counts exactly, every name must appear in the facts.
 Never invent replies, meetings, prices or results. Order: what needs the owner now, today's meetings, what happened
@@ -300,11 +300,11 @@ async def briefing(owner_id: str, f: dict, refresh: bool = False) -> dict:
 
 
 NEW_ACCOUNT = {
-    "zh": ["欢迎使用 Bridge！先在设置里介绍你的公司，再去“发现”找到第一批海外买家。",
-           "Bridge 会用对方的语言写第一封邮件，你批准后才会发送。",
+    "zh": ["欢迎使用 Txtit！先在设置里介绍你的公司，再去“发现”找到第一批海外买家。",
+           "Txtit 会用对方的语言写第一封邮件，你批准后才会发送。",
            "每一次邮件往来和通话都会沉淀为经验，下一次联系时自动用上。"],
-    "en": ["Welcome to Bridge! Start by telling it about your company in Settings, then find your first overseas buyers in Discover.",
-           "Bridge writes the first email in their language, and nothing is sent until you approve it.",
+    "en": ["Welcome to Txtit! Start by telling it about your company in Settings, then find your first overseas buyers in Discover.",
+           "Txtit writes the first email in their language, and nothing is sent until you approve it.",
            "Every email and call becomes a lesson that the next conversation uses."],
 }
 

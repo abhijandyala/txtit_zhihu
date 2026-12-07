@@ -49,7 +49,7 @@ class _Summary(BaseModel):
     opted_out: bool = False  # they clearly asked not to be called or contacted again
 
 
-SUMMARY = """You summarise a sales phone call made by Bridge (an AI assistant) for a Chinese exporter, for the exporter's
+SUMMARY = """You summarise a sales phone call made by Txtit (an AI assistant) for a Chinese exporter, for the exporter's
 owner. Be factual: only what was said. summary_en / summary_zh: 2-4 sentences (who they are, what they need, how it
 went, their mood). outcome: the best fit. next_step: the one agreed next step (or "none"). to_confirm: anything we
 promised to check, or that they asked and we couldn't answer (e.g. a certificate, a price), as short English items.
@@ -78,7 +78,7 @@ and attach = the files to attach."""
 
 
 def transcript_text(lines: list[dict]) -> str:
-    return "\n".join(f"{'Bridge (us)' if l['who'] == 'agent' else 'Them'}: {l['text']}" for l in lines)
+    return "\n".join(f"{'Txtit (us)' if l['who'] == 'agent' else 'Them'}: {l['text']}" for l in lines)
 
 
 async def _follow_up(owner_id: str, call: dict, people: dict, s: _Summary, text: str) -> Optional[str]:

@@ -49,7 +49,7 @@ async def main() -> None:
 
         assert all(u.startswith(("https://zhuanlan.zhihu.com/", "https://www.zhihu.com/")) for u in all_links)
         async with httpx.AsyncClient(follow_redirects=True, timeout=20,
-                                     headers={"User-Agent": "Mozilla/5.0 (Macintosh) Bridge link check"}) as c:
+                                     headers={"User-Agent": "Mozilla/5.0 (Macintosh) Txtit link check"}) as c:
             statuses = [(await c.get(u)).status_code for u in all_links[:4]]
         print("\nfirst 4 links open with HTTP", statuses)
 

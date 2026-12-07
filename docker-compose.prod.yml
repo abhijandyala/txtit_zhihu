@@ -1,4 +1,4 @@
-# Bridge in production: one server, three containers.
+# Txtit in production: one server, three containers.
 #   db       Postgres 16 + pgvector (only reachable inside this network)
 #   backend  FastAPI + one uvicorn worker (live calls and background loops live in its memory)
 #   web      Caddy: HTTPS for $DOMAIN, the built React app, and /api (WebSockets included) -> backend

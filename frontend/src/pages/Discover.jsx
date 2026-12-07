@@ -9,6 +9,7 @@ import BriefingModal from "../components/BriefingModal";
 import { api, errMsg } from "../lib/api";
 import { useT } from "../i18n";
 import GettingStarted from "../components/GettingStarted";
+import "../components/landing/landing.css";
 
 // The search runs on the English wording (cached results match it); the button shows the app language.
 const EXAMPLES = [
@@ -19,49 +20,60 @@ const EXAMPLES = [
 const POLL_MS = 2000;
 
 function Progress({ job }) {
-  const { t, country, pick } = useT();
+  const { t, pick } = useT();
   const p = job.progress || {};
   const pct = Math.round(((p.step || 0) / (p.total || 6)) * 100);
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6" data-testid="discover-progress">
-      <div className="flex items-center gap-3">
-        <Loader2 className="h-5 w-5 animate-spin text-teal-700" />
-        <p className="font-medium text-slate-900">{pick(p.text, p.text_zh) || t("discover.starting")}…</p>
-        <span className="ml-auto text-sm text-slate-400">
+    <div className="rounded-panel border border-hairline bg-white p-6 sm:p-8" data-testid="discover-progress">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-body" strokeWidth={1.75} />
+        <p className="min-w-0 flex-1 text-[15px] font-medium text-ink">{pick(p.text, p.text_zh) || t("discover.starting")}…</p>
+        <span className="text-[13px] tabular-nums text-body">
           {t("discover.stepOf", { step: p.step || 0, total: p.total || 6 })}
         </span>
       </div>
-      <div className="mt-4 h-2 rounded-full bg-slate-100">
-        <div className="h-2 rounded-full bg-teal-600 transition-all duration-700" style={{ width: `${Math.max(pct, 4)}%` }} />
+      <div className="mt-5 h-[3px] overflow-hidden rounded-full bg-hairline">
+        <div className="h-full rounded-full bg-ink transition-[width] duration-700 ease-out" style={{ width: `${Math.max(pct, 4)}%` }} />
       </div>
-      <p className="mt-3 text-sm text-slate-500">
+      <p className="mt-4 text-[13px] leading-relaxed text-body">
         {t("discover.progressHint")}
       </p>
     </div>
   );
 }
 
+// The signature panel: what Chinese exporters say on Zhihu about this market, every point cited.
 function Lens({ lens }) {
-  const { t, pick, country } = useT();
+  const { t, pick } = useT();
   if (!lens) return null;
   return (
-    <section className="rounded-2xl border border-blue-100 bg-blue-50/50 p-5" data-testid="zhihu-lens">
-      <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+    <section className="rounded-panel border border-hairline bg-white p-6 sm:p-8" data-testid="zhihu-lens">
+      <p className="text-[13px] leading-snug text-body">
         {t("discover.lensTitle")} · {pick(lens.country, lens.country_zh)} {pick(lens.product, lens.product_zh)}
       </p>
-      <p className="mt-2 text-sm font-medium text-slate-900">{pick(lens.headline, lens.headline_zh)}</p>
-      <ul className="mt-3 space-y-2.5">
+      <p className="mt-3 text-[18px] font-medium leading-snug tracking-[-0.01em] text-ink">{pick(lens.headline, lens.headline_zh)}</p>
+      <ul className="mt-5 divide-y divide-hairline border-t border-hairline">
         {lens.points.map((pt, i) => (
-          <li key={i} className="text-sm">
-            <p className="text-slate-800">• {pick(pt.text, pt.zh)}</p>
-            <p className="ml-3 flex flex-wrap gap-x-3">
-              {pt.links.map((l) => (
-                <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-0.5 text-xs text-blue-700 hover:underline">
-                  <span className="truncate">{l.source === "zhihu" ? t("discover.zhihu") : t("discover.web")}: {l.title.slice(0, 28)}</span>
-                  <ExternalLink className="h-3 w-3 shrink-0" />
-                </a>
-              ))}
-            </p>
+          <li key={i} className="flex gap-4 py-4 last:pb-0">
+            <span className="w-5 shrink-0 pt-px text-[14px] tabular-nums text-slate-400">{i + 1}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] leading-relaxed text-ink">{pick(pt.text, pt.zh)}</p>
+              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
+                {pt.links.map((l) => (
+                  <a
+                    key={l.url}
+                    href={l.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group inline-flex min-w-0 max-w-full items-center gap-1.5 text-[13px] text-body hover:text-ink"
+                  >
+                    <span className="shrink-0 text-[12px] font-medium text-body">{l.source === "zhihu" ? t("discover.zhihu") : t("discover.web")}</span>
+                    <span className="truncate underline decoration-hairline underline-offset-4 group-hover:decoration-ink">{l.title.slice(0, 28)}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0" strokeWidth={1.75} />
+                  </a>
+                ))}
+              </p>
+            </div>
           </li>
         ))}
       </ul>
@@ -174,88 +186,97 @@ export default function Discover() {
 
   return (
     <div className="flex min-h-screen" data-testid="page-discover">
-      <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white p-4 lg:block">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("discover.past")}</p>
-        {history === null && !historyErr && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
-        {historyErr && (
-          <p className="text-sm text-red-600" role="alert" data-testid="history-error">
-            {t("common.loadFailed")} <button onClick={loadHistory} className="underline">{t("common.retry")}</button>
-          </p>
-        )}
-        {history?.length === 0 && <p className="text-sm text-slate-400">{t("discover.none")}</p>}
-        <ul className="space-y-1">
-          {(history || []).map((h) => (
-            <li key={h.id}>
-              <button
-                onClick={() => setParams({ id: h.id })}
-                className={`w-full rounded-lg px-2.5 py-2 text-left text-sm ${h.id === jobId ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"}`}
-              >
-                <span className="line-clamp-2">{h.goal}</span>
-                <span className={`text-xs ${h.id === jobId ? "text-slate-300" : "text-slate-400"}`}>
-                  {h.status === "done" ? t("discover.matchesCount", { n: h.matches }) : h.status === "running" ? t("discover.running") : t("discover.failedShort")}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      <aside className="hidden w-60 shrink-0 border-r border-hairline bg-white lg:block">
+        <div className="sticky top-0 max-h-screen overflow-y-auto px-3 py-6">
+          <p className="mb-2 px-3 text-[13px] font-medium text-body">{t("discover.past")}</p>
+          {history === null && !historyErr && <Loader2 className="ml-3 h-4 w-4 animate-spin text-body" strokeWidth={1.75} />}
+          {historyErr && (
+            <p className="px-3 text-[13px] text-red-600" role="alert" data-testid="history-error">
+              {t("common.loadFailed")} <button onClick={loadHistory} className="underline underline-offset-4">{t("common.retry")}</button>
+            </p>
+          )}
+          {history?.length === 0 && <p className="px-3 text-[13px] text-body">{t("discover.none")}</p>}
+          <ul className="space-y-1">
+            {(history || []).map((h) => (
+              <li key={h.id}>
+                <button
+                  onClick={() => setParams({ id: h.id })}
+                  className={`w-full rounded-lg px-3 py-2.5 text-left text-[14px] leading-snug transition-colors ${h.id === jobId ? "bg-fill text-ink" : "text-body hover:bg-fill hover:text-ink"}`}
+                >
+                  <span className="line-clamp-2">{h.goal}</span>
+                  <span className="mt-1 flex items-center gap-1.5 text-[12px] text-slate-500">
+                    {h.status === "running" && <Loader2 className="h-3 w-3 shrink-0 animate-spin" strokeWidth={2} aria-hidden="true" />}
+                    {h.status === "done" ? t("discover.matchesCount", { n: h.matches }) : h.status === "running" ? t("discover.running") : t("discover.failedShort")}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </aside>
 
-      <div className="mx-auto w-full min-w-0 max-w-4xl space-y-6 px-4 py-8 sm:px-8">
+      <div className="w-full min-w-0 space-y-6 px-4 py-8 sm:px-5 sm:py-8 lg:px-6">
         <header>
-          <h1 className="font-display text-3xl font-bold text-slate-900">
+          <h1 className="break-words text-[32px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[40px]">
             {t("discover.title")}
           </h1>
-          <p className="mt-1 text-slate-600">{t("discover.subtitle")}</p>
         </header>
 
         {noProfile && <GettingStarted setup={{ profile: false, contacts: 0, emails: 0, calls: 0 }} />}
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            start();
-          }}
-          className="flex gap-2"
-        >
-          <Input
-            value={goal}
-            maxLength={300}
-            onChange={(e) => setGoal(e.target.value)}
-            placeholder={t("discover.placeholder")}
-            className="h-11 text-base"
-            data-testid="goal-input"
-          />
-          <Button type="submit" disabled={starting || running || goal.trim().length < 6} className="h-11 bg-slate-900 px-5 text-white hover:bg-slate-800" data-testid="goal-submit">
-            {starting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />} {t("discover.find")}
-          </Button>
-        </form>
-        <div className="flex flex-wrap gap-2">
-          {EXAMPLES.map(([ex, key]) => (
-            <button
-              key={t(key)}
-              type="button"
-              disabled={running || starting}
-              onClick={() => start(ex)}
-              className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        <div className="space-y-3">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              start();
+            }}
+            className="flex gap-2"
+          >
+            <Input
+              value={goal}
+              maxLength={300}
+              onChange={(e) => setGoal(e.target.value)}
+              placeholder={t("discover.placeholder")}
+              className="h-12 rounded-lg border-hairline bg-white px-4 text-[15px] shadow-none placeholder:text-body/60 focus-visible:border-ink focus-visible:ring-0 md:text-[15px]"
+              data-testid="goal-input"
+            />
+            <Button
+              type="submit"
+              disabled={starting || running || goal.trim().length < 6}
+              className="h-12 shrink-0 rounded-lg bg-seal px-5 text-[15px] font-medium text-white shadow-none hover:bg-seal-deep focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 sm:px-6"
+              data-testid="goal-submit"
             >
-              {t(key)}
-            </button>
-          ))}
+              {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" strokeWidth={1.75} />} {t("discover.find")}
+            </Button>
+          </form>
+          <div className="flex flex-wrap gap-2">
+            {EXAMPLES.map(([ex, key]) => (
+              <button
+                key={t(key)}
+                type="button"
+                disabled={running || starting}
+                onClick={() => start(ex)}
+                className="max-w-full truncate rounded-full border border-hairline bg-white px-3 py-1.5 text-[13px] text-body transition-colors hover:border-ink/25 hover:text-ink disabled:opacity-50"
+              >
+                {t(key)}
+              </button>
+            ))}
+          </div>
         </div>
 
         {running && <Progress job={job} />}
         {job?.status === "failed" && (
-          <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{pick(job.error, job.progress?.error_zh) || t("discover.searchFailed")} {t("discover.tryAgain")}</p>
+          <p className="rounded-panel border border-red-200 bg-white p-5 text-[14px] text-red-700">{pick(job.error, job.progress?.error_zh) || t("discover.searchFailed")} {t("discover.tryAgain")}</p>
         )}
 
         {result && (
           <>
             <Lens lens={result.lens} />
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-xl font-semibold text-slate-900">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-hairline pb-3 pt-2">
+              <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">
                 {t("discover.matchesIn", { n: result.candidates.length, country: country(result.country) })}
               </h2>
-              <span className="text-sm text-slate-500">{t("discover.bestFirst")}</span>
+              <span className="text-[13px] text-body">{t("discover.bestFirst")}</span>
             </div>
             <div className="space-y-4">
               {result.candidates.map((m, i) => (
@@ -266,7 +287,7 @@ export default function Discover() {
         )}
 
         {!job && history?.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+          <div className="rounded-panel border border-dashed border-hairline bg-white p-8 text-center text-[14px] text-body sm:p-10">
             {t("discover.empty")}
           </div>
         )}
